@@ -1,0 +1,74 @@
+{
+  "id": "general_ai_team",
+  "name": "General AI Team Collaboration",
+  "version": 1,
+  "read_only": true,
+  "start_node": "start",
+  "end_node": "end",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start",
+      "next_on_pass": "requirement_analysis"
+    },
+    {
+      "id": "requirement_analysis",
+      "type": "role",
+      "title": "Requirement analysis",
+      "role": "product_manager",
+      "requires_human_confirmation": true,
+      "next_on_pass": "development"
+    },
+    {
+      "id": "development",
+      "type": "role",
+      "title": "Development implementation",
+      "role": "tech_expert",
+      "requires_human_confirmation": false,
+      "next_on_pass": "code_review"
+    },
+    {
+      "id": "code_review",
+      "type": "role",
+      "title": "Code review",
+      "role": "review_expert",
+      "requires_human_confirmation": false,
+      "next_on_pass": "integration_test",
+      "reject_to": "development"
+    },
+    {
+      "id": "integration_test",
+      "type": "role",
+      "title": "Integration test",
+      "role": "e2e_expert",
+      "requires_human_confirmation": true,
+      "next_on_pass": "git_commit_authorization",
+      "reject_to": "development"
+    },
+    {
+      "id": "git_commit_authorization",
+      "type": "condition",
+      "title": "Authorize local Git commit?",
+      "requires_human_confirmation": true,
+      "choices": ["authorize_commit", "verify_only"],
+      "next_by_choice": {
+        "authorize_commit": "delivery_closure",
+        "verify_only": "delivery_closure"
+      }
+    },
+    {
+      "id": "delivery_closure",
+      "type": "role",
+      "title": "Local delivery closure",
+      "role": "delivery_expert",
+      "requires_human_confirmation": true,
+      "next_on_pass": "end"
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "title": "End"
+    }
+  ]
+}

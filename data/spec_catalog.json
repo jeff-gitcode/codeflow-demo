@@ -1,0 +1,13 @@
+[
+  {"id": "project_conventions", "title": "Project conventions", "category": "constraints"},
+  {"id": "coding_standard", "title": "Coding standard", "category": "constraints"},
+  {"id": "ui_standard", "title": "UI standard", "category": "constraints"},
+  {"id": "api_standard", "title": "API standard", "category": "constraints"},
+  {"id": "data_standard", "title": "Data standard", "category": "constraints"},
+  {"id": "business_constraints", "title": "Business constraints", "category": "constraints"},
+  {"id": "security_standard", "title": "Security standard", "category": "constraints"},
+  {"id": "delivery_standard", "title": "Delivery standard", "category": "constraints"},
+  {"id": "architecture_overview", "title": "Architecture overview", "category": "architecture"},
+  {"id": "core_flows", "title": "Core flows", "category": "architecture"},
+  {"id": "key_mechanisms", "title": "Key mechanisms", "category": "architecture"}
+]

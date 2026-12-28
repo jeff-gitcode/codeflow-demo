@@ -1,0 +1,726 @@
+# System Architecture — CodeFlow Workflow POC
+
+- **Date:** 2026-12-28
+- **Specification:** linked CodeFlow product/workflow article — linked CodeFlow product/workflow article
+- **Repository:** `codeflow-demo` (workspace root `/mnt/d/dev/codeflow-demo`)
+- **Repository state:** not a Git repository in this workspace; branch/HEAD/remotes/blame/PR history are unavailable (NOT VERIFIED).
+- **Method:** source reading + targeted symbol search + local test/gate execution + specification (article) section reading, using `jeff-explore-code-skill` conventions.
+- **Scope:** deterministic local POC of the article's human-gated five-role delivery workflow, specification approval rules, and evidence/quality concepts.
+
+## Contents
+
+- [Part I — System Architecture](#part-i--system-architecture)
+- [Part II — System Detailed Design (deep dive)](#part-ii--system-detailed-design-deep-dive)
+- [Part III — User Journeys](#part-iii--user-journeys)
+- [Part IV — Verification Tooling Inventory](#part-iv--verification-tooling-inventory)
+
+---
+
+# Part I — System Architecture
+
+## 1. Evidence availability
+
+| Evidence source | Availability | Notes |
+|---|---|---|
+| Specification article | Available | Direct desktop fetch returned source host verification; mobile user-agent fetch returned full article HTML; extracted from `js_content` on 2026-12-28 |
+| Repository source | Available | All files under `src/`, `evals/`, `tests/`, `scripts/`, `data/`, `docs/` inspected |
+| Git history/blame/PRs | Unavailable | Workspace is not a Git repository; no commit/branch/PR history could be verified |
+| CodeGraph/GitNexus | Not available in this workspace | Targeted `rg`/symbol search and direct reads used; no CodeGraph-derived call graph claimed |
+| Runtime evidence | Available | Local tests, probe, gate, regression compare, CLI outputs recorded in `docs/evidence.md` |
+| Model/runtime evidence | Not applicable | POC is a deterministic simulator; no model calls made |
+
+## 2. Architecture summary
+
+The POC is a small layered Python application:
+
+1. **Asset layer (`data/*.json`)** — five role definitions (`data/roles.json`), a read-only built-in workflow (`data/workflow_general_ai_team.json`), and an 11-document specification catalog (`data/spec_catalog.json`).
+2. **Domain/engine layer (`src/codeflow_poc/`)** — clarification cards, workflow/role models and registry, specification library, stateful `WorkflowSession`, quality coverage/metrics, and regression compare.
+3. **Adapter/scenario layer (`evals/`)** — deterministic scenario runner that drives the real engine, plus exact-output checks and run-record export.
+4. **Entry/evidence layer (`scripts/`, `tests/`, CLI)** — offline tests, target probe, one-command gate, regression exports/compare, CLI demo, and documentation.
+
+The POC is **not** a real CodeFlow product clone: role outputs are deterministic simulations (`engine` field = `deterministic-simulator` at `data/roles.json`), no model/network calls occur, and real file/Git operations are out of scope (`docs/build-contract.md`).
+
+## 3. Component diagram
+
+```mermaid
+flowchart LR
+    CLI["CLI: codeflow_poc.cli:main"] --> Demo["demo.drive_happy_flow"]
+    Scen["evals.adapter.run_scenario"] --> Engine["engine.WorkflowSession"]
+    Demo --> Engine
+    Engine --> Clar["clarifications cards + requirement card"]
+    Engine --> Specs["specs.SpecLibrary"]
+    Engine --> WF["workflows.WorkflowDefinition / WorkflowRegistry"]
+    Engine --> Roles["workflows.RoleDefinition"]
+    Engine --> Qual["quality coverage / metrics / diff"]
+    WF --> WorkflowData["data/workflow_general_ai_team.json"]
+    Roles --> RoleData["data/roles.json"]
+    Specs --> SpecData["data/spec_catalog.json"]
+    Qual --> Engine
+    Evals["evals.scenarios / runner / checks"] --> Scen
+    Scripts["scripts probe / gate / regression"] --> Evals
+    Tests["tests/ unit/API tests"] --> Engine
+```
+
+## 4. Module inventory
+
+| Module / file | Lines | Responsibility | Key symbols |
+|---|---:|---|---|
+| `src/codeflow_poc/config.py` | 27 | Environment-driven paths/mode/thresholds | `Settings` (`:11`), `get_settings` (`:18`) |
+| `src/codeflow_poc/run_context.py` | 15 | Generic `TargetOutput` contract | `TargetOutput` (`:9`) |
+| `src/codeflow_poc/workflows.py` | 194 | Role/workflow definitions, validation, read-only registry/copy | `RoleDefinition` (`:17`), `WorkflowNode` (`:44`), `WorkflowDefinition` (`:78`), `validate` (`:98`), `WorkflowRegistry` (`:147`), `copy_builtin` (`:168`), `load_roles` (`:186`), `load_builtin_workflow` (`:192`) |
+| `src/codeflow_poc/clarifications.py` | 93 | Requirement card and five clarification cards | `RequirementCard` (`:9`), `ClarificationCard` (`:17`), `build_requirement_card` (`:65`), `build_clarification_cards` (`:81`) |
+| `src/codeflow_poc/specs.py` | 220 | Spec documents, pending change inbox, human approval, scope matching, product protection | `SpecDocument` (`:15`), `SpecChangeSuggestion` (`:31`), `scope_matches` (`:47`), `SpecLibrary` (`:59`), `propose_change` (`:111`), `accept_change` (`:141`), `reject_change` (`:170`), `import_product_document` (`:183`) |
+| `src/codeflow_poc/faults.py` | 18 | Opt-in demo faults and validation | `validate_fault` (`:8`), `fault_applies` (`:17`) |
+| `src/codeflow_poc/engine.py` | 618 | Workflow session state machine, human gates, artifacts, snapshots, events | `NodeStatus` (`:28`), `SessionState` (`:38`), `GateError` (`:47`), `ArtifactVersion` (`:52`), `Artifact` (`:60`), `PromptSnapshot` (`:74`), `NodeAttempt` (`:83`), `NodeState` (`:93`), `Event` (`:108`), `WorkflowSession` (`:115`), `_process_until_blocked_or_done` (`:206`), `_execute_node` (`:375`), `confirm_start` (`:466`), `approve_current` (`:501`), `reject_current` (`:522`), `return_upstream` (`:546`), `resolve_git_authorization` (`:572`), `terminate` (`:597`) |
+| `src/codeflow_poc/quality.py` | 218 | Quality coverage, metrics, flow/decision helpers, artifact diff | `QualityItem` (`:18`), `quality_coverage` (`:138`), `format_quality_coverage` (`:147`), `completed_flow` (`:151`), `attempt_decisions` (`:161`), `metrics_summary` (`:170`), `artifact_diff` (`:199`) |
+| `src/codeflow_poc/compare.py` | 61 | Run-record regression diff | `compare_records` (`:8`) |
+| `src/codeflow_poc/demo.py` | 33 | Article-inspired happy-path driver | `drive_happy_flow` (`:14`), `run_example` (`:26`) |
+| `src/codeflow_poc/cli.py` | 75 | `demo` / `specs` CLI subcommands | `_demo` (`:14`), `_specs` (`:38`), `main` (`:53`) |
+| `evals/scenarios.py` | 142 | Scenarios S1–S11 | `Scenario` (`:9`), `all_scenarios` (`:134`), `by_id` (`:138`) |
+| `evals/adapter.py` | 294 | Scenario-to-engine adapter and exact summary outputs | `EvaluationCase` (`:39`), `run_scenario` (`:275`), `make_case_for` (`:283`) |
+| `evals/checks.py` | 32 | Exact-output check | `CheckResult` (`:11`), `evaluate_case` (`:17`) |
+| `evals/runner.py` | 54 | Suite runner + JSON export | `run_suite` (`:16`) |
+| `evals/test_e2e.py` | 26 | Parametrized scenarios + negative control | `test_scenario_passes` (`:13`), `test_negative_control_missing_test_evidence_fails` (`:20`) |
+| `evals/test_smoke.py` | 12 | Smoke check | `test_smoke_happy_path` (`:10`) |
+| `scripts/probe_target.py` | 89 | Readiness probe (assets, start gate, happy flow) | `main` (`:19`) |
+| `scripts/run_suite.py` | 43 | CLI scenario suite/export entry | `main` (`:19`) |
+| `scripts/prepare_regression_demo.py` | 35 | Baseline/faulted/reverted export creation | `main` (`:17`) |
+| `scripts/compare_runs.py` | 40 | Regression compare CLI with exit codes | `main` (`:18`) |
+| `scripts/run_evals.sh` | 22 | One-command gate | Shell script (`:1-22`) |
+| `tests/` | 601 | Unit/API tests (45 tests) | See `docs/traceability.md` |
+| `data/roles.json` | — | Five deterministic role definitions | `product_manager` (`:2`), `tech_expert` (`:15`), `review_expert` (`:28`), `e2e_expert` (`:41`), `delivery_expert` (`:54`) |
+| `data/workflow_general_ai_team.json` | — | Built-in workflow nodes/edges | `start` (`:10`), `requirement_analysis` (`:16`), `development` (`:24`), `code_review` (`:32`), `integration_test` (`:41`), `git_commit_authorization` (`:50`), `delivery_closure` (`:61`), `end` (`:69`) |
+| `data/spec_catalog.json` | 13 | 8 constraint + 3 architecture default docs | Entries `:2-12` (all empty/pending initially) |
+
+## 5. Entry points and call flow
+
+| Entry point | Type | Path |
+|---|---|---|
+| `python -m codeflow_poc demo` | CLI | `src/codeflow_poc/__main__.py` → `cli.main` (`src/codeflow_poc/cli.py:53`) → `_demo` (`:14`) → `WorkflowSession` + `drive_happy_flow` |
+| `python -m codeflow_poc specs` | CLI | `_specs` (`src/codeflow_poc/cli.py:38`) → `SpecLibrary` |
+| `WorkflowSession` | Python API | `src/codeflow_poc/engine.py:115` |
+| `SpecLibrary` | Python API | `src/codeflow_poc/specs.py:59` |
+| `WorkflowRegistry` | Python API | `src/codeflow_poc/workflows.py:147` |
+| `evals.runner.run_suite` | Scenario runner | `evals/runner.py:16` → `evals.adapter.make_case_for` (`evals/adapter.py:283`) → `run_scenario` (`:275`) |
+| `scripts/run_evals.sh` | Gate | Calls pytest, `probe_target.py`, `run_suite.py` (`scripts/run_evals.sh:1-22`) |
+
+### 5.1 Happy-path call chain
+
+```text
+cli._demo (cli.py:14)
+  -> demo.drive_happy_flow (demo.py:14)
+       -> WorkflowSession.accept_recommended_clarifications (engine.py:195)
+            -> answer_clarification (engine.py:181)
+       -> WorkflowSession.confirm_start("确认启动 Super Agent") (engine.py:466)
+            -> _process_until_blocked_or_done (engine.py:206)
+                 -> _execute_node(requirement_analysis) (engine.py:375)
+                      -> _build_prompt_snapshot_text (engine.py:245)
+                      -> _create_artifact_version (engine.py:343)
+       -> WorkflowSession.approve_current (engine.py:501)
+            -> _process_until_blocked_or_done -> development/review/integration_test
+       -> WorkflowSession.approve_current -> git_commit_authorization waits
+       -> WorkflowSession.resolve_git_authorization (engine.py:572)
+            -> _process_until_blocked_or_done -> delivery_closure waits
+       -> WorkflowSession.approve_current -> end -> SessionState.COMPLETED
+```
+
+```mermaid
+sequenceDiagram
+    participant Caller as CLI / caller
+    participant S as WorkflowSession
+    participant L as SpecLibrary
+    participant Q as quality
+    Caller->>S: accept_recommended_clarifications()
+    Caller->>S: confirm_start(exact phrase)
+    S->>S: execute requirement_analysis, wait for human
+    Caller->>S: approve_current()
+    S->>L: active_specs_for(target_path)
+    S->>S: development -> code_review -> integration_test, wait
+    Caller->>S: approve_current()
+    S->>S: git_commit_authorization waits for choice
+    Caller->>S: resolve_git_authorization(choice)
+    S->>S: delivery_closure waits for human
+    Caller->>S: approve_current()
+    S->>S: end -> COMPLETED
+    Caller->>Q: quality_coverage(session), metrics_summary(session)
+```
+
+### 5.2 Scenario/evidence chain
+
+```text
+scripts/run_evals.sh
+  -> uv run pytest -q
+       -> tests/test_*.py (engine/API)
+       -> evals/test_e2e.py / test_smoke.py
+            -> evals.adapter.make_case_for -> run_scenario -> real engine/API
+            -> evals.checks.evaluate_case (exact output comparison)
+  -> scripts/probe_target.py (workflow assets + start gate + happy flow)
+  -> scripts/run_suite.py --export results/final/run_export.json
+       -> evals.runner.run_suite (all S1–S11)
+```
+
+## 6. Run lifecycle and failure handling
+
+Session states: `clarifying` → `ready` → `running` ↔ `waiting_confirmation` → `completed` or `terminated` (`src/codeflow_poc/engine.py:38`). Node states: `pending`, `running`, `waiting_confirmation`, `completed`, `failed`, `cancelled`, `skipped` (`engine.py:28`).
+
+| Event / condition | Behavior | Source |
+|---|---|---|
+| Start called before all clarification cards resolved | `GateError`, session not started | `engine.py:466-490` |
+| Start phrase not exactly `确认启动 Super Agent` | `GateError`, session not started | `engine.py:466-490` |
+| Human role node reached | Producer artifact/snapshot created, node/session wait | `engine.py:375-465` |
+| Condition node reached | Waits for allowed choice, no role artifact | `engine.py:375-390`, `engine.py:572-596` |
+| Approve while not waiting on role node | `GateError` | `engine.py:493-520` |
+| Reject current node with feedback | Attempt failed/rejected, feedback stored, node reruns, new version | `engine.py:522-544` |
+| Return upstream from waiting role node | Allowed only if target equals node `reject_to`; target reruns with feedback | `engine.py:546-570` |
+| Auto review rejection (`scripted_outcomes`) | Review attempt rejected, return to `development` with feedback | `engine.py:445-463` |
+| Invalid Git authorization choice | `GateError` | `engine.py:572-596` |
+| Terminate session | Current node failed, state `terminated`, `files_not_rolled_back=True`, artifacts preserved | `engine.py:597-618` |
+| Missing test evidence fault (`missing_test_evidence`) | Integration artifact `evidence_complete=False`; quality reports missing evidence | `faults.py:8-18`, `engine.py:275-342`, `quality.py:80-136` |
+
+## 7. Data flow and contracts
+
+| Contract | Definition | Source |
+|---|---|---|
+| Clarification card | `id`, `question`, `options`, `recommended`, `answer`; resolved when non-empty answer | `clarifications.py:17-27` |
+| Requirement card | `summary`, `recommended_plan`, `phasing`, `size_assessment` | `clarifications.py:9-14`, `:65-78` |
+| Workflow node | `id`, `type`, `title`, optional `role`, `requires_human_confirmation`, `next_on_pass`, `reject_to`, `choices`, `next_by_choice` | `workflows.py:44-75` |
+| Role definition | `id`, `name`, `short_name`, responsibilities, inputs/outputs, gate rules, engine, bound tools | `workflows.py:17-41`, `data/roles.json` |
+| Artifact version | `version`, `attempt`, `content`, `evidence_complete` | `engine.py:52-57` |
+| Prompt snapshot | `node_id`, `role_id`, `attempt`, `spec_ids`, `text` | `engine.py:74-80` |
+| Node attempt | `attempt`, `status`, `decision`, `feedback`, artifact version, prompt snapshot | `engine.py:83-90` |
+| Event | `seq`, `type`, `node_id`, `detail` | `engine.py:108-112` |
+| Spec document | `id`, `title`, `category`, `content`, `version`, `status`, `scope`, `history` | `specs.py:15-28` |
+| Spec change suggestion | `id`, `doc_id`, proposed content/scope, source, `proposed_by`, status, reviewer/note | `specs.py:31-41` |
+| Quality item | `category`, `status`, `detail` | `quality.py:18-21` |
+| Run export | `run_id`, timestamp, mode, fault, scenarios (id/passed/score/outputs/reason), summary | `evals/runner.py:16-54` |
+| Compare regression | `id`, `kind`, baseline/candidate passed/score | `codeflow_poc/compare.py:8-60` |
+
+Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's workflow table: requirement analysis (PM, human confirm) → development (Tech) → code review (Review, reject→development) → integration test (E2E, human confirm, reject→development) → Git authorization condition (`authorize_commit`/`verify_only`) → delivery closure (Delivery, human confirm) → end.
+
+## 8. Dependencies and runtime topology
+
+- **Runtime:** Python 3.14.4 (requires >=3.12), standard library only; pytest 9.2.0 dev dependency (`pyproject.toml`, `uv.lock`).
+- **Filesystem:** read-only JSON asset loads from `data/` via `get_settings()` (`config.py:18-28`); test/gate exports write under `results/` when invoked with `RESULTS_DIR`.
+- **Network/services:** none in POC; no model runtime, database, auth, or external API.
+- **Topology:** single local process; CLI or pytest drives in-memory engine.
+
+## 9. Tests, probes, and acceptance evidence
+
+- Observed `58 passed in 1.66s` for `uv run pytest -q`; gate rerun observed `58 passed in 1.15s`.
+- Probes: `scripts/probe_target.py` observed `target probe: 3/3 checks passed` (workflow assets, start gate, happy flow).
+- Scenarios: `evals/test_e2e.py` covers S1–S11 (11 passing scenarios) plus negative control `missing_test_evidence` failing S1 as designed; `evals/test_smoke.py` adds 1.
+- Unit/API tests: 45 across `tests/test_engine.py` (15), `test_specs.py` (7), `test_workflows.py` (5), `test_quality.py` (5), `test_compare.py` (5), `test_cli.py` (4), `test_clarifications.py` (2), `test_config.py` (2).
+- Regression: baseline 11/11, faulted 10/11 (`S1` pass→fail), reverted 11/11; compare exits 1/0.
+- Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`.
+
+## 10. Git history context
+
+Git history, branches, tags, remotes, blame, and PR metadata are unavailable because the workspace is not a Git repository. No ownership or change-causation claims are made. If the POC is committed later, record commit hashes and re-run the checks from that state.
+
+## 11. Technical debt, risks, and unknowns
+
+| Risk / debt | Evidence | Status / mitigation |
+|---|---|---|
+| Article is a product walkthrough, not a formal spec; POC scope is inferred | `docs/input-requirements.md` scope decision | Documented as `INFERRED`; no silent requirement claims |
+| Role outputs/artifacts are deterministic simulations, not real AI code/analysis | `data/roles.json` engine values; `docs/build-contract.md` | Explicitly labelled; real model integration is out of scope/NOT VERIFIED |
+| No real file edits or Git commits | `docs/build-contract.md`; Git condition records choice only | Out of scope; `files_not_rolled_back` is a warning flag |
+| Spec scope matching is simple path/glob matching, not semantic retrieval | `specs.py:47-56`; `tests/test_specs.py:63` | Documented; sufficient for deterministic POC, not production search |
+| No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:115`, `specs.py:59`) | Out of scope; add storage if needed |
+| No UI/E2E/report/video/workspace/mobile features | `docs/build-contract.md`; `docs/input-requirements.md` out-of-scope | Not applicable to gate-only POC; NOT VERIFIED |
+| Git history/CodeGraph/GitNexus unavailable | This document §1 | Evidence limitation explicitly stated |
+
+## 12. Required-evidence checklist
+
+- [x] Located entry points (CLI, API, scenarios, scripts)
+- [x] Built call chains with source `file:line` references
+- [x] Examined dependencies (`pyproject.toml`, `uv.lock`, stdlib imports)
+- [x] Checked relevant source and tests
+- [x] Checked Git history — unavailable; stated explicitly
+- [x] Checked blame/introducing changes — unavailable; stated explicitly
+- [x] Checked related PRs — unavailable; stated explicitly
+- [x] Distinguished observed evidence from inference/NOT VERIFIED
+- [x] Documented affected components, risks, and assumptions
+
+## 13. Limits of this architecture review
+
+- No external model APIs, provider SDKs, desktop shell, mobile H5, or shared workspace exist in this POC; their behavior is NOT VERIFIED.
+- No dynamic analysis beyond the executed local tests/probe/gate/regression/CLI commands.
+- No CodeGraph/GitNexus call graph was available; call chains come from direct source reading and symbol search.
+
+---
+
+# Part II — System Detailed Design (deep dive)
+
+## 14. Detailed class and data model
+
+```mermaid
+classDiagram
+    class WorkflowSession {
+      +requirement: str
+      +target_path: str
+      +state: SessionState
+      +node_states: dict
+      +artifacts: dict
+      +prompt_snapshots: list
+      +events: list
+      +confirm_start()
+      +approve_current()
+      +reject_current()
+      +return_upstream()
+      +resolve_git_authorization()
+      +terminate()
+    }
+    class WorkflowDefinition {
+      +id: str
+      +read_only: bool
+      +nodes: tuple
+      +validate()
+      +copy_as()
+    }
+    class WorkflowNode {
+      +id: str
+      +type: str
+      +role: str
+      +requires_human_confirmation: bool
+    }
+    class RoleDefinition {
+      +id: str
+      +name: str
+      +engine: str
+    }
+    class Artifact {
+      +node_id: str
+      +versions: list
+    }
+    class ArtifactVersion {
+      +version: int
+      +attempt: int
+      +content: str
+      +evidence_complete: bool
+    }
+    class NodeState {
+      +node_id: str
+      +status: NodeStatus
+      +attempts: list
+    }
+    class NodeAttempt {
+      +attempt: int
+      +status: NodeStatus
+      +decision: str
+      +feedback: str
+    }
+    class PromptSnapshot {
+      +node_id: str
+      +role_id: str
+      +attempt: int
+      +spec_ids: tuple
+      +text: str
+    }
+    class Event {
+      +seq: int
+      +type: str
+      +node_id: str
+      +detail: str
+    }
+    class SpecLibrary {
+      +propose_change()
+      +accept_change()
+      +reject_change()
+      +active_specs_for()
+      +import_product_document()
+    }
+    class SpecDocument {
+      +id: str
+      +category: str
+      +content: str
+      +version: int
+      +status: str
+      +scope: list
+    }
+    class SpecChangeSuggestion {
+      +id: str
+      +doc_id: str
+      +status: str
+    }
+    WorkflowSession --> WorkflowDefinition
+    WorkflowSession --> RoleDefinition
+    WorkflowSession --> SpecLibrary
+    WorkflowSession --> Artifact
+    WorkflowSession --> NodeState
+    WorkflowSession --> PromptSnapshot
+    WorkflowSession --> Event
+    WorkflowDefinition --> WorkflowNode
+    Artifact --> ArtifactVersion
+    NodeState --> NodeAttempt
+    SpecLibrary --> SpecDocument
+    SpecLibrary --> SpecChangeSuggestion
+```
+
+Internal invariants:
+
+- `WorkflowSession.workflow.validate(roles)` runs in `__init__` (`engine.py:116-167`) before any transition.
+- All records reside in memory; no persistence layer.
+- `SpecDocument.is_active` requires `status == "active"` **and** non-empty content (`specs.py:26-28`).
+- `WorkflowNode.next_by_choice` is stored as tuple pairs for frozen/hashable behavior; `branch_target` raises `KeyError` for unknown choice (`workflows.py:70-75`).
+
+## 15. Key algorithms
+
+### 15.1 Start gate and session initialization
+
+`WorkflowSession.__init__` (`engine.py:116-167`) validates requirement text, loads roles/workflow/specs, validates workflow, generates clarification/requirement cards, initializes node states/artifacts/events, and emits `session_created`. `confirm_start` (`engine.py:466-490`) enforces:
+
+1. session state is `clarifying`/`ready`;
+2. every clarification card is resolved (`clarifications_resolved`, `engine.py:172-173`);
+3. confirmation string matches `确认启动 Super Agent` exactly;
+4. skip nodes are role nodes with `next_on_pass`;
+5. only then sets `start_confirmed`, emits `start_confirmed`, and enters `_process_until_blocked_or_done`.
+
+### 15.2 Workflow traversal and human gates
+
+`_process_until_blocked_or_done` (`engine.py:206-243`) loops over nodes:
+
+- `start` → follow `next_on_pass`;
+- `end` → set `SessionState.COMPLETED`, clear current node, emit `session_completed`;
+- skipped node → status `SKIPPED`, emit `node_skipped`, follow `next_on_pass`;
+- otherwise execute `_execute_node`; `"wait"` sets `WAITING_CONFIRMATION` and stops the loop; `"auto_reject"` follows `reject_to`; `"completed"` follows `next_on_pass`.
+
+`_execute_node` (`engine.py:375-464`):
+
+- condition node → creates attempt, waits for a choice;
+- role node → loads active specs for `self.target_path`, builds `PromptSnapshot`, creates artifact version, then:
+  - human-confirmed role node → waits (`waiting_confirmation`);
+  - auto node with `outcome == "reject"` → marks attempt/node failed, stores feedback for `reject_to`, returns `auto_reject`;
+  - auto node pass → marks completed, returns `completed`.
+
+### 15.3 Human decision methods
+
+| Method | Preconditions | State effect | Source |
+|---|---|---|---|
+| `approve_current(feedback=None)` | waiting role node | attempt completed/approved; run next node(s) | `engine.py:501-520` |
+| `reject_current(feedback)` | waiting role node; non-empty feedback | attempt failed/reject; rerun same node; preserve versions/attempts | `engine.py:522-544` |
+| `return_upstream(target, feedback)` | waiting role node; `target == node.reject_to`; feedback | failed/return_upstream; rerun target with feedback | `engine.py:546-570` |
+| `resolve_git_authorization(choice, feedback=None)` | waiting condition node; allowed choice | condition completed; record choice; run branch target | `engine.py:572-596` |
+| `terminate(reason)` | not completed/terminated | active attempt failed/terminated; session terminated; warning flag set | `engine.py:597-618` |
+
+### 15.4 Specification approval algorithm
+
+`SpecLibrary` (`specs.py:59-220`) loads `data/spec_catalog.json` into `SpecDocument` objects with `status="pending_evidence"`, `version=0`, empty content, scope `["*"]`.
+
+- `propose_change` (`specs.py:111-139`): rejects empty content; blocks AI (`proposed_by != "human"`) changes to `product` documents with `PermissionError`; creates `SpecChangeSuggestion` in `_changes`; active doc unchanged.
+- `accept_change` (`specs.py:141-168`): requires non-empty human reviewer and pending status; increments document version, replaces content/scope, sets `status="active"`, appends history, marks suggestion `accepted`.
+- `reject_change` (`specs.py:170-181`): requires human reviewer; marks suggestion `rejected`; active doc unchanged.
+- `import_product_document` (`specs.py:183-214`): imports original text as active version 1; rejects duplicate ids.
+- `active_specs_for` (`specs.py:90-97`): only active non-empty docs matching any scope via `scope_matches` (`specs.py:47-56`: wildcard, exact/dir prefix, `fnmatch` glob).
+
+### 15.5 Quality, metrics, and artifact diff
+
+`quality_coverage` (`quality.py:138-144`) returns four `QualityItem`s:
+
+- Gate (`quality.py:37-50`): `passed` only when session completed and all required human-gate nodes are completed/skipped; `failed` when terminated; otherwise `not_evaluated`.
+- Artifact (`quality.py:53-77`): checks completed role nodes have non-empty artifact versions; incomplete → `missing_evidence`; incomplete session → `not_evaluated`.
+- Acceptance (`quality.py:80-100`): examines integration-test artifact latest version; missing/incomplete → `missing_evidence`; `Acceptance criteria: PASS/FAIL` markers decide `passed`/`failed`.
+- Run evidence (`quality.py:103-135`): checks latest prompt snapshots and artifact `evidence_complete`; missing → `missing_evidence`; complete → `passed`.
+
+`metrics_summary` (`quality.py:170-197`) computes deterministic counts and explicitly reports `token_usage = "not_measured (deterministic simulator; no model calls)"`. `artifact_diff` (`quality.py:199-218`) uses `difflib.unified_diff` over stored version contents.
+
+### 15.6 Regression compare algorithm
+
+`compare_records` (`compare.py:8-60`) indexes baseline/candidate scenarios by `id`. A regression is emitted when:
+
+1. candidate scenario is missing (`missing_candidate_scenario`);
+2. baseline `passed=True` and candidate `passed=False` (`pass_to_fail`);
+3. `baseline_score - candidate_score > tolerance` (`score_drop`).
+
+`scripts/compare_runs.py` (`scripts/compare_runs.py:18-40`) exits `1` if any regression, else `0`.
+
+## 16. Error and exit-code catalog
+
+| Source | Condition | Result |
+|---|---|---|
+| `WorkflowSession.__init__` (`engine.py:116`) | empty requirement | `ValueError` |
+| `validate_fault` (`faults.py:8`) | unknown fault | `ValueError` |
+| `confirm_start` (`engine.py:466`) | unresolved clarifications / wrong phrase / invalid skip | `GateError` |
+| `approve_current` / `reject_current` / `return_upstream` (`engine.py:501`, `:522`, `:546`) | not waiting / invalid role / missing feedback / wrong target | `GateError` |
+| `resolve_git_authorization` (`engine.py:572`) | not condition wait / invalid choice | `GateError` |
+| `terminate` (`engine.py:597`) | already completed/terminated | `GateError` |
+| `propose_change` (`specs.py:111`) | empty content / AI product rewrite | `ValueError` / `PermissionError` |
+| `accept_change`/`reject_change` (`specs.py:141`, `:170`) | missing reviewer / non-pending change | `ValueError` |
+| `scripts/run_suite.py` | scenario suite failures | exit `1`, else `0` |
+| `scripts/compare_runs.py` | regression found | exit `1`, else `0` |
+| `codeflow_poc demo` | CLI success | exit `0`; no-command usage exit `2` (`tests/test_cli.py:32`) |
+
+## 17. Design rationale traceability
+
+| Requirement | Design decision | Code | Tests/scenarios |
+|---|---|---|---|
+| FR-01/FR-02 | Clarification cards + exact start phrase | `clarifications.py:65-93`, `engine.py:466-490` | S1/S2, `tests/test_engine.py:42-90` |
+| FR-03 | Data-driven built-in roles/workflow, validated on session creation | `data/roles.json`, `data/workflow_general_ai_team.json`, `workflows.py:98-129` | S1/S2, `tests/test_workflows.py:16-47` |
+| FR-04/FR-05 | One attempt per node execution; prompt snapshot/artifact version/event per attempt; waiting state for human gates | `engine.py:206-464` | S1–S4, `tests/test_engine.py:92-183` |
+| FR-06 | Reject/rerun and return-upstream preserve attempts; feedback propagates | `engine.py:501-570` | S3/S4/S8, `tests/test_engine.py:113-183` |
+| FR-07 | Condition node with two allowed Git choices; no real Git operation | `engine.py:572-596`, `data/workflow_general_ai_team.json:50-59` | S1/S5, `tests/test_engine.py:169-183` |
+| FR-08 | Skip list validated at start; terminate marks current failed and sets warning | `engine.py:466-490`, `engine.py:597-618` | S9/S10, `tests/test_engine.py:83-90`, `:185-212` |
+| FR-09/FR-10 | Catalog with empty pending docs; approval inbox; scope filter; product protection | `specs.py:59-220` | S6/S7, `tests/test_specs.py:10-106` |
+| FR-11 | Four-category quality coverage with explicit missing/un-evaluated statuses; metrics without fake token counts | `quality.py:138-197` | S1/S5/S10, `tests/test_quality.py:31-63`, `tests/test_engine.py:214-222` |
+| FR-12 | Unified diff across stored artifact versions | `quality.py:199-218` | S8, `tests/test_quality.py:79-91` |
+| FR-13 | Read-only builtin workflow; editable copy; registry blocks overwrite | `workflows.py:93-96`, `:147-174` | S11, `tests/test_workflows.py:49-59` |
+
+## 18. Change recipes
+
+- **Add clarification card:** edit `_TEMPLATES` in `clarifications.py:44-62`; update S2's count expectation in `evals/scenarios.py` and tests; run `uv run pytest -q`.
+- **Add target scenario:** add `Scenario` in `evals/scenarios.py`, add runner branch in `evals/adapter.py` mapping and `_SCENARIO_RUNNERS`, run gate.
+- **Add fault:** add name in `faults.py:5`, apply in `faults.py:17`/engine quality path, add negative control in `evals/test_e2e.py` and/or `tests/test_engine.py`, verify regression compare.
+- **Add spec document:** append entry to `data/spec_catalog.json`, add unit test for catalog counts/scope matching.
+- **Change workflow:** edit `data/workflow_general_ai_team.json` (keep built-in read-only), run `uv run pytest -q` to revalidate nodes/roles/targets.
+- **Upgrade runtime:** update `.python-version`/`requires-python`/`pyproject.toml`, run `uv lock`/`uv sync`, rerun gate and update evidence.
+
+## 19. Detailed verification coverage matrix
+
+| Component/behavior | Unit tests | Scenario/e2e | Probe | Evidence |
+|---|---|---|---|---|
+| Clarification cards/requirement card | `tests/test_clarifications.py` | S1/S2 | `scripts/probe_target.py` indirectly | `docs/evidence.md` |
+| Start gate | `tests/test_engine.py:42-90` | S2 | probe start_gate | `docs/evidence.md` |
+| Happy workflow/evidence | `tests/test_engine.py:92-111`, `tests/test_quality.py:41-63` | S1 | probe happy_flow | `docs/evidence.md` |
+| Reject/return/rework | `tests/test_engine.py:113-183` | S3/S4/S8 | — | `docs/evidence.md` |
+| Git authorization | `tests/test_engine.py:169-183` | S1/S5 | — | `docs/evidence.md` |
+| Skip/terminate | `tests/test_engine.py:83-90`, `:185-212` | S9/S10 | — | `docs/evidence.md` |
+| Spec library | `tests/test_specs.py` | S6/S7 | — | `docs/evidence.md` |
+| Workflow assets/registry | `tests/test_workflows.py` | S11 | probe workflow_assets | `docs/evidence.md` |
+| Regression compare | `tests/test_compare.py` | fault/revert runs | — | `docs/evidence.md` |
+| CLI | `tests/test_cli.py` | — | — | `docs/evidence.md` |
+
+---
+
+# Part III — User Journeys
+
+## 20. Actors and surfaces
+
+| Actor | Goal | Surface |
+|---|---|---|
+| Developer/operator | Install and verify POC | CLI + `scripts/` |
+| Developer/requester | Drive requirement → delivery with human gates | Python API / CLI demo |
+| Reviewer/human approver | Approve/reject/return/authorize/spec decisions | Session API methods |
+| Evaluator/CI reviewer | Check gate/regression/evidence | pytest/scripts/docs |
+
+There is no UI surface in scope; all journeys are CLI/API/test-driven. UI/browser journey claims are NOT VERIFIED.
+
+## 21. Journey map
+
+```mermaid
+flowchart LR
+    J1["First-time setup + specs"] --> J2["Requirement clarification + start"]
+    J2 --> J3["Five-role delivery happy path"]
+    J3 --> J4["Review/integration rework"]
+    J3 --> J5["Git authorization choice"]
+    J2 --> J6["Spec proposal + human approval"]
+    J3 --> J7["Fault + regression compare"]
+    J2 --> J8["Termination"]
+```
+
+| ID | Journey | Actor | Entry point | Acceptance signal | Evidence |
+|---|---|---|---|---|---|
+| UJ-01 | Install and inspect catalog | developer | `uv sync`, `python -m codeflow_poc specs` | 8/3/0 catalog counts, 11 pending empty | `docs/evidence.md` |
+| UJ-02 | Clarify and start | requester | `WorkflowSession` / scenario S2 | unresolved/wrong phrase blocked; exact phrase starts | `tests/test_engine.py:42-90`, S2 |
+| UJ-03 | Happy delivery | requester/reviewer | `python -m codeflow_poc demo` | completed; 5 artifacts; all quality passed | `docs/evidence.md` |
+| UJ-04 | Rework/return | reviewer/dev | S3/S4/S8 API calls | attempts/versions preserved; completed | `tests/test_engine.py:113-183` |
+| UJ-05 | Git authorization | approver | S1/S5 | choice recorded; delivery artifact contains choice | `tests/test_engine.py:169-183` |
+| UJ-06 | Spec proposal/approval | requester/human reviewer | `SpecLibrary` / S6/S7 | pending doesn't change active; human accept versions; product AI rewrite blocked | `tests/test_specs.py` |
+| UJ-07 | Fault/regression | evaluator | `prepare_regression_demo.py`, `compare_runs.py` | faulted exit 1, reverted exit 0 | `docs/evidence.md` |
+| UJ-08 | Terminate | requester | S9 / `terminate()` | current failed; artifacts preserved; warning flag | `tests/test_engine.py:185-199` |
+
+## 22. Journey walkthroughs
+
+### UJ-01 — Install and inspect catalog
+
+- **Preconditions:** repository root, uv installed.
+- **Steps:** run `uv sync`; run `uv run python -m codeflow_poc specs`.
+- **Expected:** catalog counts `{constraints:8, architecture:3, product:0}`, `active=[]`, 11 pending empty specs.
+- **Observed evidence:** `docs/evidence.md` (specs CLI output, sync exit 0).
+- **Failure/recovery:** uv missing → install uv; dependency failure → check `uv.lock`/network; empty defaults are intentional (empty docs not loaded).
+
+### UJ-02 — Clarify and start
+
+- **Preconditions:** new `WorkflowSession`.
+- **Steps:** attempt `confirm_start` before resolving cards → blocked; resolve cards (recommended or custom); attempt wrong phrase → blocked; call `confirm_start("确认启动 Super Agent")` → requirement analysis waits.
+- **Expected:** unresolved and wrong-phrase blocked; first node `requirement_analysis:waiting_confirmation`.
+- **Observed evidence:** scenario S2, `tests/test_engine.py:42-90`, probe `start_gate`.
+- **Failure/recovery:** see troubleshooting table `docs/09-troubleshooting.md`.
+
+### UJ-03 — Happy delivery
+
+- **Preconditions:** clarification cards resolved.
+- **Steps:** `python -m codeflow_poc demo` (or API `confirm_start` → approve requirement analysis → approve integration test → `resolve_git_authorization("authorize_commit")` → approve delivery closure).
+- **Expected:** `status=completed`; flow six nodes; artifacts 5; prompt snapshots 5; quality all passed; authorization `authorize_commit`.
+- **Observed evidence:** `docs/evidence.md`, scenario S1, probe `happy_flow`.
+- **Pain point/opportunity:** manual API sequence requires caller discipline; a higher-level driver (`drive_happy_flow`) exists for demo/tests only (`demo.py:14`).
+
+### UJ-04 — Review rejection / integration return
+
+- **Preconditions:** session started; review scripted to reject or integration test waiting.
+- **Steps:** review reject path returns to development automatically; integration-test path calls `return_upstream("development", feedback)`; finish remaining gates.
+- **Expected:** attempts increment; artifact versions increment; decisions preserved (`reject,pass` or `return_upstream,approve`); diff shows feedback/attempt 2.
+- **Observed evidence:** scenarios S3/S4/S8, `tests/test_engine.py:113-183`, `tests/test_quality.py:79-91`.
+
+### UJ-05 — Git authorization
+
+- **Preconditions:** integration test approved; condition node waiting.
+- **Steps:** invalid choice → `GateError`; choose `authorize_commit` or `verify_only`; continue delivery.
+- **Expected:** choice recorded in evidence and delivery artifact; `verify_only` appears in artifact content.
+- **Observed evidence:** scenarios S1/S5, `tests/test_engine.py:169-183`.
+
+### UJ-06 — Specification proposal and approval
+
+- **Preconditions:** `SpecLibrary` default catalog.
+- **Steps:** `propose_change` → document remains pending/inactive; `accept_change(change_id, reviewer="human")` → version 1 active; scope match loads only for target paths; `reject_change` leaves active unchanged; product doc AI rewrite raises `PermissionError`.
+- **Expected:** pending/active separation, version history, scope filter, product preservation.
+- **Observed evidence:** scenarios S6/S7, `tests/test_specs.py:10-106`.
+
+### UJ-07 — Fault and regression compare
+
+- **Preconditions:** baseline suite run.
+- **Steps:** `uv run python scripts/prepare_regression_demo.py`; compare baseline vs faulted; compare baseline vs reverted.
+- **Expected:** baseline 11/11; faulted 10/11 (`S1` pass→fail); reverted 11/11; compare exits 1/0.
+- **Observed evidence:** `docs/evidence.md`, `docs/gate-report.md`.
+
+### UJ-08 — Termination
+
+- **Preconditions:** session waiting at requirement analysis.
+- **Steps:** call `terminate("reason")`.
+- **Expected:** `status=terminated`; current node failed; decision `terminated`; `files_not_rolled_back=True`; artifacts preserved.
+- **Observed evidence:** scenario S9, `tests/test_engine.py:185-199`.
+
+## 23. Journey coverage matrix
+
+| Journey | Docs | Tests/probes | Scripts/entry | Verified evidence |
+|---|---|---|---|---|
+| UJ-01 | `04-installation.md`, `05-user-guide.md` | `tests/test_cli.py`, `tests/test_specs.py` | CLI `specs` | `docs/evidence.md` |
+| UJ-02 | `01-overview.md`, `05-user-guide.md` | `tests/test_engine.py:42-90`, S2 | API/CLI demo | `docs/evidence.md` |
+| UJ-03 | `06-demo-scenarios.md` | S1, smoke, probe | `cli demo`, gate | `docs/evidence.md` |
+| UJ-04 | `06-demo-scenarios.md`, `07-hands-on-labs.md` | S3/S4/S8, engine tests | `run_suite` | `docs/evidence.md` |
+| UJ-05 | `05-user-guide.md`, `06-demo-scenarios.md` | S1/S5, engine tests | CLI `--authorization` | `docs/evidence.md` |
+| UJ-06 | `04-installation.md`, `07-hands-on-labs.md` | `tests/test_specs.py`, S6/S7 | API/CLI specs | `docs/evidence.md` |
+| UJ-07 | `08-verification.md`, `demo-runbook.md` | `tests/test_compare.py` | regression scripts | `docs/gate-report.md` |
+| UJ-08 | `06-demo-scenarios.md` | S9, engine tests | API/CLI | `docs/evidence.md` |
+
+## 24. Pain points and opportunities
+
+- No persistent store/UI: every session/spec lives in memory; opportunities: JSON store, local web UI, role artifact editor.
+- Human decision sequence is explicit API calls; opportunity: guided CLI wizard/UI with confirmation prompts.
+- Article sections on Skills/MCP, MCP registry, scheduled tasks, completion hooks, mobile H5, and shared workspaces are unmodeled; opportunities: separate POCs with their own evidence gates.
+- No real model integration: opportunity: optional provider adapter behind a new `engine` implementation while preserving deterministic tests.
+
+## 25. Journey evidence checklist
+
+- [x] Entry points identified and exercised locally
+- [x] Exact commands and observed outputs recorded in `docs/evidence.md`
+- [x] Scenario/test mapping recorded in `docs/traceability.md`
+- [x] Failure/recovery documented in `docs/09-troubleshooting.md`
+- [x] Unexecuted/out-of-scope items marked NOT VERIFIED
+- [x] No secrets, credentials, private URLs, or real PII used
+
+## 26. Journey verification cheat-sheet
+
+| Command | Observed result | Evidence |
+|---|---|---|
+| `uv run pytest -q` | `58 passed in 1.66s`; exit 0 | `docs/evidence.md` |
+| `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
+| `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; final marker `== all demo gates passed ==` | `docs/evidence.md` |
+| `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
+| compare faulted | exit 1; S1 pass_to_fail | `docs/evidence.md` |
+| compare reverted | exit 0; no regression | `docs/evidence.md` |
+| `uv run python -m codeflow_poc demo` | completed; quality all passed | `docs/evidence.md` |
+
+---
+
+# Part IV — Verification Tooling Inventory
+
+## 27. Verification stack at a glance
+
+| Layer | Exists? | Verified? | Notes |
+|---|---|---|---|
+| L0 Offline unit/API tests | Yes | Yes (`58 passed`) | pytest 9.2.0; no network/model |
+| L1 Target readiness probe | Yes | Yes (`3/3`) | `scripts/probe_target.py` |
+| L2 Deterministic scenario/e2e layer | Yes | Yes (`11/11` scenarios + negative control) | `evals/` |
+| L3 One-command gate | Yes | Yes (exit 0, exact marker) | `scripts/run_evals.sh` |
+| L4 Regression compare | Yes | Yes (faulted exit 1 / reverted 0) | `scripts/prepare_regression_demo.py`, `compare_runs.py` |
+| L5 Evidence/trace inspection | Partial | Yes for deterministic artifacts/quality/events | No trace UI; in-memory objects + JSON export |
+| L6 UI/dashboard/report | No | Not applicable | Out of scope; no Streamlit/Allure/Playwright UI |
+| L7 Hosted CI | Skeleton | **NOT VERIFIED** | `.github/workflows/ci.yml`; no hosted run observed |
+
+## 28. Repo-native verification components
+
+| Component | Type | Exact entry command | What it verifies | Verified evidence |
+|---|---|---|---|---|
+| Unit/API tests | pytest suite | `uv run pytest -q` | engine gates, spec library, workflows, quality, compare, CLI, config | 58 passed |
+| Scenario e2e suite | pytest + adapter | included in pytest | S1–S11 deterministic outcome + negative control | 11/11 + 1 negative control pass |
+| Smoke | pytest | included in pytest | S1 happy path | 1 pass |
+| Target probe | Python script | `uv run python scripts/probe_target.py` | workflow assets, start gate, happy flow | 3/3 checks |
+| Suite exporter | Python script | `uv run python scripts/run_suite.py --export <path>` | scenario pass/fail export | 11/11 |
+| Regression prep/compare | Python scripts | `uv run python scripts/prepare_regression_demo.py`; `uv run python scripts/compare_runs.py ...` | baseline/faulted/reverted diff | faulted exit 1, reverted exit 0 |
+| Gate | Bash script | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | offline tests + probe + scenarios | exit 0, exact marker |
+| CLI demo/specs | CLI | `uv run python -m codeflow_poc demo` / `specs` | user-facing deterministic flows | observed outputs recorded |
+
+## 29. Installed tooling/package availability
+
+Observed locally:
+
+| Tool | Check | Observed | Status |
+|---|---|---|---|
+| Python | `python3 --version` | `3.14.4` | Available |
+| uv | `uv --version` | `0.11.7` | Available |
+| pytest | uv sync / isolated venv | `9.2.0` | Installed via dev group |
+| pytest CLI on system path | `/home/jeffl/.local/bin/pytest --version` | failed with `ModuleNotFoundError: pytest` in system Python | Use `uv run pytest`, not system `pytest` |
+| Model runtime | not invoked | none | Not applicable / NOT VERIFIED |
+| Playwright/Allure/video tools | not invoked | not installed/checked for POC | Out of scope / NOT VERIFIED |
+
+## 30. Optional UI/dashboard/reporting components not included
+
+- Local dashboard/web UI (Flask/Streamlit/Next.js): not implemented; would add session/spec/evidence views; NOT VERIFIED.
+- Static HTML report (pytest-html/Allure): not implemented; existing outputs are CLI/JSON/Markdown; NOT VERIFIED.
+- Playwright real browser E2E: out of scope; no real browser UI exists; NOT VERIFIED.
+- Walkthrough video/GIF: out of scope; NOT VERIFIED.
+- External observability/tracing (Langfuse/Phoenix/Jaeger/OpenTelemetry): not installed/integrated; NOT VERIFIED.
+- Shared workspace/mobile H5/notifications/CI reporting: out of scope; NOT VERIFIED.
+
+## 31. Journey-to-tooling matrix
+
+| Journey | Primary components | Terminal/API surface | Evidence artifact | Optional enhancement |
+|---|---|---|---|---|
+| UJ-01 setup/specs | `SpecLibrary`, CLI specs, pytest | `python -m codeflow_poc specs` | `docs/evidence.md` | JSON catalog dump/UI |
+| UJ-02 clarify/start | `WorkflowSession` gates, S2 | API / tests | `docs/evidence.md`, S2 | Guided CLI/UI wizard |
+| UJ-03 happy delivery | engine + demo + probe + gate | `python -m codeflow_poc demo`, gate | `run_export.json`, `docs/evidence.md` | Dashboard timeline |
+| UJ-04 rework/return | engine attempts/artifacts, S3/S4/S8 | API/tests | artifact versions/diff | Diff viewer UI |
+| UJ-05 Git authorization | condition node, S1/S5 | API/CLI flag | delivery artifact + events | Approval UI |
+| UJ-06 spec approval | `SpecLibrary`, S6/S7 | API/CLI specs | docs/evidence | Change inbox UI |
+| UJ-07 regression | compare scripts, S1 fault | scripts | `results/regression-demo/*.json` | CI job/report |
+| UJ-08 terminate | engine terminate, S9 | API/tests | events/quality | Stop confirmation UI |
+
+## 32. Recommended verification stack
+
+1. **Current source-of-truth stack:** pytest + probe + scenario suite + gate + regression compare + Markdown/JSON evidence — verified locally.
+2. **Smallest addition if needed:** static JSON/Markdown evidence renderer or minimal local HTML dashboard reading `results/final/run_export.json`.
+3. **Not yet justified:** Playwright/Allure/video/GIF or observability stack until a real UI/model runtime is added to the POC.
+
+## 33. Verification gaps and recommendations
+
+| Gap | Evidence | Recommendation |
+|---|---|---|
+| No hosted CI result | no GitHub run observed | enable workflow on GitHub, run, and record actual results |
+| No real model execution/calibration | deterministic simulator only | add provider adapter behind interface; calibrate separately |
+| No UI/browser evidence | out of scope | add UI + Playwright + report layer with real subprocesses |
+| No persistent sessions/specs | in-memory classes | add persistence + migration tests |
+| No Git history/blame | workspace not a repo | initialize/commit target repo and record commit hashes |
+| System `pytest` path broken | system Python lacks pytest module | use `uv run pytest` or fix environment |
+
+## 34. Observed availability summary
+
+| Check | Observed result |
+|---|---|
+| `python3 --version` | `Python 3.14.4` |
+| `uv --version` | `uv 0.11.7` |
+| `uv sync` | exit 0, built `codeflow-poc 0.1.0` |
+| `uv run pytest -q` | 58 passed |
+| `uv run python scripts/probe_target.py` | 3/3 checks passed |
+| Gate | exit 0, final marker printed |
+| Regression | baseline 11/11, faulted 10/11, reverted 11/11; compare exits 1/0 |
+| Git/CodeGraph/PRs | unavailable in workspace |
+| UI/E2E/report/video | not implemented/out of scope |

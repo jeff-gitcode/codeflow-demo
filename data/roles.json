@@ -1,0 +1,67 @@
+{
+  "product_manager": {
+    "name": "Product Manager",
+    "short_name": "PM",
+    "responsibilities": [
+      "Clarify goals, business constraints, and acceptance criteria",
+      "Deliver requirement analysis and wireframe notes when a UI is involved"
+    ],
+    "inputs": ["requirement", "clarification_answers", "active_specs"],
+    "outputs": ["requirements_analysis"],
+    "gate_rules": ["human_confirmation_required"],
+    "engine": "deterministic-simulator",
+    "bound_tools": ["orchestration_evidence"]
+  },
+  "tech_expert": {
+    "name": "Tech Expert",
+    "short_name": "Tech",
+    "responsibilities": [
+      "Design and implement the requested change",
+      "Run self-checks and deliver a development report"
+    ],
+    "inputs": ["requirements_analysis", "active_specs", "review_feedback"],
+    "outputs": ["development_report"],
+    "gate_rules": ["auto_advance_after_pass"],
+    "engine": "deterministic-simulator",
+    "bound_tools": ["orchestration_evidence"]
+  },
+  "review_expert": {
+    "name": "Review Expert",
+    "short_name": "Review",
+    "responsibilities": [
+      "Independently check requirement, design, implementation, and verification evidence",
+      "Return pass or rework decisions"
+    ],
+    "inputs": ["requirements_analysis", "development_report", "active_specs"],
+    "outputs": ["code_review_report"],
+    "gate_rules": ["auto_advance_on_pass", "return_to_development_on_reject"],
+    "engine": "deterministic-simulator",
+    "bound_tools": ["orchestration_evidence"]
+  },
+  "e2e_expert": {
+    "name": "E2E Test Expert",
+    "short_name": "E2E",
+    "responsibilities": [
+      "Cover acceptance criteria with integration, end-to-end, regression, and runtime checks",
+      "Report per-criterion pass/fail evidence"
+    ],
+    "inputs": ["requirements_analysis", "development_report", "active_specs"],
+    "outputs": ["integration_test_report"],
+    "gate_rules": ["human_confirmation_required", "return_to_development_on_reject"],
+    "engine": "deterministic-simulator",
+    "bound_tools": ["orchestration_evidence"]
+  },
+  "delivery_expert": {
+    "name": "Delivery Specialist",
+    "short_name": "Delivery",
+    "responsibilities": [
+      "Summarize the local delivery result and platform receipt",
+      "Confirm delivery closure with the requester"
+    ],
+    "inputs": ["all_role_reports", "git_authorization", "quality_coverage"],
+    "outputs": ["delivery_receipt"],
+    "gate_rules": ["human_confirmation_required"],
+    "engine": "deterministic-simulator",
+    "bound_tools": ["orchestration_evidence"]
+  }
+}
