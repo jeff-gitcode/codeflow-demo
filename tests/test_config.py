@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from codeflow_poc.config import get_settings
 
 
@@ -23,3 +25,10 @@ def test_environment_overrides(monkeypatch, tmp_path) -> None:
     settings = get_settings()
     assert settings.results_dir == Path(tmp_path / "out")
     assert settings.data_dir == Path(tmp_path / "data")
+
+
+def test_unsupported_demo_mode_rejected(monkeypatch) -> None:
+    monkeypatch.setenv("DEMO_MODE", "live")
+    with pytest.raises(ValueError, match="Unsupported DEMO_MODE"):
+        get_settings()
+

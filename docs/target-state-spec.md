@@ -30,6 +30,6 @@ A local deterministic Python POC modeling the article's core workflow:
 ## Reference-parity target (Phase 0 decisions, 2026-12-28)
 
 - **D-01 target level:** Level A accepted gate-only POC first. The deterministic CLI/API workflow, specs, evidence, and gate remain the target. Level B (UI/dashboard, Playwright E2E, Allure/report/screenshots, video/GIF, live model/eval layers) is deferred pending a separate scope decision.
-- **D-02 template pack location:** move `rebuild-from-scratch.md`, `template-adoption-guide.md`, `poc-build-prompt.md`, and `starter/` into `template/` and update links in Phase 1.
+- **D-02 template pack location:** `rebuild-from-scratch.md`, `template-adoption-guide.md`, `poc-build-prompt.md`, and `starter/` were moved into `template/` in Phase 1; links updated.
 - **Gap/plan records:** [`docs/gap-analysis-reference-parity.md`](gap-analysis-reference-parity.md) and [`docs/implementation-plan.md`](implementation-plan.md).
 

@@ -1,6 +1,6 @@
 # Implementation Prompt — CodeFlow Workflow POC
 
-Use `poc-build-prompt.md` and this repository's pack to implement the scoped POC:
+Use `template/poc-build-prompt.md` and this repository's pack to implement the scoped POC:
 
 - Build the Python package `src/codeflow_poc/` with workflow/role catalogs, clarification cards, spec library, workflow session engine, quality coverage, metrics, artifact diff, and CLI demo.
 - Add `data/roles.json`, `data/workflow_general_ai_team.json`, and `data/spec_catalog.json` with synthetic, deterministic definitions.

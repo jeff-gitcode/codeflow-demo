@@ -224,3 +224,9 @@ def test_fault_missing_test_evidence_marks_quality_missing() -> None:
 def test_unknown_fault_raises() -> None:
     with pytest.raises(ValueError, match="Unknown fault"):
         _session(fault="not-a-fault")
+
+
+def test_unsupported_demo_mode_rejected(monkeypatch) -> None:
+    monkeypatch.setenv("DEMO_MODE", "live")
+    with pytest.raises(ValueError, match="Unsupported DEMO_MODE"):
+        _session()

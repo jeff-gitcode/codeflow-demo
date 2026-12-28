@@ -7,7 +7,7 @@
 - **Toolchain note:** commands below show a Python/uv layout (`src/<package>/`, `uv run ...`) as an example. Keep the same phase boundaries and evidence gates if your stack uses a different runtime.
 - **Reference implementation:** this guide was generalized from a verified reference POC. Its observed outcomes are preserved in [Appendix A](#appendix-a--reference-implementation-baseline) as examples only, not as requirements.
 - **Starting from a doc link:** if a documentation link is supplied, follow [Build from linked specification](#build-from-linked-specification) before Phase 0. It turns the link into requirements, decisions, a repository contract, and phase gates.
-- **System architecture document:** when architecture documentation is in scope, generate or update `docs/system-architecture.md` with `jeff-explore-code-skill` from the supplied URL using [`prompts/generate-system-architecture.md`](prompts/generate-system-architecture.md); run it during Phase 5.
+- **System architecture document:** when architecture documentation is in scope, generate or update `docs/system-architecture.md` with `jeff-explore-code-skill` from the supplied URL using [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md); run it during Phase 5.
 
 ## Build from linked specification
 
@@ -431,7 +431,7 @@ Phases 6 and 7 are optional evidence layers. If they are skipped, say so in the 
    - `docs/demo-runbook.md` — repeatable demo steps
 2. Generate training docs `docs/01-overview.md` through `docs/11-quality-checklist.md`:
    - overview, prerequisites, architecture, installation, user guide, demo scenarios, hands-on labs, verification, troubleshooting, FAQ, quality checklist
-3. Generate or update architecture documentation with `jeff-explore-code-skill` using the supplied URL input and [`prompts/generate-system-architecture.md`](prompts/generate-system-architecture.md):
+3. Generate or update architecture documentation with `jeff-explore-code-skill` using the supplied URL input and [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md):
    - write `docs/system-architecture.md` with Parts I-IV as applicable: System Architecture, Detailed Design, User Journeys, and Verification Tooling Inventory
    - include a Mermaid architecture/flow diagram, module inventory, entry points and call chains, data/config contracts, dependencies, verification mapping, Git context when available, and risks/technical debt
    - cite source `file:line` or source-document section references, distinguish observed evidence from inference, and mark unexecuted or inferred parts **NOT VERIFIED**

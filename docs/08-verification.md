@@ -11,4 +11,4 @@ uv run python scripts/compare_runs.py results/regression-demo/baseline.json resu
 uv run python scripts/compare_runs.py results/regression-demo/baseline.json results/regression-demo/reverted.json
 ```
 
-Observed results are recorded in [`docs/evidence.md`](evidence.md) and [`docs/gate-report.md`](gate-report.md): 58 tests passed, 11/11 scenarios, probe 3/3, gate exit 0, faulted compare exit 1, reverted compare exit 0. See [`docs/verification.md`](verification.md) for the per-layer matrix.
+Observed results are recorded in [`docs/evidence.md`](evidence.md) and [`docs/gate-report.md`](gate-report.md): 60 tests passed, 11/11 scenarios, probe 3/3, gate exit 0, faulted compare exit 1, reverted compare exit 0. See [`docs/verification.md`](verification.md) for the per-layer matrix.

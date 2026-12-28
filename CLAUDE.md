@@ -7,5 +7,5 @@
 - Keep tests/scenarios deterministic and independent of model calls; token usage is `not_measured` by design.
 - Evidence honesty: report only observed commands/results; never fabricate pass counts, screenshots, CI runs, or hosted status; label unexecuted items `NOT VERIFIED`.
 - Scope is currently Level A (gate-only). UI/E2E/report/video/live-model layers are out of scope unless a new decision is recorded in `docs/build-contract.md`.
-- Template pack and `starter/` will move to `template/` in Phase 1; do not leave nested duplicate projects or mixed pack docs in the POC root. Validate Markdown links after moves.
+- Template pack and `starter/` live under `template/`; do not mix pack docs into the POC root or leave nested duplicate projects. Validate Markdown links after changes.
 - Do not commit `.venv`, caches, `.env`, or generated results; retain only deliberate small evidence artifacts per the documented retention policy.

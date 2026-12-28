@@ -2,12 +2,13 @@
 
 - **Status:** Draft for human review. Planning only — no source, config, or test code was changed in producing this plan.
 - **Phase 0 decision update (2026-12-28):** D-01 = Level A first (Level B deferred pending separate approval); D-02 = move pack to `template/` in Phase 1. Baseline Git initialization, repository instructions, and gate re-verification are the Phase 0 execution items.
+- **Phase 1 completion note (2026-12-28):** pack and `starter/` moved to `template/`; all links updated; `DEMO_MODE` enforced by `config._validated_mode` with tests; unused `run_context.py`/`TargetOutput` removed; evidence retention policy recorded. Observed gate: 60 passed, probe 3/3, scenarios 11/11, exit 0.
 - **Inputs:** [`docs/gap-analysis-reference-parity.md`](gap-analysis-reference-parity.md), [`docs/current-state-spec.md`](current-state-spec.md), [`docs/target-state-spec.md`](target-state-spec.md), [`docs/system-architecture.md`](system-architecture.md), [`docs/build-contract.md`](build-contract.md), [`docs/evidence.md`](evidence.md), and reference repo `/mnt/d/dev/deepeval-demo` (Orca tab `70250177-c38d-4433-9fa0-920960f40918`, `master@1973bd7`).
 - **Scope decision gate:** D-01 (Level A vs Level B) must be answered before Phases 5–7; Phase 0 records the decision in `docs/build-contract.md` and `docs/target-state-spec.md`.
 
 ## 1. Current → target summary
 
-- **Current:** deterministic CLI/API CodeFlow POC; 58 tests passing; 11/11 scenarios; probe 3/3; gate exit 0; 27 flat docs; no Git, AGENTS/CLAUDE, reusable plugin/skill, UI, E2E, report/video, live models, or retained result artifacts (`docs/evidence.md`).
+- **Current at plan creation (before Phase 1):** deterministic CLI/API CodeFlow POC; 58 tests passing; 11/11 scenarios; probe 3/3; gate exit 0; 27 flat docs; no Git, AGENTS/CLAUDE, reusable plugin/skill, UI, E2E, report/video, live models, or retained result artifacts (`docs/evidence.md`).
 - **Target Level A (recommended first):** close repository hygiene, config correctness, documentation structure, reusable adoption assets, evidence retention policy, test breadth, and CI skeleton gaps while preserving the fast deterministic gate.
 - **Target Level B:** additionally implement UI/dashboard, Playwright E2E, Allure/screenshots/traces, journey video/GIF, and live model/evaluation layers; those phases are gated by explicit decisions and must record actual observed evidence only.
 

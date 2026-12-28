@@ -2,7 +2,7 @@
 
 | Layer | Applicable? | Implementation | Observed verification |
 |---|---|---|---|
-| Unit/API tests | Yes | `tests/` (45 tests) | Pass as part of the 58-test run |
+| Unit/API tests | Yes | `tests/` (47 tests) | Pass as part of the 60-test run |
 | Deterministic end-to-end scenarios | Yes | `evals/scenarios.py`, `evals/adapter.py`, `evals/test_e2e.py` | 11 scenarios + 1 negative control pass |
 | Smoke | Yes | `evals/test_smoke.py` | 1 test passes |
 | Target readiness probe | Yes | `scripts/probe_target.py` | 3/3 checks pass |

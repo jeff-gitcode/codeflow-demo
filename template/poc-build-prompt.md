@@ -5,7 +5,7 @@ Use this file as the single entry prompt when building a POC demo repository fro
 - **Build contract:** [`rebuild-from-scratch.md`](rebuild-from-scratch.md) — phases, Step 0 intake, repository and data contracts, command manifest, and phase exit gates.
 - **Adoption guide:** [`template-adoption-guide.md`](template-adoption-guide.md) — layer selection, adapter seam, checks/calibration, optional evidence layers, audit checklist, and handoff report.
 - **Minimal starter skeleton:** [`starter/`](starter/) — runnable deterministic baseline with app, scenarios, adapter, tests, gate, regression compare, CI skeleton, and docs.
-- **System architecture prompt:** [`prompts/generate-system-architecture.md`](prompts/generate-system-architecture.md) — URL-driven prompt that uses `jeff-explore-code-skill` to generate or update `docs/system-architecture.md`.
+- **System architecture prompt:** [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md) — URL-driven prompt that uses `jeff-explore-code-skill` to generate or update `docs/system-architecture.md`.
 
 ## How to use
 
@@ -34,10 +34,10 @@ Use this file as the single entry prompt when building a POC demo repository fro
 You are building a POC demo repository from scratch using the POC template pack.
 
 PACK FILES TO READ FIRST
-- Build contract: rebuild-from-scratch.md
-- Adoption guide: template-adoption-guide.md
+- Build contract: template/rebuild-from-scratch.md
+- Adoption guide: template/template-adoption-guide.md
 - System architecture prompt: prompts/generate-system-architecture.md
-- Minimal starter: starter/
+- Minimal starter: template/starter/
 
 TARGET INPUTS
 - Linked specification: <URL_OR_PATH>
@@ -50,15 +50,15 @@ TARGET INPUTS
 - Evidence artifact retention: <small results/screenshots in results or assets | docs-only | choose and record>
 
 ORDER OF OPERATIONS
-1. Read rebuild-from-scratch.md "Build from linked specification" and
-   template-adoption-guide.md before writing code.
+1. Read template/rebuild-from-scratch.md "Build from linked specification" and
+   template/template-adoption-guide.md before writing code.
 2. Establish repository hygiene before implementation:
    - If the target is not a Git repository, initialize it and make an initial
      baseline commit; record commit hash and clean/dirty state.
    - Create or update AGENTS.md and CLAUDE.md with repository instructions.
    - Keep the template pack outside the generated POC (or under an explicit
-     template/ folder if requested). Copy/adapt starter/ content into the target
-     root; do not leave a nested starter/ project or pack docs mixed into the POC.
+     template/ folder if requested). Copy/adapt template/starter/ content into the target
+     root; do not leave a nested starter project or pack docs mixed into the POC.
 3. Complete Step 0: fetch the linked specification; write
    docs/input-requirements.md, docs/build-contract.md, and docs/traceability.md.
    Label inferred decisions INFERRED. Report blocking questions and stop before
@@ -67,12 +67,12 @@ ORDER OF OPERATIONS
 4. Produce docs/poc-plan.md, docs/current-state-spec.md,
    docs/target-state-spec.md, docs/implementation-prompt.md, and relevant
    framework/probe notes.
-5. Follow rebuild-from-scratch.md phases 0-8 in order. In Phase 5, generate or
+5. Follow template/rebuild-from-scratch.md phases 0-8 in order. In Phase 5, generate or
    update docs/system-architecture.md using jeff-explore-code-skill with the
    Architecture review URL as input and prompts/generate-system-architecture.md
-   as the output contract. Use template-adoption-guide.md to select only layers
+   as the output contract. Use template/template-adoption-guide.md to select only layers
    the target supports and to map the adapter, scenarios, checks, and evidence.
-6. Copy/adapt the starter structure into the target root if no existing template
+6. Copy/adapt the template/starter/ structure into the target root if no existing template
    is provided. Replace the sample domain, fixtures, scenarios, checks, selectors,
    and docs; do not leave sample domain strings behind.
 7. Create the dedicated documentation set:
@@ -92,7 +92,7 @@ ORDER OF OPERATIONS
 10. Run every applicable phase exit gate and canonical command; record exact
     commands, counts, durations, exit codes, and artifacts.
 11. Finish with the audit checklist and handoff report from
-    template-adoption-guide.md, and report commit/push/hosted status honestly.
+    template/template-adoption-guide.md, and report commit/push/hosted status honestly.
 
 REQUIRED COMMAND CONTRACT
 - Offline tests: uv run pytest -q (or stack equivalent recorded in docs/build-contract.md)
@@ -136,7 +136,7 @@ RULES
 ## Completion checklist
 
 - [ ] Git baseline/commit exists and working tree state is clean or reported honestly; `AGENTS.md` and `CLAUDE.md` exist.
-- [ ] Template pack and `starter/` are placed outside the POC root or under an explicit `template/` folder; no nested duplicate project; all links resolve.
+- [ ] Template pack and `template/starter/` are placed outside the POC root or under an explicit `template/` folder; no nested duplicate project; all links resolve.
 - [ ] `docs/input-requirements.md`, `docs/build-contract.md`, and `docs/traceability.md` exist and every in-scope requirement maps to scenarios, tests, and evidence.
 - [ ] `docs/system-architecture.md` exists when architecture documentation is in scope; it was generated or updated with `jeff-explore-code-skill` from the supplied URL, cites file/section evidence, includes Mermaid diagrams, and marks gaps **NOT VERIFIED**.
 - [ ] Dedicated `docs/user-journeys/`, `docs/acceptance-criteria/`, and `docs/test-matrix/traceability.md` exist for journeys, or omission is explicitly recorded.

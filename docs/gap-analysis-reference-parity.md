@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-28
 - **Method:** `jeff-explore-code-skill` gap analysis — static source/doc inspection, symbol/test counts, Git metadata, Orca tab resolution, and the current POC's recorded local verification evidence.
+- **Baseline note:** findings below describe the pre-Phase-1 baseline; Phase 0 Git baseline and Phase 1 pack/DEMO_MODE/TargetOutput/retention changes are tracked in `docs/implementation-plan.md` and `docs/evidence.md`.
 - **Current repo:** `/mnt/d/dev/codeflow-demo` (not a Git repository).
 - **Reference repo:** `/mnt/d/dev/deepeval-demo` (Orca tab `70250177-c38d-4433-9fa0-920960f40918` resolved to `D:\dev\deepeval-demo`; Git branch `master`, HEAD `1973bd7`, 31 commits, clean vs `origin/master`, remote `https://github.com/jeff-gitcode/deepeval-demo.git`).
 - **Current verification evidence (recorded earlier):** 58 tests passed; 11/11 scenarios; target probe 3/3; gate exit 0 with `== all demo gates passed ==`; faulted regression compare exit 1; reverted compare exit 0 (`docs/evidence.md`).

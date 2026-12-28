@@ -4,7 +4,7 @@
 - **Source specification:** linked CodeFlow product/workflow article
 - **POC type:** local deterministic CLI/API workflow simulator (article-inspired, not a real LLM/desktop product)
 - **Evidence scope:** gate only; UI/browser E2E/report/video are out of scope.
-- **Reference-parity plan:** [gap analysis](gap-analysis-reference-parity.md) · [implementation plan](implementation-plan.md); D-01 Level A first, D-02 pack move to `template/` in Phase 1.
+- **Reference-parity plan:** [gap analysis](gap-analysis-reference-parity.md) · [implementation plan](implementation-plan.md); D-01 Level A first, D-02 pack move to `template/` completed in Phase 1.
 
 ## Decision record
 
@@ -23,7 +23,7 @@
 | Git operations | Authorization decision recorded only; no real Git commit | POC simulation boundary |
 | Spec scope matching | `*`/`**`, directory prefix, glob/exact path matching | Documented in `docs/input-requirements.md` |
 | Reference-parity target (D-01) | Level A accepted gate-only POC first; Level B (UI/E2E/report/video/live-model/eval layers) deferred pending separate approval | Recorded 2026-12-28 in Phase 0; see `docs/gap-analysis-reference-parity.md` and `docs/implementation-plan.md` |
-| Template pack location (D-02) | Move `rebuild-from-scratch.md`, `template-adoption-guide.md`, `poc-build-prompt.md`, and `starter/` into `template/` in Phase 1; update links | Phase 0 decision; root still contains pack files until Phase 1 |
+| Template pack location (D-02) | Moved `rebuild-from-scratch.md`, `template-adoption-guide.md`, `poc-build-prompt.md`, and `starter/` into `template/`; links updated | Completed in Phase 1 |
 
 ## Command manifest
 
@@ -50,6 +50,13 @@
 | Run export | `run_id`, `timestamp`, `mode`, `fault`, `scenarios` (`id`, `passed`, `score`, `actual_output`, `expected_output`), `summary` |
 | Session evidence | node states/attempts, artifact versions, prompt snapshots, event timeline, git authorization decision, termination warning |
 | Quality coverage | `gate`, `artifact`, `acceptance`, `run_evidence` with `passed` / `failed` / `missing_evidence` / `not_evaluated` |
+
+## Evidence retention policy
+
+- **Committed:** source, tests, scenarios, configuration, lockfile, data catalogs, documentation, and small deliberate evidence excerpts explicitly recorded in docs.
+- **Generated/ignored:** `.venv/`, caches, `.env`, and `results/*` outputs except `results/.gitkeep` per `.gitignore`.
+- **Retained locally when produced:** run exports and regression demo JSONs under `results/` for verification; they are reproducible from the command manifest and are not committed unless a later evidence phase explicitly requests small artifacts.
+- **Not committed:** large media or unverified screenshots/exports; any future retained media requires explicit scope/decision and observed verification.
 
 ## Out-of-scope layers (recorded omissions)
 

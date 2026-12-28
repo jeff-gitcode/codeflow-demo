@@ -1,7 +1,7 @@
 # POC Template Adoption Guide — Use the POC Demo Template for Your Own Project
 
 - **Audience:** developers, QA engineers, and AI engineers adapting the POC demo template or its reference implementation to a different target application, service, agent, or POC.
-- **Companion assets:** [`rebuild-from-scratch.md`](rebuild-from-scratch.md) — the phase playbook, build contract, repository contract, command manifest, and phase exit gates for creating or rebuilding a POC demo repository; [`prompts/generate-system-architecture.md`](prompts/generate-system-architecture.md) — URL-driven prompt using `jeff-explore-code-skill` to generate or update `docs/system-architecture.md`.
+- **Companion assets:** [`rebuild-from-scratch.md`](rebuild-from-scratch.md) — the phase playbook, build contract, repository contract, command manifest, and phase exit gates for creating or rebuilding a POC demo repository; [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md) — URL-driven prompt using `jeff-explore-code-skill` to generate or update `docs/system-architecture.md`.
 - **Scope:** framework- and domain-agnostic. The target may be a deterministic app, CLI/API, LLM app, RAG assistant, tool-using agent, multi-turn chat target, or UI-backed POC. Keep only the layers the target's real behavior supports; omit the rest and document why.
 - **Grounding:** file names, symbols, and commands below show the reference Python/uv layout from the template as examples. Adapt them to the target stack and record the mapping in `docs/build-contract.md`; do not assume target behavior without inspecting or running it.
 - **Evidence standard:** report only observed commands, results, and artifacts; mark unexecuted, unavailable, hosted-only, or inferred items **NOT VERIFIED**.
@@ -290,7 +290,7 @@ NOT VERIFIED / open decisions:
 
 ## 11. System architecture documentation
 
-When `docs/system-architecture.md` is required, generate or update it with `jeff-explore-code-skill` from the supplied source URL using [`prompts/generate-system-architecture.md`](prompts/generate-system-architecture.md).
+When `docs/system-architecture.md` is required, generate or update it with `jeff-explore-code-skill` from the supplied source URL using [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md).
 
 - Resolve and record the URL, repository, branch/commit, retrieval date, and access result.
 - Investigate the actual source and history; use CodeGraph when available, otherwise targeted searches and reads.

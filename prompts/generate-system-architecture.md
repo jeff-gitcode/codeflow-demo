@@ -5,7 +5,7 @@ Use this prompt with `jeff-explore-code-skill` to generate or update `docs/syste
 - **Skill:** `jeff-explore-code-skill` — explore the repository as a senior engineer; use available code intelligence before broad searches; combine static structure with Git history, blame, commits, and pull requests; distinguish direct evidence from inference.
 - **Input:** one or more URLs to a repository, specification/documentation page, folder, pull request, or source file, plus optional local checkout, scope, and output path.
 - **Output:** `docs/system-architecture.md` (or the requested path), grounded in the supplied URL and observed repository/specification evidence.
-- **Companion documents:** [`rebuild-from-scratch.md`](../rebuild-from-scratch.md) for the build contract, phase gates, and evidence rules; [`template-adoption-guide.md`](../template-adoption-guide.md) for layer selection and audit checks.
+- **Companion documents:** [`rebuild-from-scratch.md`](../template/rebuild-from-scratch.md) for the build contract, phase gates, and evidence rules; [`template-adoption-guide.md`](../template/template-adoption-guide.md) for layer selection and audit checks.
 - **Evidence labels:** observed results are **VERIFIED**; unexecuted, unavailable, hosted-only, or inferred claims are **NOT VERIFIED** or labelled as inference.
 
 ## Required inputs
