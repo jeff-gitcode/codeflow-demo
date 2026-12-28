@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "codeflow-demo",
+  "description": "Deterministic POC template with workflow, specification, evidence, and verification harness",
+  "owner": {
+    "name": "jeff-gitcode",
+    "url": "https://github.com/jeff-gitcode"
+  },
+  "plugins": [
+    {
+      "name": "jeff-codeflow-poc-template",
+      "source": "./plugins/jeff-codeflow-poc-template",
+      "description": "Reuse or adapt the CodeFlow deterministic POC template to another target: linked-spec intake, workflow/spec seams, deterministic gate, regression compare, docs/UJ/AC/test-matrix, and optional Level B UI/E2E/video/model layers.",
+      "category": "testing",
+      "tags": [
+        "poc",
+        "template",
+        "workflow",
+        "deterministic",
+        "evidence",
+        "testing"
+      ]
+    }
+  ]
+}

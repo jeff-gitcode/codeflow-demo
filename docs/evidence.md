@@ -6,6 +6,7 @@
 - **Simulation boundary:** deterministic POC; no real LLM/model runtime, network model calls, real file edits, or real Git commits are performed.
 - **Phase 1 update (2026-12-28):** template pack and `starter/` moved to `template/`; unsupported `DEMO_MODE` rejected by config validation; unused `TargetOutput` contract removed; 60 tests now observed.
 - **Phase 2 update (2026-12-28):** dedicated UJ-001–UJ-008 and acceptance-criteria docs plus test-matrix traceability added; README and system architecture expanded with scope/use/verification/module details. Markdown validation: 62 files, 0 problems. Gate rerun: 60 passed in 1.40s, probe 3/3, scenarios 11/11, exit 0.
+- **Phase 3 update (2026-12-28):** added reusable prompt pack (`prompts/reuse-poc-template.md`, `generate-docs.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`) and plugin/skill bundle (`plugins/jeff-codeflow-poc-template/`, `.claude-plugin/marketplace.json`). Markdown validation: 71 files, 0 problems. `claude plugin validate .claude-plugin/marketplace.json --strict` and `claude plugin validate plugins/jeff-codeflow-poc-template --strict` passed; gate remained exit 0 (60 passed in 1.32s, probe 3/3, scenarios 11/11).
 
 ## Observed commands and results
 

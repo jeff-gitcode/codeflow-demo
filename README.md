@@ -140,6 +140,10 @@ This repository is deterministic and example-domain-oriented, but its workflow e
 
 Current reference-parity scope and pending work are tracked in [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md) and [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
+**Reusable prompt pack:** [Reuse POC template](prompts/reuse-poc-template.md) · [Generate training docs 01–11](prompts/generate-docs.md) · [Generate system architecture](prompts/generate-system-architecture.md) · [Plan UJ/AC/E2E](prompts/generate-user-journey-e2e-plan.md) · [Implement Playwright E2E](prompts/implement-user-journey-e2e-playwright.md) · [Record journey video/GIF](prompts/record-user-journey-video-evidence.md)
+
+**Shareable plugin/skill bundle:** [plugins/jeff-codeflow-poc-template](plugins/jeff-codeflow-poc-template/README.md) — marketplace manifest at `.claude-plugin/marketplace.json`, reusable `jeff-codeflow-poc-template` skill, and `/reuse-poc-template` command. The bundle contains instructions/manifests only; it does not install dependencies or models.
+
 ## Configuration
 
 | Env var | Default | Meaning |
@@ -198,4 +202,5 @@ codeflow-demo/
 - [Evidence](docs/evidence.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)
 - Spec/plan docs: [POC plan](docs/poc-plan.md) · [Current state spec](docs/current-state-spec.md) · [Target state spec](docs/target-state-spec.md) · [Implementation prompt](docs/implementation-prompt.md) · [Framework notes](docs/framework-notes.md) · [Runtime probe](docs/runtime-probe.md) · [Lessons learned](docs/lessons-learned.md) · [Experience](docs/experience.md)
-- Template pack used to build this POC: [rebuild-from-scratch.md](template/rebuild-from-scratch.md) · [template-adoption-guide.md](template/template-adoption-guide.md) · [poc-build-prompt.md](template/poc-build-prompt.md) · [system architecture prompt](prompts/generate-system-architecture.md) · [starter/](template/starter/)
+- Template pack used to build this POC: [rebuild-from-scratch.md](template/rebuild-from-scratch.md) · [template-adoption-guide.md](template/template-adoption-guide.md) · [poc-build-prompt.md](template/poc-build-prompt.md) · [starter/](template/starter/)
+- Reusable assets: [prompt pack](prompts/reuse-poc-template.md) · [system architecture prompt](prompts/generate-system-architecture.md) · [plugin/skill bundle](plugins/jeff-codeflow-poc-template/README.md)
