@@ -5,6 +5,7 @@
 - **Observed environment:** Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0.
 - **Simulation boundary:** deterministic POC; no real LLM/model runtime, network model calls, real file edits, or real Git commits are performed.
 - **Phase 1 update (2026-12-28):** template pack and `starter/` moved to `template/`; unsupported `DEMO_MODE` rejected by config validation; unused `TargetOutput` contract removed; 60 tests now observed.
+- **Phase 2 update (2026-12-28):** dedicated UJ-001–UJ-008 and acceptance-criteria docs plus test-matrix traceability added; README and system architecture expanded with scope/use/verification/module details. Markdown validation: 62 files, 0 problems. Gate rerun: 60 passed in 1.40s, probe 3/3, scenarios 11/11, exit 0.
 
 ## Observed commands and results
 

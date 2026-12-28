@@ -84,6 +84,19 @@ uv run python -m codeflow_poc demo --fault missing_test_evidence
 # quality shows acceptance:missing_evidence and run_evidence:missing_evidence
 ```
 
+## Verification and CI
+
+Observed locally:
+
+- `uv run pytest -q` → `60 passed in 2.00s` (exit 0)
+- `uv run python scripts/probe_target.py` → `target probe: 3/3 checks passed` (exit 0)
+- `RESULTS_DIR=results/final bash scripts/run_evals.sh` → gate exit 0, scenario suite `11/11`, final line `== all demo gates passed ==`
+- Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
+
+The CI workflow `.github/workflows/ci.yml` runs offline tests and the target probe on dispatch/push/pull request. Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E, report, video/GIF, and live-model jobs are out of scope for the current Level A decision and are not in this workflow.
+
+Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
+
 ## How it works
 
 - `WorkflowSession` (`src/codeflow_poc/engine.py`) drives clarification, start gate, role/condition nodes, human approvals, reject/rerun, return-upstream, Git authorization, skip nodes, termination, artifact versions, prompt snapshots, and event timeline.
@@ -107,11 +120,31 @@ uv run python -m codeflow_poc demo --fault missing_test_evidence
 | S10 | Skip code review | skip recorded; workflow completes; quality all passed |
 | S11 | Workflow asset copy | built-in read-only; editable copy; overwrite built-in blocked |
 
+## Scope and not-applicable layers
+
+- **Decision (D-01, `docs/build-contract.md`):** current target is **Level A — gate-only deterministic POC**. Level B (UI/E2E/report/video/live models) is deferred pending a separate scope decision.
+- **In scope:** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence.
+- **Not applicable / out of scope:** UI/dashboard, browser E2E/Playwright, Allure report/screenshots/traces, walkthrough video/GIF, live model/provider calls and token/cost accounting, desktop/mobile UI, shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
+- These omissions are recorded as accepted Level A scope in [`docs/build-contract.md`](docs/build-contract.md), with gap IDs and conditional implementation phases in [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md) and [`docs/implementation-plan.md`](docs/implementation-plan.md).
+
+## Use this template for your own POC
+
+This repository is deterministic and example-domain-oriented, but its workflow engine, specification rules, scenario/evidence layout, and verification harness are reusable:
+
+1. Start with [`template/poc-build-prompt.md`](template/poc-build-prompt.md) and a linked specification URL/path.
+2. Follow [`template/rebuild-from-scratch.md`](template/rebuild-from-scratch.md) for phases, contracts, and exit gates.
+3. Use [`template/template-adoption-guide.md`](template/template-adoption-guide.md) to select applicable layers and map the adapter/seams.
+4. Copy/adapt [`template/starter/`](template/starter/) into the target repository; replace the sample domain and fixtures.
+5. Generate/update architecture docs with [`prompts/generate-system-architecture.md`](prompts/generate-system-architecture.md) and `jeff-explore-code-skill`.
+6. Keep the evidence rules: observed results only, `NOT VERIFIED` gaps explicit, deterministic gate and regression compare required.
+
+Current reference-parity scope and pending work are tracked in [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md) and [`docs/implementation-plan.md`](docs/implementation-plan.md).
+
 ## Configuration
 
 | Env var | Default | Meaning |
 |---|---|---|
-| `DEMO_MODE` | `deterministic` | Documented deterministic mode; POC is deterministic-only |
+| `DEMO_MODE` | `deterministic` | Deterministic-only; any other value is rejected by `config._validated_mode` |
 | `RESULTS_DIR` | `results` | Output directory used by gate/export tooling |
 | `POC_DATA_DIR` | `data` | Directory for `roles.json`, workflow JSON, `spec_catalog.json` |
 
@@ -133,6 +166,10 @@ codeflow-demo/
   tests/                            # 47 unit/API tests
   scripts/                          # probe, gate, suite export, regression prep/compare
   docs/                             # requirements, build contract, evidence, training, architecture
+    user-journeys/                  # UJ-001 through UJ-008
+    acceptance-criteria/            # AC files paired with journey docs
+    test-matrix/traceability.md     # requirement → journey → test → evidence
+    system-architecture.md
   prompts/generate-system-architecture.md
   template/                         # reusable template pack
     rebuild-from-scratch.md
@@ -155,6 +192,8 @@ codeflow-demo/
 - [Input requirements](docs/input-requirements.md) · [Build contract](docs/build-contract.md) · [Traceability](docs/traceability.md)
 
 - Planning: [Reference-parity gap analysis](docs/gap-analysis-reference-parity.md) · [Implementation plan](docs/implementation-plan.md)
+- Journeys & acceptance: [Test matrix](docs/test-matrix/traceability.md) · User journeys: [UJ-001](docs/user-journeys/UJ-001-install-specs.md) · [UJ-002](docs/user-journeys/UJ-002-clarify-start.md) · [UJ-003](docs/user-journeys/UJ-003-happy-delivery.md) · [UJ-004](docs/user-journeys/UJ-004-rework-return.md) · [UJ-005](docs/user-journeys/UJ-005-git-authorization.md) · [UJ-006](docs/user-journeys/UJ-006-spec-approval.md) · [UJ-007](docs/user-journeys/UJ-007-fault-regression.md) · [UJ-008](docs/user-journeys/UJ-008-skip-terminate.md)
+- Acceptance criteria: [AC-001](docs/acceptance-criteria/UJ-001-install-specs.md) · [AC-002](docs/acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](docs/acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](docs/acceptance-criteria/UJ-004-rework-return.md) · [AC-005](docs/acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](docs/acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](docs/acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](docs/acceptance-criteria/UJ-008-skip-terminate.md)
 - [System architecture (Parts I–IV)](docs/system-architecture.md)
 - [Evidence](docs/evidence.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)

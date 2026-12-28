@@ -432,6 +432,27 @@ Internal invariants:
 
 `scripts/compare_runs.py` (`scripts/compare_runs.py:18-40`) exits `1` if any regression, else `0`.
 
+### 15.7 Clarification and requirement-card contract
+
+- `build_requirement_card` (`clarifications.py:65-78`) creates a deterministic summary, recommended workflow plan, phasing note, and size assessment.
+- `build_clarification_cards` (`clarifications.py:81-93`) returns five stable cards (scope, permission rule, denial behavior, output contract, acceptance criteria) with options and recommended answers; an unanswered card remains unresolved.
+- Session answer handling lives in `answer_clarification` (`engine.py:181-193`) and `accept_recommended_clarifications` (`engine.py:195-198`); only non-empty answers count, and complete resolution moves the session to `READY`.
+
+### 15.8 Scenario adapter, exact checks, and runner
+
+- `Scenario` (`evals/scenarios.py:9-16`) fixes the scenario contract (`id`, `input`, `expected_output`, optional tools, `requirement_ids`, metadata); `all_scenarios`/`by_id` (`:134-142`) provide deterministic ordering/lookup.
+- `run_scenario` (`evals/adapter.py:275-281`) dispatches scenario IDs to real engine/library calls (S1–S11), and `make_case_for` (`:283-294`) builds the evaluation case without hardcoding target outputs.
+- `evaluate_case` (`evals/checks.py:17-32`) compares actual/expected output and tools, returning `score=1.0` or `0.0` plus a reason.
+- `run_suite` (`evals/runner.py:16-54`) executes all scenarios, counts pass/fail, and writes comparable JSON exports containing scenario outputs, requirement IDs, and summary counts.
+
+### 15.9 Configuration, CLI, probe, gate, and regression orchestration
+
+- `get_settings` (`config.py:18-27`) reads `DEMO_MODE`, `RESULTS_DIR`, and `POC_DATA_DIR`; `_validated_mode` (`config.py:30-35`) rejects any `DEMO_MODE` other than `deterministic`. This is exercised by `tests/test_config.py::test_unsupported_demo_mode_rejected` and `tests/test_engine.py::test_unsupported_demo_mode_rejected`.
+- The CLI (`cli.py:53-75`) exposes `demo` (`_demo`, `:14-35`) and `specs` (`_specs`, `:38-50`); `demo` drives the same `WorkflowSession` used by tests/scenarios.
+- `scripts/probe_target.py:19-89` checks workflow/role assets, start-gate failures, and a happy flow; `scripts/run_suite.py:19-43` runs the scenario suite/export.
+- `scripts/run_evals.sh:1-22` sets `RESULTS_DIR`/`DEMO_MODE`, runs pytest, target probe, and scenario suite, and prints the exact marker `== all demo gates passed ==`.
+- Regression comparison is `codeflow_poc.compare.compare_records` (`compare.py:8-60`) plus `scripts/prepare_regression_demo.py:17-35` and `scripts/compare_runs.py:18-40`; exits 1 on pass-to-fail/missing/score drop beyond tolerance and 0 otherwise.
+
 ## 16. Error and exit-code catalog
 
 | Source | Condition | Result |
@@ -491,6 +512,11 @@ Internal invariants:
 
 # Part III — User Journeys
 
+Dedicated artifacts:
+- User journeys: [UJ-001](user-journeys/UJ-001-install-specs.md) · [UJ-002](user-journeys/UJ-002-clarify-start.md) · [UJ-003](user-journeys/UJ-003-happy-delivery.md) · [UJ-004](user-journeys/UJ-004-rework-return.md) · [UJ-005](user-journeys/UJ-005-git-authorization.md) · [UJ-006](user-journeys/UJ-006-spec-approval.md) · [UJ-007](user-journeys/UJ-007-fault-regression.md) · [UJ-008](user-journeys/UJ-008-skip-terminate.md)
+- Acceptance criteria: [AC-001](acceptance-criteria/UJ-001-install-specs.md) · [AC-002](acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](acceptance-criteria/UJ-004-rework-return.md) · [AC-005](acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](acceptance-criteria/UJ-008-skip-terminate.md)
+- Consolidated mapping: [test-matrix/traceability.md](test-matrix/traceability.md)
+
 ## 20. Actors and surfaces
 
 | Actor | Goal | Surface |
@@ -517,18 +543,18 @@ flowchart LR
 
 | ID | Journey | Actor | Entry point | Acceptance signal | Evidence |
 |---|---|---|---|---|---|
-| UJ-01 | Install and inspect catalog | developer | `uv sync`, `python -m codeflow_poc specs` | 8/3/0 catalog counts, 11 pending empty | `docs/evidence.md` |
-| UJ-02 | Clarify and start | requester | `WorkflowSession` / scenario S2 | unresolved/wrong phrase blocked; exact phrase starts | `tests/test_engine.py:42-90`, S2 |
-| UJ-03 | Happy delivery | requester/reviewer | `python -m codeflow_poc demo` | completed; 5 artifacts; all quality passed | `docs/evidence.md` |
-| UJ-04 | Rework/return | reviewer/dev | S3/S4/S8 API calls | attempts/versions preserved; completed | `tests/test_engine.py:113-183` |
-| UJ-05 | Git authorization | approver | S1/S5 | choice recorded; delivery artifact contains choice | `tests/test_engine.py:169-183` |
-| UJ-06 | Spec proposal/approval | requester/human reviewer | `SpecLibrary` / S6/S7 | pending doesn't change active; human accept versions; product AI rewrite blocked | `tests/test_specs.py` |
-| UJ-07 | Fault/regression | evaluator | `prepare_regression_demo.py`, `compare_runs.py` | faulted exit 1, reverted exit 0 | `docs/evidence.md` |
-| UJ-08 | Terminate | requester | S9 / `terminate()` | current failed; artifacts preserved; warning flag | `tests/test_engine.py:185-199` |
+| UJ-001 | Install and inspect catalog | developer | `uv sync`, `python -m codeflow_poc specs` | 8/3/0 catalog counts, 11 pending empty | `docs/evidence.md` |
+| UJ-002 | Clarify and start | requester | `WorkflowSession` / scenario S2 | unresolved/wrong phrase blocked; exact phrase starts | `tests/test_engine.py:42-90`, S2 |
+| UJ-003 | Happy delivery | requester/reviewer | `python -m codeflow_poc demo` | completed; 5 artifacts; all quality passed | `docs/evidence.md` |
+| UJ-004 | Rework/return | reviewer/dev | S3/S4/S8 API calls | attempts/versions preserved; completed | `tests/test_engine.py:113-183` |
+| UJ-005 | Git authorization | approver | S1/S5 | choice recorded; delivery artifact contains choice | `tests/test_engine.py:169-183` |
+| UJ-006 | Spec proposal/approval | requester/human reviewer | `SpecLibrary` / S6/S7 | pending doesn't change active; human accept versions; product AI rewrite blocked | `tests/test_specs.py` |
+| UJ-007 | Fault/regression | evaluator | `prepare_regression_demo.py`, `compare_runs.py` | faulted exit 1, reverted exit 0 | `docs/evidence.md` |
+| UJ-008 | Terminate | requester | S9 / `terminate()` | current failed; artifacts preserved; warning flag | `tests/test_engine.py:185-199` |
 
 ## 22. Journey walkthroughs
 
-### UJ-01 — Install and inspect catalog
+### UJ-001 — Install and inspect catalog
 
 - **Preconditions:** repository root, uv installed.
 - **Steps:** run `uv sync`; run `uv run python -m codeflow_poc specs`.
@@ -536,7 +562,7 @@ flowchart LR
 - **Observed evidence:** `docs/evidence.md` (specs CLI output, sync exit 0).
 - **Failure/recovery:** uv missing → install uv; dependency failure → check `uv.lock`/network; empty defaults are intentional (empty docs not loaded).
 
-### UJ-02 — Clarify and start
+### UJ-002 — Clarify and start
 
 - **Preconditions:** new `WorkflowSession`.
 - **Steps:** attempt `confirm_start` before resolving cards → blocked; resolve cards (recommended or custom); attempt wrong phrase → blocked; call `confirm_start("确认启动 Super Agent")` → requirement analysis waits.
@@ -544,7 +570,7 @@ flowchart LR
 - **Observed evidence:** scenario S2, `tests/test_engine.py:42-90`, probe `start_gate`.
 - **Failure/recovery:** see troubleshooting table `docs/09-troubleshooting.md`.
 
-### UJ-03 — Happy delivery
+### UJ-003 — Happy delivery
 
 - **Preconditions:** clarification cards resolved.
 - **Steps:** `python -m codeflow_poc demo` (or API `confirm_start` → approve requirement analysis → approve integration test → `resolve_git_authorization("authorize_commit")` → approve delivery closure).
@@ -552,35 +578,35 @@ flowchart LR
 - **Observed evidence:** `docs/evidence.md`, scenario S1, probe `happy_flow`.
 - **Pain point/opportunity:** manual API sequence requires caller discipline; a higher-level driver (`drive_happy_flow`) exists for demo/tests only (`demo.py:14`).
 
-### UJ-04 — Review rejection / integration return
+### UJ-004 — Review rejection / integration return
 
 - **Preconditions:** session started; review scripted to reject or integration test waiting.
 - **Steps:** review reject path returns to development automatically; integration-test path calls `return_upstream("development", feedback)`; finish remaining gates.
 - **Expected:** attempts increment; artifact versions increment; decisions preserved (`reject,pass` or `return_upstream,approve`); diff shows feedback/attempt 2.
 - **Observed evidence:** scenarios S3/S4/S8, `tests/test_engine.py:113-183`, `tests/test_quality.py:79-91`.
 
-### UJ-05 — Git authorization
+### UJ-005 — Git authorization
 
 - **Preconditions:** integration test approved; condition node waiting.
 - **Steps:** invalid choice → `GateError`; choose `authorize_commit` or `verify_only`; continue delivery.
 - **Expected:** choice recorded in evidence and delivery artifact; `verify_only` appears in artifact content.
 - **Observed evidence:** scenarios S1/S5, `tests/test_engine.py:169-183`.
 
-### UJ-06 — Specification proposal and approval
+### UJ-006 — Specification proposal and approval
 
 - **Preconditions:** `SpecLibrary` default catalog.
 - **Steps:** `propose_change` → document remains pending/inactive; `accept_change(change_id, reviewer="human")` → version 1 active; scope match loads only for target paths; `reject_change` leaves active unchanged; product doc AI rewrite raises `PermissionError`.
 - **Expected:** pending/active separation, version history, scope filter, product preservation.
 - **Observed evidence:** scenarios S6/S7, `tests/test_specs.py:10-106`.
 
-### UJ-07 — Fault and regression compare
+### UJ-007 — Fault and regression compare
 
 - **Preconditions:** baseline suite run.
 - **Steps:** `uv run python scripts/prepare_regression_demo.py`; compare baseline vs faulted; compare baseline vs reverted.
 - **Expected:** baseline 11/11; faulted 10/11 (`S1` pass→fail); reverted 11/11; compare exits 1/0.
 - **Observed evidence:** `docs/evidence.md`, `docs/gate-report.md`.
 
-### UJ-08 — Termination
+### UJ-008 — Termination
 
 - **Preconditions:** session waiting at requirement analysis.
 - **Steps:** call `terminate("reason")`.
@@ -591,14 +617,16 @@ flowchart LR
 
 | Journey | Docs | Tests/probes | Scripts/entry | Verified evidence |
 |---|---|---|---|---|
-| UJ-01 | `04-installation.md`, `05-user-guide.md` | `tests/test_cli.py`, `tests/test_specs.py` | CLI `specs` | `docs/evidence.md` |
-| UJ-02 | `01-overview.md`, `05-user-guide.md` | `tests/test_engine.py:42-90`, S2 | API/CLI demo | `docs/evidence.md` |
-| UJ-03 | `06-demo-scenarios.md` | S1, smoke, probe | `cli demo`, gate | `docs/evidence.md` |
-| UJ-04 | `06-demo-scenarios.md`, `07-hands-on-labs.md` | S3/S4/S8, engine tests | `run_suite` | `docs/evidence.md` |
-| UJ-05 | `05-user-guide.md`, `06-demo-scenarios.md` | S1/S5, engine tests | CLI `--authorization` | `docs/evidence.md` |
-| UJ-06 | `04-installation.md`, `07-hands-on-labs.md` | `tests/test_specs.py`, S6/S7 | API/CLI specs | `docs/evidence.md` |
-| UJ-07 | `08-verification.md`, `demo-runbook.md` | `tests/test_compare.py` | regression scripts | `docs/gate-report.md` |
-| UJ-08 | `06-demo-scenarios.md` | S9, engine tests | API/CLI | `docs/evidence.md` |
+| UJ-001 | `04-installation.md`, `05-user-guide.md` | `tests/test_cli.py`, `tests/test_specs.py` | CLI `specs` | `docs/evidence.md` |
+| UJ-002 | `01-overview.md`, `05-user-guide.md` | `tests/test_engine.py:42-90`, S2 | API/CLI demo | `docs/evidence.md` |
+| UJ-003 | `06-demo-scenarios.md` | S1, smoke, probe | `cli demo`, gate | `docs/evidence.md` |
+| UJ-004 | `06-demo-scenarios.md`, `07-hands-on-labs.md` | S3/S4/S8, engine tests | `run_suite` | `docs/evidence.md` |
+| UJ-005 | `05-user-guide.md`, `06-demo-scenarios.md` | S1/S5, engine tests | CLI `--authorization` | `docs/evidence.md` |
+| UJ-006 | `04-installation.md`, `07-hands-on-labs.md` | `tests/test_specs.py`, S6/S7 | API/CLI specs | `docs/evidence.md` |
+| UJ-007 | `08-verification.md`, `demo-runbook.md` | `tests/test_compare.py` | regression scripts | `docs/gate-report.md` |
+| UJ-008 | `06-demo-scenarios.md` | S9, engine tests | API/CLI | `docs/evidence.md` |
+
+Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/traceability.md`](test-matrix/traceability.md).
 
 ## 24. Pain points and opportunities
 
@@ -684,14 +712,14 @@ Observed locally:
 
 | Journey | Primary components | Terminal/API surface | Evidence artifact | Optional enhancement |
 |---|---|---|---|---|
-| UJ-01 setup/specs | `SpecLibrary`, CLI specs, pytest | `python -m codeflow_poc specs` | `docs/evidence.md` | JSON catalog dump/UI |
-| UJ-02 clarify/start | `WorkflowSession` gates, S2 | API / tests | `docs/evidence.md`, S2 | Guided CLI/UI wizard |
-| UJ-03 happy delivery | engine + demo + probe + gate | `python -m codeflow_poc demo`, gate | `run_export.json`, `docs/evidence.md` | Dashboard timeline |
-| UJ-04 rework/return | engine attempts/artifacts, S3/S4/S8 | API/tests | artifact versions/diff | Diff viewer UI |
-| UJ-05 Git authorization | condition node, S1/S5 | API/CLI flag | delivery artifact + events | Approval UI |
-| UJ-06 spec approval | `SpecLibrary`, S6/S7 | API/CLI specs | docs/evidence | Change inbox UI |
-| UJ-07 regression | compare scripts, S1 fault | scripts | `results/regression-demo/*.json` | CI job/report |
-| UJ-08 terminate | engine terminate, S9 | API/tests | events/quality | Stop confirmation UI |
+| UJ-001 setup/specs | `SpecLibrary`, CLI specs, pytest | `python -m codeflow_poc specs` | `docs/evidence.md` | JSON catalog dump/UI |
+| UJ-002 clarify/start | `WorkflowSession` gates, S2 | API / tests | `docs/evidence.md`, S2 | Guided CLI/UI wizard |
+| UJ-003 happy delivery | engine + demo + probe + gate | `python -m codeflow_poc demo`, gate | `run_export.json`, `docs/evidence.md` | Dashboard timeline |
+| UJ-004 rework/return | engine attempts/artifacts, S3/S4/S8 | API/tests | artifact versions/diff | Diff viewer UI |
+| UJ-005 Git authorization | condition node, S1/S5 | API/CLI flag | delivery artifact + events | Approval UI |
+| UJ-006 spec approval | `SpecLibrary`, S6/S7 | API/CLI specs | docs/evidence | Change inbox UI |
+| UJ-007 regression | compare scripts, S1 fault | scripts | `results/regression-demo/*.json` | CI job/report |
+| UJ-008 terminate | engine terminate, S9 | API/tests | events/quality | Stop confirmation UI |
 
 ## 32. Recommended verification stack
 

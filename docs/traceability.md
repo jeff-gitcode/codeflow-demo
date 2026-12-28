@@ -33,3 +33,7 @@ Gap analysis: [`docs/gap-analysis-reference-parity.md`](gap-analysis-reference-p
 | P-07 Live models/eval layers (Level B) | G-13 | Model adapter/probes/optional suites | Probe exit 0, calibration/resource evidence, deterministic gate retained |
 | P-08 Final verification | All | Architecture refresh, evidence/traceability, commit/push state | Full gate, regression compare, Markdown validation, clean tree |
 
+## Journey / acceptance traceability
+
+Dedicated UJ-001–UJ-008 journeys, acceptance criteria, scenario/test mappings, and observed verification results are consolidated in [`docs/test-matrix/traceability.md`](test-matrix/traceability.md). Architecture-level summaries remain in [`docs/system-architecture.md`](system-architecture.md) Part III.
+
