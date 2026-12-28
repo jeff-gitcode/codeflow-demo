@@ -8,7 +8,7 @@
 - [x] Human confirmation, reject/rerun, upstream return, skip, Git authorization, and termination covered by tests/scenarios.
 - [x] Spec library covers empty defaults, approval/rejection, version/history, scope matching, product doc protection.
 - [x] Quality coverage distinguishes `passed`, `missing_evidence`, `not_evaluated`; missing evidence does not pretend to pass.
-- [x] 60 tests pass; 11/11 scenarios pass; target probe 3/3; one-command gate exit 0 with exact marker.
+- [x] 65 tests pass; 11/11 scenarios pass; target probe 3/3; one-command gate exit 0 with exact marker.
 - [x] Regression faulted compare exits 1; reverted compare exits 0.
 - [x] Evidence and docs record observed commands/results and mark hosted CI, UI/E2E/video, real models/Git operations NOT VERIFIED/out of scope.
 - [ ] Hosted CI execution (skeleton only) — NOT VERIFIED.

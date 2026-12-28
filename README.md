@@ -34,7 +34,7 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 
 | Gate / check | Observed result | Status |
 |---|---|---|
-| Offline + scenario tests (`uv run pytest -q`) | `60 passed in 2.00s` | PASS |
+| Offline + scenario tests (`uv run pytest -q`) | `65 passed in 7.37s` | PASS |
 | Scenario suite (`evals/` S1–S11 + negative control + smoke) | 11/11 scenarios; negative control fails S1 with fault; smoke passes | PASS |
 | Target probe (`scripts/probe_target.py`) | `3/3 checks passed` | PASS |
 | One-command gate (`scripts/run_evals.sh`) | exit `0`; final line `== all demo gates passed ==`; suite 11/11 | PASS |
@@ -88,12 +88,12 @@ uv run python -m codeflow_poc demo --fault missing_test_evidence
 
 Observed locally:
 
-- `uv run pytest -q` → `60 passed in 2.00s` (exit 0)
+- `uv run pytest -q` → `65 passed in 7.37s` (exit 0)
 - `uv run python scripts/probe_target.py` → `target probe: 3/3 checks passed` (exit 0)
 - `RESULTS_DIR=results/final bash scripts/run_evals.sh` → gate exit 0, scenario suite `11/11`, final line `== all demo gates passed ==`
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` runs offline tests and the target probe on dispatch/push/pull request. Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E, report, video/GIF, and live-model jobs are out of scope for the current Level A decision and are not in this workflow.
+The CI workflow `.github/workflows/ci.yml` has two jobs on dispatch/push/pull request: `offline` (sync, pytest, target probe) and `deterministic-gate` (one-command gate and upload of `results/final/run_export.json`). Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E, report, video/GIF, and live-model jobs are out of scope for the current Level A decision and are not in this workflow.
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
@@ -102,7 +102,7 @@ Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`
 - `WorkflowSession` (`src/codeflow_poc/engine.py`) drives clarification, start gate, role/condition nodes, human approvals, reject/rerun, return-upstream, Git authorization, skip nodes, termination, artifact versions, prompt snapshots, and event timeline.
 - `SpecLibrary` (`src/codeflow_poc/specs.py`) holds 8 default constraint docs + 3 default architecture docs as empty/pending (not loaded). AI proposals enter a pending change inbox; a named human accept updates content/version/scope; product docs preserve original text and block AI rewrites.
 - `quality_coverage` (`src/codeflow_poc/quality.py`) reports `gate`, `artifact`, `acceptance`, `run_evidence` as `passed` / `failed` / `missing_evidence` / `not_evaluated`; `metrics_summary` includes deterministic counts and reports `token_usage = not_measured`.
-- `evals/` drives the real engine through 11 deterministic scenarios and exact-output checks; `tests/` adds 47 unit/API tests; scripts add probe/gate/regression evidence.
+- `evals/` drives the real engine through 11 deterministic scenarios and exact-output checks; `tests/` adds 52 unit/API tests; scripts add probe/gate/regression evidence.
 
 ### Scenarios
 
@@ -167,7 +167,7 @@ codeflow-demo/
     engine.py  workflows.py  clarifications.py  specs.py
     quality.py  faults.py  compare.py  demo.py  cli.py  config.py
   evals/                            # scenarios S1-S11, adapter, checks, runner, tests
-  tests/                            # 47 unit/API tests
+  tests/                            # 52 unit/API tests
   scripts/                          # probe, gate, suite export, regression prep/compare
   docs/                             # requirements, build contract, evidence, training, architecture
     user-journeys/                  # UJ-001 through UJ-008
@@ -175,6 +175,7 @@ codeflow-demo/
     test-matrix/traceability.md     # requirement → journey → test → evidence
     system-architecture.md
   prompts/generate-system-architecture.md
+  results/retained/                 # small committed evidence snapshots (run export + regression JSONs)
   template/                         # reusable template pack
     rebuild-from-scratch.md
     template-adoption-guide.md
@@ -199,7 +200,7 @@ codeflow-demo/
 - Journeys & acceptance: [Test matrix](docs/test-matrix/traceability.md) · User journeys: [UJ-001](docs/user-journeys/UJ-001-install-specs.md) · [UJ-002](docs/user-journeys/UJ-002-clarify-start.md) · [UJ-003](docs/user-journeys/UJ-003-happy-delivery.md) · [UJ-004](docs/user-journeys/UJ-004-rework-return.md) · [UJ-005](docs/user-journeys/UJ-005-git-authorization.md) · [UJ-006](docs/user-journeys/UJ-006-spec-approval.md) · [UJ-007](docs/user-journeys/UJ-007-fault-regression.md) · [UJ-008](docs/user-journeys/UJ-008-skip-terminate.md)
 - Acceptance criteria: [AC-001](docs/acceptance-criteria/UJ-001-install-specs.md) · [AC-002](docs/acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](docs/acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](docs/acceptance-criteria/UJ-004-rework-return.md) · [AC-005](docs/acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](docs/acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](docs/acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](docs/acceptance-criteria/UJ-008-skip-terminate.md)
 - [System architecture (Parts I–IV)](docs/system-architecture.md)
-- [Evidence](docs/evidence.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
+- [Evidence](docs/evidence.md) · [Retained evidence snapshots](results/retained/README.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)
 - Spec/plan docs: [POC plan](docs/poc-plan.md) · [Current state spec](docs/current-state-spec.md) · [Target state spec](docs/target-state-spec.md) · [Implementation prompt](docs/implementation-prompt.md) · [Framework notes](docs/framework-notes.md) · [Runtime probe](docs/runtime-probe.md) · [Lessons learned](docs/lessons-learned.md) · [Experience](docs/experience.md)
 - Template pack used to build this POC: [rebuild-from-scratch.md](template/rebuild-from-scratch.md) · [template-adoption-guide.md](template/template-adoption-guide.md) · [poc-build-prompt.md](template/poc-build-prompt.md) · [starter/](template/starter/)

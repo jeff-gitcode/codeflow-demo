@@ -16,6 +16,7 @@ on:
 jobs:
   offline:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -25,3 +26,19 @@ jobs:
         run: uv run pytest -q
       - name: Target probe
         run: uv run python scripts/probe_target.py
+
+  deterministic-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Sync dependencies
+        run: uv sync --frozen
+      - name: Deterministic gate
+        run: RESULTS_DIR=results/final bash scripts/run_evals.sh
+      - name: Upload gate run export
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeflow-poc-run-export
+          path: results/final/run_export.json

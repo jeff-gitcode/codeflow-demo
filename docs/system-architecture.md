@@ -86,7 +86,7 @@ flowchart LR
 | `scripts/prepare_regression_demo.py` | 35 | Baseline/faulted/reverted export creation | `main` (`:17`) |
 | `scripts/compare_runs.py` | 40 | Regression compare CLI with exit codes | `main` (`:18`) |
 | `scripts/run_evals.sh` | 22 | One-command gate | Shell script (`:1-22`) |
-| `tests/` | 665 | Unit/API tests (47 tests) | See `docs/traceability.md` |
+| `tests/` | 796 | Unit/API tests (52 tests) | See `docs/traceability.md` |
 | `data/roles.json` | — | Five deterministic role definitions | `product_manager` (`:2`), `tech_expert` (`:15`), `review_expert` (`:28`), `e2e_expert` (`:41`), `delivery_expert` (`:54`) |
 | `data/workflow_general_ai_team.json` | — | Built-in workflow nodes/edges | `start` (`:10`), `requirement_analysis` (`:16`), `development` (`:24`), `code_review` (`:32`), `integration_test` (`:41`), `git_commit_authorization` (`:50`), `delivery_closure` (`:61`), `end` (`:69`) |
 | `data/spec_catalog.json` | 13 | 8 constraint + 3 architecture default docs | Entries `:2-12` (all empty/pending initially) |
@@ -205,10 +205,10 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 
 ## 9. Tests, probes, and acceptance evidence
 
-- Observed `60 passed in 2.00s` for `uv run pytest -q`; gate rerun observed `60 passed in 1.90s`.
+- Observed `65 passed in 7.37s` for `uv run pytest -q`; gate rerun observed `65 passed in 8.11s`.
 - Probes: `scripts/probe_target.py` observed `target probe: 3/3 checks passed` (workflow assets, start gate, happy flow).
 - Scenarios: `evals/test_e2e.py` covers S1–S11 (11 passing scenarios) plus negative control `missing_test_evidence` failing S1 as designed; `evals/test_smoke.py` adds 1.
-- Unit/API tests: 47 across `tests/test_engine.py` (16), `test_specs.py` (7), `test_workflows.py` (5), `test_quality.py` (5), `test_compare.py` (5), `test_cli.py` (4), `test_clarifications.py` (2), `test_config.py` (3).
+- Unit/API tests: 52 across `tests/test_engine.py` (16), `test_specs.py` (7), `test_workflows.py` (5), `test_quality.py` (5), `test_compare.py` (5), `test_cli.py` (4), `test_clarifications.py` (2), `test_config.py` (3), `test_docs.py` (2), `test_manifests.py` (3).
 - Regression: baseline 11/11, faulted 10/11 (`S1` pass→fail), reverted 11/11; compare exits 1/0.
 - Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`.
 
@@ -648,7 +648,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 
 | Command | Observed result | Evidence |
 |---|---|---|
-| `uv run pytest -q` | `60 passed in 2.00s`; exit 0 | `docs/evidence.md` |
+| `uv run pytest -q` | `65 passed in 7.37s`; exit 0 | `docs/evidence.md` |
 | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; final marker `== all demo gates passed ==` | `docs/evidence.md` |
 | `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
@@ -664,7 +664,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 
 | Layer | Exists? | Verified? | Notes |
 |---|---|---|---|
-| L0 Offline unit/API tests | Yes | Yes (`60 passed`) | pytest 9.2.0; no network/model |
+| L0 Offline unit/API tests | Yes | Yes (`65 passed`) | pytest 9.2.0; no network/model |
 | L1 Target readiness probe | Yes | Yes (`3/3`) | `scripts/probe_target.py` |
 | L2 Deterministic scenario/e2e layer | Yes | Yes (`11/11` scenarios + negative control) | `evals/` |
 | L3 One-command gate | Yes | Yes (exit 0, exact marker) | `scripts/run_evals.sh` |
@@ -677,7 +677,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 
 | Component | Type | Exact entry command | What it verifies | Verified evidence |
 |---|---|---|---|---|
-| Unit/API tests | pytest suite | `uv run pytest -q` | engine gates, spec library, workflows, quality, compare, CLI, config | 60 passed |
+| Unit/API tests | pytest suite | `uv run pytest -q` | engine gates, spec library, workflows, quality, compare, CLI, config, docs, manifests | 65 passed |
 | Scenario e2e suite | pytest + adapter | included in pytest | S1–S11 deterministic outcome + negative control | 11/11 + 1 negative control pass |
 | Smoke | pytest | included in pytest | S1 happy path | 1 pass |
 | Target probe | Python script | `uv run python scripts/probe_target.py` | workflow assets, start gate, happy flow | 3/3 checks |
@@ -745,7 +745,7 @@ Observed locally:
 | `python3 --version` | `Python 3.14.4` |
 | `uv --version` | `uv 0.11.7` |
 | `uv sync` | exit 0, built `codeflow-poc 0.1.0` |
-| `uv run pytest -q` | 60 passed |
+| `uv run pytest -q` | 65 passed |
 | `uv run python scripts/probe_target.py` | 3/3 checks passed |
 | Gate | exit 0, final marker printed |
 | Regression | baseline 11/11, faulted 10/11, reverted 11/11; compare exits 1/0 |

@@ -7,17 +7,18 @@
 - **Phase 1 update (2026-12-28):** template pack and `starter/` moved to `template/`; unsupported `DEMO_MODE` rejected by config validation; unused `TargetOutput` contract removed; 60 tests now observed.
 - **Phase 2 update (2026-12-28):** dedicated UJ-001–UJ-008 and acceptance-criteria docs plus test-matrix traceability added; README and system architecture expanded with scope/use/verification/module details. Markdown validation: 62 files, 0 problems. Gate rerun: 60 passed in 1.40s, probe 3/3, scenarios 11/11, exit 0.
 - **Phase 3 update (2026-12-28):** added reusable prompt pack (`prompts/reuse-poc-template.md`, `generate-docs.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`) and plugin/skill bundle (`plugins/jeff-codeflow-poc-template/`, `.claude-plugin/marketplace.json`). Markdown validation: 71 files, 0 problems. `claude plugin validate .claude-plugin/marketplace.json --strict` and `claude plugin validate plugins/jeff-codeflow-poc-template --strict` passed; gate remained exit 0 (60 passed in 1.32s, probe 3/3, scenarios 11/11).
+- **Phase 4 update (2026-12-28):** added retained small evidence snapshots under `results/retained/` (`run_export.json`, regression baseline/faulted/reverted JSONs, README); added `tests/test_docs.py` (2 tests) and `tests/test_manifests.py` (3 tests); expanded CI to `offline` + `deterministic-gate` jobs with run-export artifact upload. Markdown validation: 72 files, 0 problems. `uv run pytest -q`: 65 passed in 7.37s; gate: 65 passed in 8.11s, probe 3/3, scenarios 11/11, exit 0.
 
 ## Observed commands and results
 
 | Check | Command | Observed result |
 |---|---|---|
 | Dependency sync | `uv sync` | Exit `0`; built package `codeflow-poc 0.1.0`; installed pytest and dependencies |
-| Offline + scenario tests | `uv run pytest -q` | `60 passed in 2.00s`; exit `0` |
-| Collected test count | `uv run pytest --collect-only -q` | `60 tests collected` (12 e2e param/negative entries, 1 smoke, 47 unit/API tests) |
+| Offline + scenario tests | `uv run pytest -q` | `65 passed in 7.37s`; exit `0` |
+| Collected test count | `uv run pytest --collect-only -q` | `65 tests collected` (12 e2e param/negative entries, 1 smoke, 52 unit/API tests) |
 | Target readiness probe | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit `0` |
 | One-command gate | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | Exit `0`; final line `== all demo gates passed ==` |
-| Gate offline step | inside gate | `60 passed in 1.90s` |
+| Gate offline step | inside gate | `65 passed in 8.11s` |
 | Gate probe step | inside gate | `target probe: 3/3 checks passed` |
 | Gate scenario step | inside gate | `11/11 passed`; export `results/final/run_export.json` |
 | Regression exports | `uv run python scripts/prepare_regression_demo.py` | `baseline: 11/11 passed`, `faulted: 10/11 passed`, `reverted: 11/11 passed`; exit `0` |
@@ -40,7 +41,9 @@
 | `tests/test_clarifications.py` | 2 | Requirement/clarification cards |
 | `tests/test_cli.py` | 4 | CLI demo/fault/specs/usage |
 | `tests/test_config.py` | 3 | Environment-driven settings |
-| **Total** | **60** | |
+| `tests/test_docs.py` | 2 | Markdown link/table/fence/placeholder validation and required docs |
+| `tests/test_manifests.py` | 3 | Marketplace/plugin manifests and retained evidence snapshots |
+| **Total** | **65** | |
 
 ## NOT VERIFIED / not applicable
 

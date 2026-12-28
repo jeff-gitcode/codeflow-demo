@@ -12,4 +12,4 @@ uv sync
   ```bash
   uv run pytest -q
   ```
-  Expected observed result: `60 passed`.
+  Expected observed result: `65 passed`.

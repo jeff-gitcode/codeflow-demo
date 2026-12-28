@@ -39,16 +39,16 @@
 
 | Area | Files | Tests / entry points |
 |---|---|---:|
-| Unit/API tests | `tests/` 8 files | 47 |
+| Unit/API tests | `tests/` 10 files | 52 |
 | Deterministic scenarios | `evals/test_e2e.py` | 11 scenarios + 1 negative control |
 | Smoke | `evals/test_smoke.py` | 1 |
-| **Total collected/observed** | 10 test files | **60** |
+| **Total collected/observed** | 12 test files | **65** |
 
 ## Verification commands and observed results
 
 | Command | Observed result | Evidence |
 |---|---|---|
-| `uv run pytest -q` | `60 passed`; exit 0 | `docs/evidence.md` |
+| `uv run pytest -q` | `65 passed`; exit 0 | `docs/evidence.md` |
 | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `11/11` suite; final line `== all demo gates passed ==` | `docs/evidence.md`, `docs/gate-report.md` |
 | `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
@@ -60,3 +60,4 @@
 - UI/browser E2E/Allure/video/GIF and live model/evaluation layers are **not present** in Level A; they are tracked in `docs/gap-analysis-reference-parity.md` and `docs/implementation-plan.md` as conditional Level B work.
 - The `docs/user-journeys/` and `docs/acceptance-criteria/` files are the dedicated per-journey artifacts; `docs/system-architecture.md` Part III provides the architecture-level journey summaries.
 - All evidence claims must remain observed results; unexecuted/out-of-scope items require `NOT VERIFIED`.
+- Small retained snapshot evidence: [`results/retained/README.md`](../../results/retained/README.md). CI jobs: `offline` and `deterministic-gate` (`.github/workflows/ci.yml`); hosted execution remains `NOT VERIFIED`.

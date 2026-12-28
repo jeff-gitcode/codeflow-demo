@@ -55,7 +55,8 @@
 
 - **Committed:** source, tests, scenarios, configuration, lockfile, data catalogs, documentation, and small deliberate evidence excerpts explicitly recorded in docs.
 - **Generated/ignored:** `.venv/`, caches, `.env`, and `results/*` outputs except `results/.gitkeep` per `.gitignore`.
-- **Retained locally when produced:** run exports and regression demo JSONs under `results/` for verification; they are reproducible from the command manifest and are not committed unless a later evidence phase explicitly requests small artifacts.
+- **Retained in repo (Phase 4):** small observed evidence snapshots under `results/retained/` (`run_export.json`, `regression-baseline.json`, `regression-faulted.json`, `regression-reverted.json`, `README.md`), with source commands and observed summaries documented there.
+- **Generated/ignored:** full gate outputs under `results/final/` and regression runs under `results/regression-demo/` remain reproducible via the command manifest and ignored by Git.
 - **Not committed:** large media or unverified screenshots/exports; any future retained media requires explicit scope/decision and observed verification.
 
 ## Out-of-scope layers (recorded omissions)
