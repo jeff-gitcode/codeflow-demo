@@ -3,6 +3,7 @@
 A local, deterministic proof-of-concept of the human-gated five-role delivery workflow described in the source specification:
 
 - **Source specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
+- **Repository:** [https://github.com/jeff-gitcode/codeflow-demo](https://github.com/jeff-gitcode/codeflow-demo)
 - **Scope:** requirement clarification + explicit start gate + five-role workflow + rework/return/retry + Git authorization condition + specification approval/scope rules + artifact/evidence/quality metrics, implemented as a deterministic CLI/API simulator.
 - **Simulation boundary:** no real LLM/model calls, no real file edits or Git commits, no desktop/mobile UI. Role outputs and prompt snapshots are deterministic POC artifacts (`deterministic-simulator`).
 
@@ -44,13 +45,13 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 | Real Playwright E2E (`JOURNEY_ALLURE_DIR=... uv run pytest -m e2e tests/e2e -q`) | `4 passed in 83.13s` | PASS |
 | Allure 3 report + trace viewer | `5 passed (100% of all tests)` (4 E2E + 1 video result); single-file + HTTP reports verified; Playwright Trace Viewer opened | PASS |
 | Journey evidence video + GIF | 83.07s 1920×1080 H.264 + AAC narration; 12 captions; GIF 1280×720, 4 fps, 83.0s, 6.7 MB | PASS |
-| Hosted GitHub Actions CI | workflow skeleton only; no hosted run observed | **NOT VERIFIED** |
+| Hosted GitHub Actions CI | `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269): `offline`, `deterministic-gate`, `live-smoke` all success | PASS |
 | Live model probe + live tests (optional Phase 7 local Ollama) | probe `3/3`; live tests `3 passed in 30.92s`; judge `qwen2.5:7b` 6/6 accuracy 1.000 | PASS |
 | Cloud model providers/full multi-role live execution, real file/Git ops | out of scope / not implemented | NOT VERIFIED / NOT APPLICABLE |
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
 
-**Final Phase 8 verification rerun (2026-12-29):** offline `65 passed, 7 deselected` (11.49s); gate exit 0 (probe 3/3, scenarios 11/11); regression faulted exit 1/reverted exit 0; fresh E2E `4 passed in 62.67s`; Allure 5/5 with browser/trace verification; video 83.072s/4,028,001 bytes/12 captions + GIF 83.0s; live probe 3/3 and live tests `3 passed in 32.82s`; Markdown 76 files, 0 problems. No remote configured, no push performed, hosted CI NOT VERIFIED.
+**Final Phase 8 verification rerun (2026-12-29):** offline `65 passed, 7 deselected` (11.49s); gate exit 0 (probe 3/3, scenarios 11/11); regression faulted exit 1/reverted exit 0; fresh E2E `4 passed in 62.67s`; Allure 5/5 with browser/trace verification; video 83.072s/4,028,001 bytes/12 captions + GIF 83.0s; live probe 3/3 and live tests `3 passed in 32.82s`; Markdown 76 files, 0 problems. Published at https://github.com/jeff-gitcode/codeflow-demo (`master` pushed); hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed `offline`, `deterministic-gate`, and `live-smoke`.
 
 ## Prerequisites
 
@@ -129,7 +130,7 @@ Observed locally:
 - `uv run pytest -m live evals/test_live.py -q` → `3 passed in 30.92s`; exit 0
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions execution (including the live-smoke job) is **NOT VERIFIED** because no hosted run has been observed. UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
+The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all three jobs: `offline` success, `deterministic-gate` success, and `live-smoke` success (Ollama install + pull `llama3.2:3b`/`qwen2.5:7b` + live probe + live tests). UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
@@ -183,7 +184,7 @@ uv run python scripts/journey_evidence_video.py --post-only --min-duration 30
 - **Observed GIF (committed):** `assets/journey-evidence-video.gif` — 1280×720, 4 fps (`4/1`), 83.0 s, 6,716,256 bytes, silent.
 - **Chapters:** dashboard 34.52 s (7 steps/screenshots), Allure report tour 7.88 s (3 steps/screenshots), evidence gallery 11.24 s (2 steps/screenshots); narration durations 48.87 s / 19.70 s / 14.46 s.
 - **Artifacts:** manifest/index/summary at `results/journey-video/evidence-manifest.json`, `index.html`, `summary.md`; subtitles `journey-evidence.srt` / `.vtt`; Allure 5/5 with video result.
-- **Detail & limits:** [`docs/user-journey-video-evidence.md`](docs/user-journey-video-evidence.md). Hosted CI and full re-record on another machine are **NOT VERIFIED**; edge-tts and `trace.playwright.dev` require network.
+- **Detail & limits:** [`docs/user-journey-video-evidence.md`](docs/user-journey-video-evidence.md). Hosted CI is verified (run 52445057269); full re-record on another machine is **NOT VERIFIED**; edge-tts and `trace.playwright.dev` require network.
 
 ![Journey evidence video poster](assets/screenshots/journey-video-poster.png)
 
@@ -231,9 +232,9 @@ bash scripts/run_live_evals.sh
 
 ## Scope and not-applicable layers
 
-- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer. No Level B phases are pending; hosted CI and cloud/full-live execution remain **NOT VERIFIED**.
+- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer. No Level B phases are pending; hosted CI is verified (run 52445057269); cloud/full-live execution remains **NOT VERIFIED**.
 - **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF, optional local model role report + calibrated binary judge.
-- **Out of scope / NOT VERIFIED:** cloud model provider calls and token/cost accounting, full multi-role live workflow execution, desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits, hosted CI execution.
+- **Out of scope / NOT VERIFIED:** cloud model provider calls and token/cost accounting, full multi-role live workflow execution, desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
 - Scope decisions and phases are recorded in [`docs/build-contract.md`](docs/build-contract.md), [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md), and [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## Use this template for your own POC
@@ -270,7 +271,7 @@ Current reference-parity scope and pending work are tracked in [`docs/gap-analys
 codeflow-demo/
   README.md
   pyproject.toml / uv.lock / .python-version / .env.example
-  .github/workflows/ci.yml          # skeleton; hosted run NOT VERIFIED
+  .github/workflows/ci.yml          # offline + deterministic-gate + manual live-smoke; hosted run passed
   data/
     roles.json
     workflow_general_ai_team.json
@@ -310,11 +311,11 @@ codeflow-demo/
 - Optional local Ollama layer verified (llama3.2:3b role report, qwen2.5:7b 6/6 judge calibration); cloud model/provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), full multi-role live execution, AI-generated code/artifacts, and token/cost accounting remain out of scope / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
 - Real file edits and real Git commits/rollback are out of scope.
-- Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI and full re-record on another machine are **NOT VERIFIED**.
+- Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI is verified, full re-record on another machine is **NOT VERIFIED**.
 - edge-tts narration and the Playwright Trace Viewer popup use network (`trace.playwright.dev`); both were verified locally in this environment.
 - POC state is in-memory; no persistence layer.
-- Local Git baseline exists on `master`; no remote is configured and no push has been performed.
-- Local Ollama is required only for live probe/tests; hosted CI and the optional hosted live-smoke job remain **NOT VERIFIED** until a real workflow run is observed.
+- GitHub remote `origin` is configured at https://github.com/jeff-gitcode/codeflow-demo; `master` is pushed and tracking `origin/master`; no PRs created.
+- Local Ollama is required only for live probe/tests; the optional hosted live-smoke job passed in run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269).
 
 ## Documentation index
 

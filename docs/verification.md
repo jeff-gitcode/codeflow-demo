@@ -14,7 +14,7 @@
 | Real browser E2E | Yes (Level B Phase 5) | `tests/e2e/conftest.py` + 4 journeys | `4 passed in 83.13s` |
 | Allure report/screenshots/traces | Yes (Level B Phase 5) | `allure_evidence.py`, `generate_allure_report.py`, `verify_allure_report.py` | final 5/5 passed (4 E2E + video); single/HTTP report verified; Trace Viewer opened |
 | Video/GIF | Yes (Level B Phase 6) | `journey_video.py`, `journey_evidence_video.py` | 83.072s 1920×1080 H.264/AAC 12 captions; GIF 1280×720 4 fps 83.0s; verification all pass |
-| Hosted CI | Skeleton only | `.github/workflows/ci.yml` | **NOT VERIFIED** |
+| Hosted CI | Yes | `.github/workflows/ci.yml` (offline, deterministic-gate, manual live-smoke) | `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3 jobs |
 
 Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/gate-report.md`](gate-report.md).
 
@@ -30,4 +30,4 @@ Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/
 | Journey video/GIF | 83.072s, 4,028,001 bytes, 1920×1080 H.264/AAC, 12 captions, 3 distinct frames, max volume -2.0 dB; GIF 1280×720 4 fps 83.0s/6,716,256 bytes |
 | Optional live model layer | probe 3/3 (role report 5.52s/1023 chars; judge 6/6 accuracy 1.000); live tests `3 passed in 32.82s`; final line `== all live model gates passed ==` |
 | Markdown/docs validation | 76 files, 0 problems |
-| Publication | local `master`; no remote configured; no push performed; hosted CI/live-smoke NOT VERIFIED |
+| Publication | `master` pushed to [https://github.com/jeff-gitcode/codeflow-demo](https://github.com/jeff-gitcode/codeflow-demo); hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed offline + deterministic-gate + live-smoke; no PRs |

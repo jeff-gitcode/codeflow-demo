@@ -10,7 +10,7 @@
 | `GateError: Node ... cannot be skipped` | Tried skipping start/condition/end | Only role nodes with `next_on_pass` can be skipped |
 | `PermissionError: Product documents preserve original content` | Attempted AI rewrite of a product doc | Keep product original text; import via `import_product_document` |
 | `missing_evidence` in quality output | Fault `missing_test_evidence` or absent evidence | Run without fault or inspect acceptance/run-evidence details |
-| `hosted CI not verified` | No hosted run observed | Run the workflow on GitHub if needed and record actual results |
+| Hosted CI not running after first push | Workflow registration lag; manual dispatch needed | Push a workflow change/register workflow, run `workflow_dispatch`, and record run URL; run 52445057269 passed |
 | Article URL shows verification page | Source-host anti-bot page | Record the access issue; mobile user-agent fetch worked during Step 0 |
 
 ## Live model layer (Phase 7)

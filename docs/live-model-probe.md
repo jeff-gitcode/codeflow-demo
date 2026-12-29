@@ -77,7 +77,7 @@ The deterministic default gate (`uv run pytest -q`, `scripts/run_evals.sh`) does
 - Probe record: `results/live-model-probe.json` (generated, gitignored; contains checks, role report text, calibration results, `ollama ps` output).
 - Live test file: `evals/test_live.py` (3 tests; marker `live`; excluded from default offline pytest).
 - Probe script: `scripts/probe_live_model.py`; live runner: `scripts/run_live_evals.sh`; adapter: `src/codeflow_poc/live_model.py`.
-- CI live-smoke job is an optional `workflow_dispatch` skeleton in `.github/workflows/ci.yml`; hosted execution remains **NOT VERIFIED**.
+- CI live-smoke job is triggered by manual `workflow_dispatch` in `.github/workflows/ci.yml`; hosted live-smoke passed in run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) (offline + deterministic-gate also passed).
 
 ## Limits / NOT VERIFIED
 

@@ -37,7 +37,7 @@ The article is a product walkthrough, not a formal implementation specification.
 - Local-only and offline; Python 3.12+ standard library runtime; `uv` for environment/lockfile; pytest for tests.
 - Deterministic outputs for the same inputs; no wall-clock assertions, random IDs in assertions, network calls, or model runtime.
 - Synthetic fixtures/data only; no secrets, real personal data, or private URLs.
-- All applicable gates must be runnable via one command and verified locally; hosted CI remains NOT VERIFIED unless observed.
+- All applicable gates must be runnable via one command and verified locally; hosted CI was observed in run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269).
 - Evidence and docs must distinguish observed facts from inference and mark unexecuted/unavailable items `NOT VERIFIED`.
 
 ## Interfaces and data

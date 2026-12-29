@@ -21,7 +21,7 @@
 | UI/E2E/report | Implemented (Phase 5) | Real Streamlit dashboard + 4 Playwright journeys + Allure/screenshot/trace evidence; deterministic Level A baseline remains |
 | Video/GIF | Implemented (Phase 6) | Recorded 83.07s 1920x1080 H.264/AAC video with 12 captions, verified media, silent 1280x720 4 fps GIF, Allure video result; deterministic gate remains |
 | Live model/eval layer | Implemented (Phase 7 optional local) | Ollama `llama3.2:3b` live role report + `qwen2.5:7b` calibrated binary judge (6/6); deterministic gate default; no cloud keys |
-| CI | `.github/workflows/ci.yml` skeleton | Hosted run **NOT VERIFIED** |
+| CI | `.github/workflows/ci.yml` — offline, deterministic-gate, optional manual live-smoke | Hosted run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3 jobs |
 | Git operations | Authorization decision recorded only; no real Git commit | POC simulation boundary |
 | Spec scope matching | `*`/`**`, directory prefix, glob/exact path matching | Documented in `docs/input-requirements.md` |
 | Reference-parity target (D-01) | Level B approved 2026-12-28: preserve Level A deterministic gate baseline and add UI/E2E/report/video/live-model layers in Phases 5–7 | Recorded as Level A first in Phase 0; user selected Level B after Phase 4; see `docs/gap-analysis-reference-parity.md` and `docs/implementation-plan.md` |
@@ -50,7 +50,7 @@
 ## Layers kept and omitted
 
 - **Kept:** deterministic end-to-end scenarios, unit/API tests, target probe, one-command gate, local regression compare, docs/evidence, Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence, Phase 6 narrated/subtitled journey video + GIF, and Phase 7 optional local Ollama live model/judge layer.
-- **Not verified / out of scope:** hosted CI execution, hosted live-smoke job, cloud model providers, full multi-role live workflow execution, provider token/cost accounting.
+- **Not verified / out of scope:** cloud model providers, full multi-role live workflow execution, provider token/cost accounting; hosted E2E/video jobs are local-only.
 
 ## Data contracts
 

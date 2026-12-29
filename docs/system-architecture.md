@@ -3,7 +3,7 @@
 - **Date:** 2026-12-28
 - **Specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
 - **Repository:** `codeflow-demo` (workspace root `/mnt/d/dev/codeflow-demo`)
-- **Repository state:** local Git repository on `master` with Phase 0 baseline commit `6d2d963`; no remote configured, so remote/blame/PR history remain unavailable (NOT VERIFIED).
+- **Repository state:** local Git repository on `master` (Phase 0 baseline commit `6d2d963`); remote `origin` = https://github.com/jeff-gitcode/codeflow-demo; `master` pushed and tracking `origin/master`; hosted CI run 52445057269 passed offline, deterministic-gate, and live-smoke; no PRs created.
 - **Method:** source reading + targeted symbol search + local test/gate execution + specification (article) section reading, using `jeff-explore-code-skill` conventions.
 - **Scope:** deterministic local POC of the article's human-gated five-role delivery workflow, specification approval rules, and evidence/quality concepts.
 
@@ -24,7 +24,7 @@
 |---|---|---|
 | Specification article | Available | Direct fetch returned a source-host verification page; mobile user-agent fetch returned full article HTML; extracted from `js_content` on 2026-12-28 |
 | Repository source | Available | All files under `src/`, `evals/`, `tests/`, `scripts/`, `data/`, `docs/` inspected |
-| Git history/blame/PRs | Local Git available; remote/PRs unavailable | Local `master` history exists from Phase 0 baseline; no remote or pre-baseline history |
+| Git history/blame/PRs | Local Git + remote origin available; PRs unavailable | Local `master` history exists and is pushed to GitHub origin; no PRs or pre-baseline history |
 | CodeGraph/GitNexus | Not available in this workspace | Targeted `rg`/symbol search and direct reads used; no CodeGraph-derived call graph claimed |
 | Runtime evidence | Available | Local tests, probe, gate, regression compare, CLI outputs recorded in `docs/evidence.md` |
 | Model/runtime evidence | Optional local layer available | Phase 7 local Ollama probe verified (llama3.2:3b role report + qwen2.5:7b judge calibration); deterministic core makes no model calls; cloud providers NOT VERIFIED |
@@ -270,7 +270,7 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 
 ## 10. Git history context
 
-Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits cover Phases 1–4 (`e292135`, `3801e33`, `f8a4d6b`, `004e862`). No remote, tags, PRs, or pre-baseline history exist, so remote/blame/PR claims remain unavailable; local commit history is available for diff/revert review.
+Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits cover Phases 1–4 (`e292135`, `3801e33`, `f8a4d6b`, `004e862`). The repository is published at https://github.com/jeff-gitcode/codeflow-demo (`origin/master` tracks pushed `master`); hosted CI run 52445057269 passed offline, deterministic-gate, and live-smoke. No PRs or pre-baseline history exist, so PR/blame claims remain unavailable; local/remote commit history is available for diff/revert review.
 
 ## 11. Technical debt, risks, and unknowns
 
@@ -282,7 +282,7 @@ Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits co
 | Spec scope matching is simple path/glob matching, not semantic retrieval | `specs.py:47-56`; `tests/test_specs.py:63` | Documented; sufficient for deterministic POC, not production search |
 | No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:115`, `specs.py:59`) | Out of scope; add storage if needed |
 | Live model layer optional; cloud/full multi-role live execution NOT VERIFIED | `docs/live-model-probe.md`, `docs/build-contract.md` | Local Ollama probe/judge verified; deterministic gate remains model-free; no cloud keys |
-| Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally; hosted CI remains **NOT VERIFIED** |
+| Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally and hosted CI run 52445057269 passed offline/deterministic-gate/live-smoke; hosted browser E2E/video jobs not run |
 | Git history/CodeGraph/GitNexus unavailable | This document §1 | Evidence limitation explicitly stated |
 
 ## 12. Required-evidence checklist
@@ -749,7 +749,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | L6 UI/dashboard/report | Yes (Phase 5) | Yes | `ui/app.py` Streamlit + Allure 3 reports + browser verification |
 | L6b Real browser E2E | Yes (Phase 5) | Yes (`4 passed in 83.13s`) | Playwright journeys (`tests/e2e/`) + screenshot/trace attachments |
 | L6c Journey video/GIF | Yes (Phase 6) | Yes | 83.072s MP4 + SRT/VTT + GIF + manifest/Allure video result; media verification passed |
-| L7 Hosted CI | Skeleton | **NOT VERIFIED** | `.github/workflows/ci.yml`; no hosted run observed |
+| L7 Hosted CI | Yes (`workflow_dispatch`) | Yes (3/3 jobs success) | `.github/workflows/ci.yml`; hosted run 52445057269: offline + deterministic-gate + live-smoke |
 
 ## 28. Repo-native verification components
 
@@ -829,10 +829,8 @@ Observed locally:
 
 | Gap | Evidence | Recommendation |
 |---|---|---|
-| No hosted CI result | no GitHub run observed | enable workflow on GitHub, run, and record actual results |
 | No cloud provider/full multi-role live execution | local Ollama probe/judge verified; cloud/full agent not implemented | out of scope/NOT VERIFIED unless requested; keep deterministic gate default |
 | No persistent sessions/specs | in-memory classes | add persistence + migration tests |
-| No remote/hosted CI result | local Git master; no remote; no hosted run | add remote/push when requested, run hosted CI, record results |
 | System `pytest` path broken | system Python lacks pytest module | use `uv run pytest` or fix environment |
 
 ## 34. Observed availability summary
@@ -848,7 +846,8 @@ Observed locally:
 | Regression | baseline 11/11, faulted 10/11, reverted 11/11; compare exits 1/0 |
 | Real Playwright E2E | `4 passed in 83.13s`; 4 Allure results passed |
 | Allure report/trace verification | single-file + HTTP reports `5 passed (100%)`; Trace Viewer opened |
-| Git | local `master` with Phase commits; no remote |
+| Git / GitHub | local `master` pushed to origin https://github.com/jeff-gitcode/codeflow-demo; no PRs |
+| Hosted CI | workflow_dispatch run 52445057269 passed offline, deterministic-gate, live-smoke |
 | CodeGraph/PRs | unavailable |
 | UI/E2E/report | implemented/verified (Phase 5) |
 | Journey video/GIF | 83.072s 1920x1080 H.264/AAC, 12 captions; GIF 1280x720 4 fps 83.0s; verified |

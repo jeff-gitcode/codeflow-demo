@@ -36,4 +36,4 @@
 - Real subprocesses and deterministic engine only; this phase does **not** add live model/Ollama calls or real LLM responses (Phase 7).
 - Journey video/GIF evidence is recorded and verified in Phase 6; see [`docs/user-journey-video-evidence.md`](user-journey-video-evidence.md).
 - The Allure trace viewer popup uses `https://trace.playwright.dev/` and requires network; the browser verification above was observed in this environment.
-- Hosted CI execution remains **NOT VERIFIED**; the E2E suite was run locally only.
+- Hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed offline/deterministic-gate/live-smoke; browser E2E was run locally only (hosted E2E **NOT VERIFIED**).

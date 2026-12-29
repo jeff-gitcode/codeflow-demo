@@ -10,9 +10,9 @@
 - [x] Quality coverage distinguishes `passed`, `missing_evidence`, `not_evaluated`; missing evidence does not pretend to pass.
 - [x] 65 tests pass; 11/11 scenarios pass; target probe 3/3; one-command gate exit 0 with exact marker.
 - [x] Regression faulted compare exits 1; reverted compare exits 0.
-- [x] Evidence and docs record observed commands/results and mark hosted CI, live models, and real file/Git operations NOT VERIFIED/out of scope.
+- [x] Evidence and docs record observed commands/results and mark cloud providers, full live execution, and real file/Git operations NOT VERIFIED/out of scope.
 - [x] Level B Phase 5: Streamlit dashboard, 4 real Playwright E2E journeys, Allure reports/screenshots/traces verified; 4 passed in 83.13s; report/trace browser verification passed.
 - [x] Level B Phase 6: narrated/subtitled journey video (83.07s, 1920×1080 H.264/AAC, 12 captions) + GIF (1280×720, 4 fps, 83.0s) verified; Allure 5/5 report includes video result.
 - [x] Level B Phase 7 (optional local layer): Ollama llama3.2:3b role report + qwen2.5:7b judge 6/6 calibration; probe 3/3; live tests 3 passed in 30.92s; deterministic gate remains 65 offline tests.
-- [ ] Hosted CI execution (skeleton only) — NOT VERIFIED.
+- [x] Hosted CI execution verified: run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed `offline`, `deterministic-gate`, and `live-smoke`.
 - [ ] Cloud model providers / full multi-role live execution / provider-backed token accounting — out of scope / NOT VERIFIED.

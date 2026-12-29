@@ -64,7 +64,7 @@ The final chapter length is `max(raw video duration, narration duration)`, with 
 
 ## Limitations / NOT VERIFIED
 
-- Hosted CI execution remains **NOT VERIFIED** (local recording only).
+- Hosted CI passed run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) for offline/deterministic-gate/live-smoke; video recording itself is local-only and a fresh re-record on another machine is **NOT VERIFIED**.
 - A fresh full re-record on another machine/environment is **NOT VERIFIED**; the `--post-only` path was observed in this environment.
 - Narration uses edge-tts and requires network; the Allure trace viewer popup uses `trace.playwright.dev` and requires network.
 - The final MP4 is generated/ignored; only the GIF, poster, and verification screenshots are committed.

@@ -80,4 +80,4 @@ Plan and detailed acceptance criteria: [`docs/user-journey-e2e-plan.md`](../user
 - The `docs/user-journeys/` and `docs/acceptance-criteria/` files are the dedicated per-journey artifacts; `docs/system-architecture.md` Part III provides the architecture-level journey summaries.
 - All evidence claims must remain observed results; unexecuted/out-of-scope items require `NOT VERIFIED`.
 - Default `uv run pytest -q` excludes the 4 marker-`e2e` browser journeys; run `-m e2e tests/e2e -q` explicitly for real UI E2E.
-- Small retained snapshot evidence: [`results/retained/README.md`](../../results/retained/README.md). CI jobs: `offline` and `deterministic-gate` (`.github/workflows/ci.yml`); hosted execution remains `NOT VERIFIED`.
+- Small retained snapshot evidence: [`results/retained/README.md`](../../results/retained/README.md). CI jobs: `offline`, `deterministic-gate`, optional `live-smoke` (`.github/workflows/ci.yml`); hosted run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3; browser E2E hosted run NOT VERIFIED (local-only).

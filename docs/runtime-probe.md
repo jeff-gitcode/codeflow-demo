@@ -13,4 +13,4 @@
 | Live model probe | `3/3 checks passed`; role report 6.15s/1023 chars; judge 6/6 accuracy 1.000 | `llama3.2:3b` role report; `qwen2.5:7b` judge; `ollama ps` observed 5.4 GB / 31% CPU / 69% GPU |
 | Live model tests | `3 passed in 30.92s` (live runner `3 passed in 34.62s`) | marker `live`; excluded from default offline pytest |
 
-Limits: native Windows, CPU-only variants, minimum RAM/VRAM, hosted CI, and model-backed variants are **NOT VERIFIED**.
+Limits: native Windows, CPU-only variants, minimum RAM/VRAM, cloud model providers, hosted browser E2E/video jobs, and full multi-role live execution are **NOT VERIFIED**. Hosted CI (offline/deterministic-gate/live-smoke) passed run 52445057269.
