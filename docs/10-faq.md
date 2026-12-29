@@ -6,6 +6,8 @@
 
 **Does it modify files or run Git commits?** No. File edits and Git operations are out of scope; only the Git authorization decision is modeled and recorded.
 
+**How is Promptfoo used?** Optional local eval `evals/promptfoo/` wraps the real live role-report path in a Python provider and checks five role reports with 25 shared/role assertions; observed `5 passed (100%)`, 0 failures/errors, plus calibration `1 passed / 4 failed` (expected known-bad). It requires a separately installed Promptfoo CLI and is not part of the deterministic gate.
+
 **Why is there no UI/E2E/video?** Level B Phase 5 added a real Streamlit dashboard, 4 Playwright browser journeys, and Allure report/screenshot/trace evidence; Phase 6 added a narrated/subtitled walkthrough video and GIF; Phase 7 added optional local Ollama probe/judge tests and a full five-role live workflow (`scripts/run_live_workflow.py`). Desktop/H5/shared-workspace UI remains out of scope.
 
 **How are specs made active?** `propose_change` creates a pending suggestion; only a named human reviewer via `accept_change` changes content/version/status. Empty default specs are not loaded.

@@ -24,6 +24,7 @@ flowchart LR
     Data --> Roles
     Data --> Specs
     Engine -.->|optional live mode| Live["live_model.py + run_live_workflow.py"]
+    PFO["evals/promptfoo/ + run_promptfoo_eval.sh"] --> Live
     Live --> Ollama["Local Ollama (optional)"]
 ```
 
@@ -49,6 +50,7 @@ Observed locally on 2026-12-28/29 in WSL2 Linux with Python 3.14.4, uv 0.11.7, p
 | Journey evidence video + GIF | 83.07s 1920×1080 H.264 + AAC narration; 12 captions; GIF 1280×720, 4 fps, 83.0s, 6.7 MB | PASS |
 | Hosted GitHub Actions CI | prior `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269): all 3 jobs success; full-live commit `d7af360` push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016): `offline` + `deterministic-gate` success, `live-smoke` skipped (manual dispatch only) | PASS (offline/gate); live-smoke NOT VERIFIED for full-live commit |
 | Live model probe, live tests + full multi-role workflow (optional local Ollama) | probe `4/4`; live tests `4 passed in 45.28s`; full 5-role live workflow completed (5 live calls, quality all passed); judge `qwen2.5:7b` 6/6 accuracy 1.000 | PASS |
+| Promptfoo live role eval (optional local Ollama + Promptfoo) | Promptfoo `0.128.0`; `5 passed (100%)`, 25 assertions, `0 failed`/`0 errors`; assertion calibration `1 passed` (known-good) / `4 failed` (known-bad), `0 errors` | PASS |
 | Cloud model providers/provider token accounting, real file/Git ops | out of scope / not implemented | NOT VERIFIED / NOT APPLICABLE |
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
@@ -67,6 +69,7 @@ Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-repor
 | pytest | 9.2.0 | Installed via `[dependency-groups] dev` |
 | Local model runtime (optional live layer) | Ollama 0.21.0; `llama3.2:3b` + `qwen2.5:7b` verified | Required only for marker-`live` tests, live probe, and the full live workflow; deterministic tests/gate need none; no cloud keys |
 | Browser/report/video tooling | Playwright 1.66.1 + Chromium; Allure 3.34.1 CLI; ffmpeg/ffprobe; edge-tts 7.4.3; Pillow 13.0.0 | Verified locally; dev dependencies in `pyproject.toml`; edge-tts/Allure trace viewer need network |
+| Promptfoo eval (optional live layer) | Promptfoo `0.128.0`; Node `24.22.3` (Promptfoo requires Node >=22.22.0) | External local CLI installed for the eval; not a Python dependency; `PROMPTFOO_BIN` or `promptfoo` on PATH; config and provider under `evals/promptfoo/` |
 
 ## Quick start
 
@@ -101,6 +104,8 @@ uv run python scripts/run_live_workflow.py --model llama3.2:3b
 uv run pytest -m live evals/test_live.py -q
 # or combined runner:
 bash scripts/run_live_evals.sh
+# Optional Promptfoo eval (requires Promptfoo CLI; Node >=22.22.0):
+PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh
 ```
 
 Regression demo:
@@ -170,6 +175,7 @@ Observed locally:
 - `bash scripts/run_live_evals.sh` → live probe `4/4` (role report 2.42s/814 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000; live workflow completed, 5 role calls, 12.16s, quality all passed); live tests `4 passed in 45.28s`; final line `== all live model gates passed ==`; exit 0
 - `uv run pytest -m live evals/test_live.py -q` → `4 passed in 40.03s`; exit 0
 - `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live calls, 19.29s; 5 artifacts; quality all passed; exit 0; record `results/live-workflow.json`
+- `PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh` → Promptfoo `0.128.0`; `5 passed (100%)`, 25 assertions, `0 failed`, `0 errors`; eval ID `eval-e5L-2026-12-29T10:29:23`; exit 0; record `results/promptfoo/eval.json`; calibration `1 passed / 4 failed / 0 errors` (expected known-bad failures)
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
 The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all three jobs for the prior revision: `offline` success, `deterministic-gate` success, and `live-smoke` success (Ollama install + pull `llama3.2:3b`/`qwen2.5:7b` + live probe + live tests). For full-live commit `d7af360`, push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed `offline` and `deterministic-gate`; `live-smoke` was skipped on push (manual dispatch only), so hosted live-smoke for that commit remains **NOT VERIFIED**. UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
@@ -243,16 +249,19 @@ uv run python scripts/probe_live_model.py
 uv run python scripts/run_live_workflow.py --model llama3.2:3b
 uv run pytest -m live evals/test_live.py -q
 bash scripts/run_live_evals.sh
+# Optional Promptfoo eval (requires Promptfoo CLI):
+PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh
 ```
 
 - **Models (verified local Ollama 0.21.0):** `llama3.2:3b` for live role reports; `qwen2.5:7b` for the structured binary judge; 8 local models listed by `/api/tags`; no cloud keys.
 - **Observed probe:** `live model probe: 4/4 checks passed` — role report `llama3.2:3b` 2.42s / 814 chars; judge calibration `qwen2.5:7b` **6/6** correct (accuracy 1.000); live multi-role workflow `completed`, 5 role calls, 12.16s, 5 artifacts, quality all passed; probe record `results/live-model-probe.json`.
 - **Observed full workflow script:** `completed`; 5 live model calls; 19.29s total; artifact chars 1067/1133/746/905/1048; quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`; record `results/live-workflow.json`.
 - **Observed live tests:** `4 passed in 40.03s` direct; runner `4 passed in 45.28s`, final line `== all live model gates passed ==`.
+- **Promptfoo eval:** optional local suite (`evals/promptfoo/`) wraps the real `run_live_role_report` path through a Python provider. Observed Promptfoo `0.128.0` config valid; `5 passed (100%)`, 25 assertions, `0 failed`/`0 errors`; assertion calibration `1 passed` (known-good) / `4 failed` (known-bad), `0 errors`; output `results/promptfoo/eval.json` and `results/promptfoo/calibration.json` (generated/ignored); not part of the default deterministic gate.
 - **Behavior:** every role artifact wraps its live model report with node, attempt, requirement, feedback, loaded specs, model, and duration; `PromptSnapshot` records `model`/`duration_s` and emits `live_model_report_generated`; human gates still wait for approval.
 - **Resource observation:** `ollama ps` showed `qwen2.5:7b` 5.4 GB, 31%/69% CPU/GPU, context 4096 while loaded; cloud provider calls and provider token accounting remain **NOT VERIFIED**.
 - **Configuration:** `POC_LIVE_MODEL` (default `llama3.2:3b`), `POC_LIVE_JUDGE_MODEL` (default `qwen2.5:7b`), `OLLAMA_URL` (default `http://127.0.0.1:11434`).
-- **Detail:** [`docs/live-model-probe.md`](docs/live-model-probe.md).
+- **Detail:** [`docs/live-model-probe.md`](docs/live-model-probe.md) · [`docs/promptfoo-eval.md`](docs/promptfoo-eval.md).
 
 ### Live model choice and measured speed
 
@@ -269,7 +278,7 @@ Other local models were not calibrated for role reporting; cloud providers/provi
 - `WorkflowSession` (`src/codeflow_poc/engine.py`) drives clarification, start gate, role/condition nodes, human approvals, reject/rerun, return-upstream, Git authorization, skip nodes, termination, artifact versions, prompt snapshots, and event timeline.
 - `SpecLibrary` (`src/codeflow_poc/specs.py`) holds 8 default constraint docs + 3 default architecture docs as empty/pending (not loaded). AI proposals enter a pending change inbox; a named human accept updates content/version/scope; product docs preserve original text and block AI rewrites.
 - `quality_coverage` (`src/codeflow_poc/quality.py`) reports `gate`, `artifact`, `acceptance`, `run_evidence` as `passed` / `failed` / `missing_evidence` / `not_evaluated`; `metrics_summary` includes deterministic counts and reports `token_usage = not_measured`.
-- `evals/` drives the real engine through 11 deterministic scenarios and exact-output checks; `tests/` adds 52 unit/API tests; scripts add probe/gate/regression evidence.
+- `evals/` drives the real engine through 11 deterministic scenarios and exact-output checks; `tests/` adds 52 unit/API tests; scripts add probe/gate/regression evidence; `evals/promptfoo/` wraps the live role-report path for optional Promptfoo evaluation.
 
 ### Scenarios
 
@@ -358,11 +367,12 @@ codeflow-demo/
     allure_evidence.py  evidence_tools.py  journey_video.py  live_model.py
   ui/app.py                         # real Streamlit Journey Verification Dashboard
   evals/                            # scenarios S1-S11, adapter, checks, runner, live tests
+    promptfoo/                      # optional Promptfoo config, Python provider, tests, calibration
   tests/                            # 52 unit/API tests
   tests/e2e/                        # 4 real Playwright journeys + Streamlit fixture
   scripts/                          # probe, gate, suite export, regression prep/compare
     generate_allure_report.py  verify_allure_report.py  journey_evidence_video.py
-    probe_live_model.py  run_live_workflow.py  run_live_evals.sh
+    probe_live_model.py  run_live_workflow.py  run_live_evals.sh  run_promptfoo_eval.sh
   assets/screenshots/               # committed UI/report/trace/video verification screenshots
   assets/journey-evidence-video.gif # committed silent 1280x720 4 fps walkthrough preview
   docs/                             # requirements, build contract, evidence, training, architecture
@@ -372,6 +382,7 @@ codeflow-demo/
     user-journey-e2e-plan.md        # Level B E2E journeys / acceptance / evidence
     user-journey-video-evidence.md  # Level B video/GIF chapters, media verification, limits
     live-model-probe.md             # optional local Ollama probe/calibration evidence
+    promptfoo-eval.md               # optional Promptfoo live role eval and calibration evidence
     system-architecture.md
   prompts/                          # reusable prompts (reuse, docs, E2E plan/Playwright, video, architecture)
     generate-system-architecture.md
@@ -394,6 +405,7 @@ codeflow-demo/
 
 - Optional local Ollama layer verified (llama3.2:3b live reports for all five roles, qwen2.5:7b 6/6 judge calibration, and full five-role live workflow); cloud model/provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), provider token/cost accounting, real file writes/Git commits, and AI-generated code edits remain out of scope / **NOT VERIFIED**.
 - Live role reports are non-deterministic and currently use one local model for all five roles; no role-specific routing or provider token accounting is implemented. Hosted live-smoke for full-live commit `d7af360` was skipped on push (**NOT VERIFIED**).
+- Promptfoo eval is optional/local and requires Node >=22.22.0 plus Promptfoo `0.128.0` installed outside `pyproject.toml`; hosted Promptfoo CI, other models, and semantic `llm-rubric` grading remain **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
 - Real file edits and real Git commits/rollback are out of scope.
 - Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI is verified (runs `52445057269`, `52496292016` offline/gate), full re-record on another machine is **NOT VERIFIED**.
@@ -415,7 +427,7 @@ codeflow-demo/
 - Journeys & acceptance: [Test matrix](docs/test-matrix/traceability.md) · User journeys: [UJ-001](docs/user-journeys/UJ-001-install-specs.md) · [UJ-002](docs/user-journeys/UJ-002-clarify-start.md) · [UJ-003](docs/user-journeys/UJ-003-happy-delivery.md) · [UJ-004](docs/user-journeys/UJ-004-rework-return.md) · [UJ-005](docs/user-journeys/UJ-005-git-authorization.md) · [UJ-006](docs/user-journeys/UJ-006-spec-approval.md) · [UJ-007](docs/user-journeys/UJ-007-fault-regression.md) · [UJ-008](docs/user-journeys/UJ-008-skip-terminate.md)
 - Acceptance criteria: [AC-001](docs/acceptance-criteria/UJ-001-install-specs.md) · [AC-002](docs/acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](docs/acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](docs/acceptance-criteria/UJ-004-rework-return.md) · [AC-005](docs/acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](docs/acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](docs/acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](docs/acceptance-criteria/UJ-008-skip-terminate.md)
 - [System architecture (Parts I–IV)](docs/system-architecture.md)
-- [E2E plan & acceptance](docs/user-journey-e2e-plan.md) · [Journey video evidence](docs/user-journey-video-evidence.md) · [Live model probe](docs/live-model-probe.md)
+- [E2E plan & acceptance](docs/user-journey-e2e-plan.md) · [Journey video evidence](docs/user-journey-video-evidence.md) · [Live model probe](docs/live-model-probe.md) · [Promptfoo eval](docs/promptfoo-eval.md)
 - [Evidence](docs/evidence.md) · [Retained evidence snapshots](results/retained/README.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)
 - Spec/plan docs: [POC plan](docs/poc-plan.md) · [Current state spec](docs/current-state-spec.md) · [Target state spec](docs/target-state-spec.md) · [Implementation prompt](docs/implementation-prompt.md) · [Framework notes](docs/framework-notes.md) · [Runtime probe](docs/runtime-probe.md) · [Lessons learned](docs/lessons-learned.md) · [Experience](docs/experience.md)

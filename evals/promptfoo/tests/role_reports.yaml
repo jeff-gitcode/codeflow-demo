@@ -1,0 +1,71 @@
+- description: product_manager report clarifies requirement and acceptance criteria
+  vars:
+    role_id: product_manager
+    requirement: "Users without permission cannot initiate export. Export is restricted to authorized users and denied users receive an explicit message."
+    target_path: src/list
+  assert:
+    - type: icontains-any
+      value:
+        - acceptance criteria
+        - requirement
+        - stakeholder
+        - clarify
+        - clarified
+      metric: role_product_manager
+- description: tech_expert report describes implementation approach
+  vars:
+    role_id: tech_expert
+    requirement: "Users without permission cannot initiate export. Export is restricted to authorized users and denied users receive an explicit message."
+    target_path: src/list
+  assert:
+    - type: icontains-any
+      value:
+        - implement
+        - middleware
+        - route
+        - permission check
+        - src/list
+      metric: role_tech_expert
+- description: review_expert report verifies implementation and review decision
+  vars:
+    role_id: review_expert
+    requirement: "Users without permission cannot initiate export. Export is restricted to authorized users and denied users receive an explicit message."
+    target_path: src/list
+  assert:
+    - type: icontains-any
+      value:
+        - review
+        - confirm
+        - verif
+        - approve
+        - pass
+      metric: role_review_expert
+- description: e2e_expert report verifies permission and denied-user behavior
+  vars:
+    role_id: e2e_expert
+    requirement: "Users without permission cannot initiate export. Export is restricted to authorized users and denied users receive an explicit message."
+    target_path: src/list
+  assert:
+    - type: icontains-any
+      value:
+        - test
+        - verif
+        - end-to-end
+        - denied
+        - error message
+      metric: role_e2e_expert
+- description: delivery_expert report covers delivery readiness and permission protections
+  vars:
+    role_id: delivery_expert
+    requirement: "Users without permission cannot initiate export. Export is restricted to authorized users and denied users receive an explicit message."
+    target_path: src/list
+  assert:
+    - type: icontains-any
+      value:
+        - deliver
+        - release
+        - permission
+        - denied
+        - authoriz
+        - self-check
+      metric: role_delivery_expert

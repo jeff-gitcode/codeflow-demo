@@ -1,6 +1,6 @@
 # Requirement → Journey → Test → Evidence Traceability
 
-- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard/Playwright E2E/Allure evidence + Phase 6 narrated/subtitled journey video/GIF evidence + Phase 7 optional local Ollama live role reports (all five roles via `execution_mode="live"`), judge calibration, and full multi-role live workflow. Cloud providers/provider token accounting remain out of scope / NOT VERIFIED (see `docs/build-contract.md`).
+- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard/Playwright E2E/Allure evidence + Phase 6 narrated/subtitled journey video/GIF evidence + Phase 7 optional local Ollama live role reports (all five roles via `execution_mode="live"`), judge calibration, full multi-role live workflow, and optional local Promptfoo live role eval. Cloud providers/provider token accounting and hosted Promptfoo CI remain out of scope / NOT VERIFIED (see `docs/build-contract.md`).
 - **Last updated:** 2026-12-29 (Phase 7+ full multi-role live extension).
 
 ## Journey and acceptance matrix
@@ -74,10 +74,11 @@ Plan and detailed acceptance criteria: [`docs/user-journey-e2e-plan.md`](../user
 | `uv run python scripts/probe_live_model.py` | `live model probe: 4/4 checks passed`; role report 2.42s/814 chars; judge qwen2.5:7b 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed | `docs/evidence.md`, `docs/live-model-probe.md` |
 | `uv run pytest -m live evals/test_live.py -q` / `bash scripts/run_live_evals.sh` | `4 passed in 40.03s` direct; runner `4 passed in 45.28s`; final line `== all live model gates passed ==` | `docs/evidence.md`, `docs/live-model-probe.md` |
 | `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | `completed`; 5 live calls, 19.29s; 5 artifacts; quality all passed; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh` | Promptfoo `0.128.0`; `5 passed (100%)`, 25 assertions, `0 failed`, `0 errors`; calibration `1 passed / 4 failed` (expected known-bad); exit 0 | `docs/evidence.md`, `docs/promptfoo-eval.md` |
 
 ## Notes
 
-- Level B Phase 5 UI/browser E2E/Allure evidence, Phase 6 journey video/GIF evidence, and Phase 7 optional local Ollama live model/judge layer plus full five-role live workflow are implemented and verified above; cloud providers/provider token accounting remain out of scope / NOT VERIFIED.
+- Level B Phase 5 UI/browser E2E/Allure evidence, Phase 6 journey video/GIF evidence, Phase 7 optional local Ollama live model/judge layer plus full five-role live workflow, and optional Promptfoo live role eval are implemented and verified above; cloud providers/provider token accounting and hosted Promptfoo CI remain out of scope / NOT VERIFIED.
 - The `docs/user-journeys/` and `docs/acceptance-criteria/` files are the dedicated per-journey artifacts; `docs/system-architecture.md` Part III provides the architecture-level journey summaries.
 - All evidence claims must remain observed results; unexecuted/out-of-scope items require `NOT VERIFIED`.
 - Default `uv run pytest -q` excludes 8 marker tests (4 `e2e` browser journeys + 4 `live` model tests); run `-m e2e tests/e2e -q` or `-m live evals/test_live.py -q` explicitly.

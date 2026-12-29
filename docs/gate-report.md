@@ -15,6 +15,7 @@
 | Live model probe (optional local Ollama) | model availability + live role report + judge calibration + full multi-role workflow | `4/4 checks passed`; llama3.2:3b report 2.42s/814 chars; qwen2.5:7b judge 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed; exit 0 | PASS |
 | Live model tests (optional) | `uv run pytest -m live evals/test_live.py -q` exits `0` | `4 passed in 40.03s` direct; runner `4 passed in 45.28s`; final line `== all live model gates passed ==` | PASS |
 | Full multi-role live workflow (optional) | `uv run python scripts/run_live_workflow.py --model llama3.2:3b` completes with all quality categories passed | `completed`; 5 live calls, 19.29s; 5 artifacts; quality all passed; exit 0 | PASS |
+| Promptfoo live role eval (optional local) | config validates; five role reports pass shared and role-specific assertions | Promptfoo `0.128.0`; `5 passed (100%)`, 25 assertions, `0 failed`, `0 errors`; calibration `1 passed / 4 failed` (expected known-bad); exit 0 | PASS |
 | Hosted CI (prior revision) | only if executed | `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269): `offline` success, `deterministic-gate` success, `live-smoke` success | PASS |
 | Hosted CI (full-live commit `d7af360`) | only if executed; live-smoke manual dispatch | push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016): `offline` success, `deterministic-gate` success, `live-smoke` skipped | PASS (offline/gate); live-smoke NOT VERIFIED |
 

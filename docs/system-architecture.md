@@ -106,6 +106,8 @@ flowchart LR
 | `tests/` | 796 | Unit/API tests (52 tests) | See `docs/traceability.md` |
 | `tests/e2e/` | 351 | Streamlit+Playwright fixture + 4 real browser journeys (marker `e2e`) | `dashboard_url` (`conftest.py:37`), `browser` (`:74`), 4 journey test functions |
 | `evals/test_live.py` | 78 | Optional live Ollama tests (availability/chat, judge calibration, role report, full five-role workflow; marker `live`) | 4 test functions |
+| `evals/promptfoo/provider.py` | 43 | Promptfoo Python provider wrapping the real live role-report path | `call_api` (`:15`) |
+| `scripts/run_promptfoo_eval.sh` | 45 | Optional Promptfoo validate + live role eval + stats gate runner | Shell script (`:1-45`) |
 | `data/roles.json` | — | Five deterministic role definitions | `product_manager` (`:2`), `tech_expert` (`:15`), `review_expert` (`:28`), `e2e_expert` (`:41`), `delivery_expert` (`:54`) |
 | `data/workflow_general_ai_team.json` | — | Built-in workflow nodes/edges | `start` (`:10`), `requirement_analysis` (`:16`), `development` (`:24`), `code_review` (`:32`), `integration_test` (`:41`), `git_commit_authorization` (`:50`), `delivery_closure` (`:61`), `end` (`:69`) |
 | `data/spec_catalog.json` | 13 | 8 constraint + 3 architecture default docs | Entries `:2-12` (all empty/pending initially) |
@@ -211,6 +213,7 @@ flowchart LR
 - `scripts/probe_live_model.py` checks model availability, live role report, judge calibration, and the full five-role live workflow; writes `results/live-model-probe.json`; exits 0 only if all 4 checks pass.
 - `scripts/run_live_workflow.py` runs the full five-role live workflow and writes `results/live-workflow.json`.
 - `evals/test_live.py` adds 4 marker-`live` tests (excluded from default offline pytest); `scripts/run_live_evals.sh` runs probe + live tests.
+- Optional Promptfoo eval: `evals/promptfoo/` + `scripts/run_promptfoo_eval.sh` wrap `run_live_role_report` in a Python provider with five role tests and echo-provider calibration; observed Promptfoo `0.128.0` `5 passed (100%)` / 25 assertions / 0 failed / 0 errors, calibration `1 passed` / `4 failed` (expected known-bad); hosted Promptfoo CI NOT VERIFIED.
 - Observed (latest runner): probe `4/4`; role report `llama3.2:3b` 2.42s/814 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000; live multi-role workflow `completed`, 5 role calls, 12.16s, five artifacts, quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`; live tests `4 passed in 45.28s` via runner (direct `4 passed in 40.03s`).
 - Observed full workflow script: `completed`; 5 live model calls; 19.29s total; artifact chars 1067/1133/746/905/1048; quality all passed; record `results/live-workflow.json`.
 
@@ -269,7 +272,7 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 - Real browser E2E: `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` observed `4 passed in 83.13s`; final Allure results `5/5 passed` (4 E2E + video); single-file + HTTP report browser-verified (`5 passed (100% of all tests)`); Playwright Trace Viewer opened.
 - Final Allure report: `5/5 passed` (4 E2E + journey-video result); single-file + HTTP reports verified; trace viewer opens.
 - Journey video/GIF: 83.072 s, 1920×1080 H.264, AAC mono 24 kHz, 12 captions, distinct sampled frames 3, max volume -2.0 dB, 4,030,223 bytes; GIF 1280×720, 4 fps, 83.0 s, 6,716,256 bytes; media checks all pass.
-- Live model layer: `probe_live_model.py` observed `4/4` checks passed (llama3.2:3b role report 2.42 s/814 chars; qwen2.5:7b judge 6/6 accuracy 1.000; full live workflow 5 role calls/12.16 s); `evals/test_live.py` observed `4 passed in 45.28s` via runner (direct `40.03s`); `run_live_workflow.py` observed completed 5 live calls/19.29 s with quality all passed; local Ollama only.
+- Live model layer: `probe_live_model.py` observed `4/4` checks passed (llama3.2:3b role report 2.42 s/814 chars; qwen2.5:7b judge 6/6 accuracy 1.000; full live workflow 5 role calls/12.16 s); `evals/test_live.py` observed `4 passed in 45.28s` via runner (direct `40.03s`); `run_live_workflow.py` observed completed 5 live calls/19.29 s with quality all passed; optional Promptfoo eval observed 5 passed/25 assertions/0 failures/0 errors with calibration 1 pass/4 known-bad failures; local Ollama only.
 - Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`, `docs/user-journey-e2e-plan.md`, `docs/user-journey-video-evidence.md`.
 
 ## 10. Git history context
@@ -735,6 +738,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | `uv run python scripts/probe_live_model.py` | `live model probe: 4/4 checks passed`; role report 2.42s/814 chars; judge qwen2.5:7b 6/6 accuracy 1.000; full live workflow 5 role calls/12.16s | `docs/evidence.md`, `docs/live-model-probe.md` |
 | `uv run pytest -m live evals/test_live.py -q` | `4 passed in 40.03s` direct; runner `4 passed in 45.28s`; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
 | `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | `completed`; 5 live calls, 19.29s; artifacts 5; quality all passed; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh` | Promptfoo `0.128.0`; 5 passed/25 assertions/0 failures/0 errors; calibration 1 passed/4 failed (expected known-bad); exit 0 | `docs/evidence.md`, `docs/promptfoo-eval.md` |
 
 ---
 
@@ -747,7 +751,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | L0 Offline unit/API tests | Yes | Yes (`65 passed`) | pytest 9.2.0; no network/model |
 | L1 Target readiness probe | Yes | Yes (`3/3`) | `scripts/probe_target.py` |
 | L2 Deterministic scenario/e2e layer | Yes | Yes (`11/11` scenarios + negative control) | `evals/` |
-| L2b Optional live model/eval layer | Yes (Phase 7 + full multi-role) | Yes (`4/4` probe, `4` live tests, full 5-role live workflow) | `live_model.py`, `probe_live_model.py`, `run_live_workflow.py`, `evals/test_live.py`; local Ollama |
+| L2b Optional live model/eval layer | Yes (Phase 7 + full multi-role) | Yes (`4/4` probe, `4` live tests, full 5-role live workflow, Promptfoo 5/5) | `live_model.py`, `probe_live_model.py`, `run_live_workflow.py`, `evals/test_live.py`, `evals/promptfoo/`, `run_promptfoo_eval.sh`; local Ollama + Promptfoo |
 | L3 One-command gate | Yes | Yes (exit 0, exact marker) | `scripts/run_evals.sh` |
 | L4 Regression compare | Yes | Yes (faulted exit 1 / reverted 0) | `scripts/prepare_regression_demo.py`, `compare_runs.py` |
 | L5 Evidence/trace inspection | Yes | Yes for deterministic artifacts/quality/events + Playwright traces | In-memory objects + JSON export + Playwright trace files/Allure |
@@ -797,7 +801,7 @@ Observed locally:
 
 - **Implemented/verified (Phase 5):** Streamlit dashboard (`ui/app.py`), Playwright real browser E2E (`tests/e2e/`), Allure 3 directory + single-file reports, PNG screenshots and Playwright traces attached with the dedicated MIME type; report/trace viewer verified in Chromium.
 - **Implemented/verified (Phase 6):** narrated/subtitled 83.072s 1920×1080 H.264/AAC journey video (12 captions), GIF 1280×720 4 fps 83.0s, manifest/index/summary, Allure video result (final report 5/5).
-- **Implemented/verified (Phase 7 + full multi-role extension):** Ollama `llama3.2:3b` live role reports for all five roles via `execution_mode="live"` + `qwen2.5:7b` calibrated binary judge (6/6); `probe_live_model.py` `4/4`, live tests `4 passed`, full workflow `5/5` role calls with quality all passed.
+- **Implemented/verified (Phase 7 + full multi-role extension):** Ollama `llama3.2:3b` live role reports for all five roles via `execution_mode="live"` + `qwen2.5:7b` calibrated binary judge (6/6); `probe_live_model.py` `4/4`, live tests `4 passed`, full workflow `5/5` role calls with quality all passed; optional Promptfoo live role eval `5 passed`/25 assertions/0 failures/0 errors with calibration `1 passed`/`4 failed` (expected known-bad).
 - **Out of scope / NOT VERIFIED:** cloud model providers, provider token accounting, trajectory/component/conversational metrics over a real live agent trace.
 - **Not implemented/out of scope:** external observability/tracing (Langfuse/Phoenix/Jaeger/OpenTelemetry), shared workspace/mobile H5/notifications/CI reporting.
 
@@ -857,4 +861,4 @@ Observed locally:
 | CodeGraph/PRs | unavailable |
 | UI/E2E/report | implemented/verified (Phase 5) |
 | Journey video/GIF | 83.072s 1920x1080 H.264/AAC, 12 captions; GIF 1280x720 4 fps 83.0s; verified |
-| Live model probe/tests | `4/4` checks; `4 passed in 45.28s` via runner; full five-role live workflow 5/5 role calls, quality all passed; `run_live_workflow.py` completed in 19.29s; cloud providers/token accounting NOT VERIFIED |
+| Live model probe/tests | `4/4` checks; `4 passed in 45.28s` via runner; full five-role live workflow 5/5 role calls, quality all passed; `run_live_workflow.py` completed in 19.29s; Promptfoo `5 passed`/25 assertions/0 failures/0 errors; cloud providers/token accounting and hosted Promptfoo CI NOT VERIFIED |

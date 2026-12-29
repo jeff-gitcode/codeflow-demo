@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Promptfoo assertion calibration with synthetic known-good and known-bad outputs
+prompts:
+  - '{{candidate}}'
+providers:
+  - echo
+defaultTest:
+  assert:
+    - type: icontains
+      value: export
+      metric: requirement_export
+    - type: icontains-any
+      value:
+        - permission
+        - authorized
+        - unauthorized
+        - denied
+        - restricted
+      metric: requirement_permission
+    - type: icontains-any
+      value:
+        - src/list
+        - /list
+      metric: target_context
+    - type: javascript
+      value: |
+        const text = output.trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        return text.length >= 120 && words >= 15;
+      metric: report_substance
+tests:
+  - description: known-good synthetic report
+    vars:
+      candidate: |
+        **Role Report**
+        I clarified the requirement that users without permission cannot initiate export from src/list. Authorized users can export; denied users receive an explicit message. Acceptance criteria and stakeholder checks confirm this behavior before implementation.
+  - description: known-bad missing permission terms
+    vars:
+      candidate: "I added an export button to src/list. Users can click it to download the current view. The feature is complete and ready for review after implementation."
+  - description: known-bad missing export term
+    vars:
+      candidate: "I clarified the requirement that users without permission cannot initiate downloads from src/list. Authorized users may proceed; denied users receive an explicit message. Acceptance criteria and stakeholder checks confirm this behavior before implementation."
+  - description: known-bad too short
+    vars:
+      candidate: "export permission"
+  - description: known-bad missing target path
+    vars:
+      candidate: "I clarified the requirement that users without permission cannot initiate export. Authorized users can export while denied users receive an explicit error message. Acceptance criteria and stakeholder checks confirm this behavior before implementation."

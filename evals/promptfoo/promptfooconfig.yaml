@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: CodeFlow live role reports — export permission requirement
+prompts:
+  - file://prompts/role_report.txt
+providers:
+  - id: file://./provider.py:call_api
+    label: codeflow-live-role-report
+    config:
+      workers: 1
+      timeout: 120000
+      model: llama3.2:3b
+tests: file://tests/role_reports.yaml
+defaultTest:
+  assert:
+    - type: icontains
+      value: export
+      metric: requirement_export
+    - type: icontains-any
+      value:
+        - permission
+        - authorized
+        - unauthorized
+        - denied
+        - restricted
+      metric: requirement_permission
+    - type: icontains-any
+      value:
+        - src/list
+        - /list
+      metric: target_context
+    - type: javascript
+      value: |
+        const text = output.trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        return text.length >= 120 && words >= 15;
+      metric: report_substance

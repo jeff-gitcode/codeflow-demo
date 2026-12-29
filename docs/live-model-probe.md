@@ -97,11 +97,16 @@ The deterministic default gate (`uv run pytest -q`, `scripts/run_evals.sh`) does
 - Probe record: `results/live-model-probe.json` (generated, gitignored; contains checks, role report text, calibration results, live workflow summary, `ollama ps` output).
 - Full workflow record: `results/live-workflow.json` (generated, gitignored; contains status, artifact chars/first lines, per-role model calls/durations, quality).
 - Live test file: `evals/test_live.py` (4 tests; marker `live`; excluded from default offline pytest).
-- Scripts: `scripts/probe_live_model.py`, `scripts/run_live_workflow.py`, `scripts/run_live_evals.sh`; adapter: `src/codeflow_poc/live_model.py`; engine integration: `src/codeflow_poc/engine.py` (`execution_mode="live"`).
+- Scripts: `scripts/probe_live_model.py`, `scripts/run_live_workflow.py`, `scripts/run_live_evals.sh`, `scripts/run_promptfoo_eval.sh`; adapter: `src/codeflow_poc/live_model.py`; engine integration: `src/codeflow_poc/engine.py` (`execution_mode="live"`); optional Promptfoo suite: `evals/promptfoo/`.
 - CI live-smoke job is triggered by manual `workflow_dispatch` in `.github/workflows/ci.yml`; hosted live-smoke passed in run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) for the prior revision (offline + deterministic-gate also passed). Full-live commit `d7af360` push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed `offline` and `deterministic-gate`; `live-smoke` was skipped on push (manual dispatch only).
+
+## Promptfoo eval
+
+Optional Promptfoo `0.128.0` evaluation wraps `run_live_role_report` through `evals/promptfoo/provider.py` with five role cases and shared/role assertions. Observed: config valid; `5 passed (100%)`, 25 assertions, `0 failed`/`0 errors` (eval ID `eval-e5L-2026-12-29T10:29:23`, `results/promptfoo/eval.json`); calibration with `echo` provider `1 passed` (known-good) / `4 failed` (known-bad, expected), `0 errors`. Full details: [`docs/promptfoo-eval.md`](promptfoo-eval.md).
 
 ## Limits / NOT VERIFIED
 
 - Cloud providers (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), provider token/cost accounting, role-specific model routing, and trajectory/component/conversational suites over real LLM traces remain out of scope / **NOT VERIFIED**.
 - The live layer is an optional local adapter on top of the deterministic engine; it does not replace the deterministic gate or pretend deterministic mode calls models.
 - Hosted `live-smoke` for the full multi-role live extension (commit `d7af360`) is **NOT VERIFIED**; push run 52496292016 skipped it. All live model/workflow results above are local.
+- Hosted Promptfoo CI, Promptfoo result sharing, other local role-report models, and semantic `llm-rubric` grading are **NOT VERIFIED**; Promptfoo is a separately installed local CLI requiring Node >=22.22.0.

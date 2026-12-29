@@ -3,7 +3,7 @@
 - **Repository:** `codeflow-demo` (target root)
 - **Source specification:** linked CodeFlow product/workflow article (URL and title intentionally omitted from this repository).
 - **POC type:** local deterministic CLI/API workflow simulator (article-inspired, not a real LLM/desktop product)
-- **Evidence scope:** Level B implemented: deterministic gate + real Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence (Phase 5) + narrated/subtitled journey video/GIF evidence (Phase 6) + optional local Ollama live model/judge layer and full five-role live workflow extension (Phase 7+).
+- **Evidence scope:** Level B implemented: deterministic gate + real Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence (Phase 5) + narrated/subtitled journey video/GIF evidence (Phase 6) + optional local Ollama live model/judge layer and full five-role live workflow extension (Phase 7+) + optional local Promptfoo live role eval.
 - **Reference-parity plan:** [gap analysis](gap-analysis-reference-parity.md) · [implementation plan](implementation-plan.md); D-01 Level B approved 2026-12-28 after Level A baseline; D-02 pack move to `template/` completed in Phase 1.
 
 ## Decision record
@@ -46,12 +46,13 @@
 | `uv run python scripts/probe_live_model.py` | Optional local Ollama probe | Checks model availability, live role report, judge calibration, and full five-role live workflow; exits 0 only when all 4 checks pass; writes `results/live-model-probe.json` |
 | `uv run pytest -m live evals/test_live.py -q` | Optional live model tests | Exits 0 only when live model availability/chat, judge calibration, role report, and full five-role workflow tests pass; excluded from default offline pytest |
 | `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | Optional full five-role live workflow | Runs the five-role workflow with live local Ollama reports; exits 0 only when completed and all quality categories pass; writes `results/live-workflow.json` |
+| `PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh` | Optional Promptfoo live role eval | Validates `evals/promptfoo/promptfooconfig.yaml`, runs five live role-report tests through the Python provider, requires 0 failures/errors, writes `results/promptfoo/eval.json`; requires separately installed Promptfoo CLI, Node >=22.22.0, and local Ollama |
 | `bash scripts/run_live_evals.sh` | Optional live runner | Runs live probe + marker-live tests; prints `== all live model gates passed ==`; requires local Ollama |
 
 ## Layers kept and omitted
 
-- **Kept:** deterministic end-to-end scenarios, unit/API tests, target probe, one-command gate, local regression compare, docs/evidence, Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence, Phase 6 narrated/subtitled journey video + GIF, Phase 7 optional local Ollama live model/judge layer, and the full five-role live workflow extension.
-- **Not verified / out of scope:** cloud model providers, provider token/cost accounting; hosted E2E/video jobs are local-only, and hosted `live-smoke` for full-live commit `d7af360` was skipped on push (manual dispatch only; push run 52496292016 passed offline + deterministic-gate; run 52445057269 passed live-smoke for the prior revision).
+- **Kept:** deterministic end-to-end scenarios, unit/API tests, target probe, one-command gate, local regression compare, docs/evidence, Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence, Phase 6 narrated/subtitled journey video + GIF, Phase 7 optional local Ollama live model/judge layer, the full five-role live workflow extension, and optional local Promptfoo live role eval.
+- **Not verified / out of scope:** cloud model providers, provider token/cost accounting; hosted E2E/video jobs are local-only, hosted `live-smoke` for full-live commit `d7af360` was skipped on push (manual dispatch only; push run 52496292016 passed offline + deterministic-gate; run 52445057269 passed live-smoke for the prior revision), and hosted Promptfoo CI/other role-report models/semantic `llm-rubric` grading are NOT VERIFIED.
 
 ## Data contracts
 
@@ -70,12 +71,12 @@
 - **Generated/ignored:** full gate outputs under `results/final/` and regression runs under `results/regression-demo/` remain reproducible via the command manifest and ignored by Git.
 - **Committed video/GIF evidence (Phase 6):** `assets/journey-evidence-video.gif` and `assets/screenshots/journey-video-poster.png`, plus updated Allure report/trace verification screenshots.
 - **Generated/ignored video artifacts:** `results/journey-video/` (MP4, raw chapter WebMs, narration, SRT/VTT, manifest/index/summary, verification frames, Allure results/reports, per-chapter screenshots).
-- **Generated/ignored live outputs:** `results/live-model-probe.json` and `results/live-workflow.json`; committed documentation: `docs/live-model-probe.md`, `scripts/probe_live_model.py`, `scripts/run_live_workflow.py`, `scripts/run_live_evals.sh`, `evals/test_live.py`.
+- **Generated/ignored live outputs:** `results/live-model-probe.json`, `results/live-workflow.json`, `results/promptfoo/eval.json`, and `results/promptfoo/calibration.json`; committed documentation: `docs/live-model-probe.md`, `docs/promptfoo-eval.md`, `scripts/probe_live_model.py`, `scripts/run_live_workflow.py`, `scripts/run_live_evals.sh`, `scripts/run_promptfoo_eval.sh`, `evals/test_live.py`, and `evals/promptfoo/`.
 - **Not committed:** large media beyond the committed GIF/poster or unverified screenshots/exports; any future retained media requires explicit scope/decision and observed verification.
 
 ## Out-of-scope / pending layers (recorded)
 
-- Optional local Ollama live layer implemented (Phase 7+) including full five-role live workflow; cloud model/provider calls, provider-backed token/cost accounting, role-specific model routing, and trajectory/component/conversational suites over real LLM traces remain out of scope / **NOT VERIFIED**.
+- Optional local Ollama live layer implemented (Phase 7+) including full five-role live workflow, plus optional local Promptfoo live role eval; cloud model/provider calls, provider-backed token/cost accounting, role-specific model routing, hosted Promptfoo CI, and trajectory/component/conversational suites over real LLM traces remain out of scope / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspace/multi-user hosting.
 - Skills/MCP registry, scheduled tasks, notification hooks, update/migration.
 - Real file writes and Git commits.

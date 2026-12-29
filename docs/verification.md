@@ -9,6 +9,7 @@
 | One-command gate | Yes | `scripts/run_evals.sh` | exit `0`; final marker printed; 11/11 suite |
 | Regression compare | Yes | `scripts/prepare_regression_demo.py`, `scripts/compare_runs.py` | faulted exit `1`, reverted exit `0` |
 | Live model/evaluator calibration + full multi-role live workflow (optional Phase 7+) | Yes (local Ollama) | `live_model.py`, `probe_live_model.py`, `run_live_workflow.py`, `evals/test_live.py`, `engine.py` (`execution_mode="live"`) | probe `4/4`; llama3.2:3b live reports for all five roles (workflow 5 role calls/12.16s, quality all passed; script 19.29s); qwen2.5:7b judge 6/6 (1.000); live tests `4 passed in 40.03s` direct / `45.28s` runner; cloud/other providers NOT VERIFIED |
+| Promptfoo live role eval (optional local) | Yes (local Promptfoo + Ollama) | `evals/promptfoo/`, `scripts/run_promptfoo_eval.sh` | Promptfoo `0.128.0`; 5 passed/25 assertions/0 failures/0 errors; calibration 1 known-good pass + 4 known-bad failures; hosted Promptfoo CI NOT VERIFIED |
 | Trajectory/component/conversational eval layers | Not applicable / out of scope | Optional live layer runs five role reports + binary judge; no trajectory/span/conversational evaluation target | NOT VERIFIED / NOT APPLICABLE |
 | Real UI dashboard | Yes (Level B Phase 5) | `ui/app.py` Streamlit dashboard with real subprocess controls | Exercised by 4 real Playwright journeys |
 | Real browser E2E | Yes (Level B Phase 5) | `tests/e2e/conftest.py` + 4 journeys | `4 passed in 83.13s` |
@@ -29,5 +30,6 @@ Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/
 | Allure report + trace viewer | final 5/5 passed (4 E2E + video); single-file 18,478,305 bytes; both single-file + HTTP reports verified; Trace Viewer opened |
 | Journey video/GIF | 83.072s, 4,028,001 bytes, 1920×1080 H.264/AAC, 12 captions, 3 distinct frames, max volume -2.0 dB; GIF 1280×720 4 fps 83.0s/6,716,256 bytes |
 | Optional live model layer + full workflow | probe `4/4` (role report 2.42s/814 chars; judge 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed); live tests `4 passed in 40.03s` direct / `45.28s` runner; `run_live_workflow.py` `completed` with 5 live calls/19.29s and quality all passed; final line `== all live model gates passed ==` |
-| Markdown/docs validation | 75 files, 0 problems |
+| Optional Promptfoo eval | Promptfoo `0.128.0`; config valid; `5 passed (100%)`, 25 assertions, 0 failed/0 errors; calibration `1 passed / 4 failed` (expected known-bad), 0 errors; output `results/promptfoo/eval.json`; hosted Promptfoo CI NOT VERIFIED |
+| Markdown/docs validation | 76 files, 0 problems |
 | Publication | `master` pushed to [https://github.com/jeff-gitcode/codeflow-demo](https://github.com/jeff-gitcode/codeflow-demo); commit `d7af360` pushed; prior hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed offline + deterministic-gate + live-smoke; full-live push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed offline + deterministic-gate, live-smoke skipped (NOT VERIFIED for this commit); no PRs |

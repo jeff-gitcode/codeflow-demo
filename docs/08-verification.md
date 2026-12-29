@@ -29,8 +29,10 @@ uv run python scripts/probe_live_model.py
 uv run python scripts/run_live_workflow.py --model llama3.2:3b
 uv run pytest -m live evals/test_live.py -q
 bash scripts/run_live_evals.sh
+# Optional Promptfoo eval (separate CLI; Node >=22.22.0):
+PROMPTFOO_BIN=/path/to/promptfoo bash scripts/run_promptfoo_eval.sh
 ```
 
-Observed: probe `4/4 checks passed` (llama3.2:3b report 2.42s/814 chars; qwen2.5:7b judge 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed); full workflow script `completed` (5 live calls, 19.29s, quality all passed); live tests `4 passed in 40.03s` direct / `4 passed in 45.28s` runner (final line `== all live model gates passed ==`). Default offline suite: `65 passed, 8 deselected`.
+Observed: probe `4/4 checks passed` (llama3.2:3b report 2.42s/814 chars; qwen2.5:7b judge 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed); full workflow script `completed` (5 live calls, 19.29s, quality all passed); live tests `4 passed in 40.03s` direct / `4 passed in 45.28s` runner (final line `== all live model gates passed ==`). Promptfoo `0.128.0` config valid; `5 passed (100%)`, 25 assertions, `0 failed`/`0 errors`; calibration `1 passed` / `4 failed` (expected known-bad), `0 errors`. Default offline suite: `65 passed, 8 deselected`. Hosted Promptfoo CI remains **NOT VERIFIED**.
 
 See [`docs/verification.md`](verification.md) for the per-layer matrix, [`docs/user-journey-e2e-plan.md`](user-journey-e2e-plan.md) for journey acceptance criteria, and [`docs/user-journey-video-evidence.md`](user-journey-video-evidence.md) for media evidence.
