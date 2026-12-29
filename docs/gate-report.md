@@ -14,6 +14,6 @@
 | Journey video/GIF | 83.07s H.264/AAC video with captions + GIF verified; Allure video result | final MP4 83.072s 1920×1080, AAC mono 24k, 12 captions, 3 distinct frames, 4,030,223 bytes; GIF 1280×720 4 fps 83.0s 6,716,256 bytes; verification all pass | PASS |
 | Live model probe (optional local Ollama) | model availability + live role report + judge calibration | `3/3 checks passed`; llama3.2:3b report 6.15s; qwen2.5:7b judge 6/6 accuracy 1.000; exit 0 | PASS |
 | Live model tests (optional) | `uv run pytest -m live evals/test_live.py -q` exits `0` | `3 passed in 30.92s`; runner `3 passed in 34.62s`; final line `== all live model gates passed ==` | PASS |
-| Hosted CI | only if executed | workflow skeleton authored (offline + deterministic-gate jobs, optional `live-smoke` via dispatch input); no hosted run observed | NOT VERIFIED |
+| Hosted CI | only if executed | workflow skeleton authored (offline + deterministic-gate jobs, optional `live-smoke` via `workflow_dispatch`); no hosted run observed | NOT VERIFIED |
 
 Commands and observed outputs are recorded in [`docs/evidence.md`](evidence.md).

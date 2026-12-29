@@ -129,7 +129,7 @@ Observed locally:
 - `uv run pytest -m live evals/test_live.py -q` → `3 passed in 30.92s`; exit 0
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job behind the `workflow_dispatch` input `run_live_smoke`. Hosted GitHub Actions execution (including the live-smoke job) is **NOT VERIFIED** because no hosted run has been observed. UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
+The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions execution (including the live-smoke job) is **NOT VERIFIED** because no hosted run has been observed. UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
