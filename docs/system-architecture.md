@@ -3,7 +3,7 @@
 - **Date:** 2026-12-28
 - **Specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
 - **Repository:** `codeflow-demo` (workspace root `/mnt/d/dev/codeflow-demo`)
-- **Repository state:** local Git repository on `master` with Phase 0 baseline commit `dc2bc09`; no remote configured, so remote/blame/PR history remain unavailable (NOT VERIFIED).
+- **Repository state:** local Git repository on `master` with Phase 0 baseline commit `6d2d963`; no remote configured, so remote/blame/PR history remain unavailable (NOT VERIFIED).
 - **Method:** source reading + targeted symbol search + local test/gate execution + specification (article) section reading, using `jeff-explore-code-skill` conventions.
 - **Scope:** deterministic local POC of the article's human-gated five-role delivery workflow, specification approval rules, and evidence/quality concepts.
 
@@ -270,7 +270,7 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 
 ## 10. Git history context
 
-Local Git was initialized in Phase 0 (`dc2bc09` baseline); subsequent commits cover Phases 1–4 (`47f8c02`, `a134265`, `33c82ad`, `62ea1ea`). No remote, tags, PRs, or pre-baseline history exist, so remote/blame/PR claims remain unavailable; local commit history is available for diff/revert review.
+Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits cover Phases 1–4 (`e292135`, `3801e33`, `f8a4d6b`, `004e862`). No remote, tags, PRs, or pre-baseline history exist, so remote/blame/PR claims remain unavailable; local commit history is available for diff/revert review.
 
 ## 11. Technical debt, risks, and unknowns
 
