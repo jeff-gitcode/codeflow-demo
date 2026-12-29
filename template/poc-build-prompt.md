@@ -82,7 +82,7 @@ ORDER OF OPERATIONS
 7. Create the dedicated documentation set:
    - docs/user-journeys/UJ-*.md and docs/acceptance-criteria/UJ-*.md for journeys
    - docs/test-matrix/traceability.md mapping requirements/journeys to tests/evidence
-   - docs/user-journey-e2e-plan.md when real UI/E2E is in scope; docs/user-journey-video-evidence.md when video/GIF is in scope
+   - docs/user-journey-e2e-plan.md when real UI/E2E is in scope; docs/user-journey-video-evidence.md when video/GIF is in scope; docs/live-model-probe.md when the live model layer is in scope
    - reusable prompts under prompts/ (and an optional plugin/skill bundle when
      reuse/adoption is in scope)
    - README with architecture diagram, status/verification table, prerequisites,
@@ -94,10 +94,14 @@ ORDER OF OPERATIONS
 9. Record evidence retention: what results/screenshots/exports are retained under
    results/ or assets/ vs generated/ignored; commit small inspectable evidence when
    in scope; do not commit large media unless explicitly requested.
-10. Run every applicable phase exit gate and canonical command; record exact
-    commands, counts, durations, exit codes, and artifacts.
-11. Finish with the audit checklist and handoff report from
-    template/template-adoption-guide.md, and report commit/push/hosted status honestly.
+10. After implementation phases, run Phase 8 final verification from the final tree:
+    rerun offline tests, probes, one-command gate, regression compare, E2E/Allure,
+    video post-only, live tests when in scope, and Markdown validation; record exact
+    commands, counts, durations, exit codes, and artifacts in evidence/verification.
+11. Refresh docs/README/architecture status with observed final results; commit
+    cleanly and report commit hash, remote/push state, and hosted CI status honestly.
+12. Finish with the audit checklist and handoff report from
+    template/template-adoption-guide.md.
 
 REQUIRED COMMAND CONTRACT
 - Offline tests: uv run pytest -q (or stack equivalent recorded in docs/build-contract.md)
@@ -108,7 +112,7 @@ REQUIRED COMMAND CONTRACT
 - Target/evaluator probes: exit 0 when applicable checks pass
 - Optional UI/E2E/report/video: run and verify only when in scope
 
-REQUIRED PHASE 0-6 EVIDENCE CONTRACT (apply Level B sections only when selected in scope)
+REQUIRED PHASE 0-8 EVIDENCE CONTRACT (apply Level B sections only when selected in scope)
 - Phase 0-4 baseline: Git baseline/AGENTS/CLAUDE; Step 0 requirements/build-contract/traceability;
   deterministic target + scenarios/tests; probes + one-command gate + regression compare;
   evidence/gate/verification docs; retained small evidence policy; CI offline + probe job.
@@ -126,9 +130,22 @@ REQUIRED PHASE 0-6 EVIDENCE CONTRACT (apply Level B sections only when selected 
   and an Allure video result, and produce a silent 1280x720 4fps GIF with palettegen/paletteuse.
   Provide a --post-only post-processing path; commit only small GIF/poster/verification media,
   leave raw MP4/clips/narration/results ignored; mark un-rerun paths NOT VERIFIED.
-- Phase 7 (only if selected): keep deterministic gate green; probe/calibrate approved local models
-  on labelled good/bad cases before gating; record latency/resource limits; never gate noisy
-  metrics or claim hosted/model runs without observed evidence.
+- Phase 7 optional live model/eval layer: keep the deterministic gate model-free and green; use
+  only approved local model runtimes/models (for example Ollama llama3.2:3b role report +
+  qwen2.5:7b judge); implement a probe script and marker-live tests excluded from default
+  offline pytest and report offline/deselected counts; calibrate judges on labelled good/bad
+  cases with deterministic settings (temperature 0, JSON/structured output), record accuracy,
+  latency, and CPU/GPU/resource residency, and document rejected models/reasons; never gate
+  noisy metrics; add an optional live-smoke CI job skeleton gated on manual dispatch; write
+  docs/live-model-probe.md and do not claim cloud/full multi-role live execution or hosted runs.
+- Phase 8 final verification/publication: after all implementation phases, rerun every
+  applicable layer from the final code state — offline tests, probes, gate (exact marker),
+  regression compare exits, E2E/Allure report verification, video/GIF media verification,
+  live probe/tests if selected, and Markdown validation. Record the final observed snapshot in
+  README/evidence/verification, refresh architecture docs with jeff-explore-code-skill, ensure
+  committed small assets are current, leave generated results ignored, commit cleanly, and
+  report commit hash, remote/push state, and hosted CI/live-smoke status honestly (no remote,
+  push, or hosted pass claimed unless actually observed).
 
 REQUIRED REPO AND EVIDENCE CONTRACT
 - Git baseline exists; commit hashes recorded at phase checkpoints; final tree clean
@@ -143,8 +160,8 @@ REQUIRED REPO AND EVIDENCE CONTRACT
   is in scope.
 - Evidence retention policy is recorded; small inspectable artifacts retained in
   scope; unretained outputs marked generated/ignored.
-- CI workflow includes offline tests + probe/target job; add smoke/model job when
-  applicable; hosted execution is NOT VERIFIED until actually observed.
+- CI workflow includes offline tests + probe/target job; add optional manual live-smoke
+  job when a live model layer exists; hosted execution is NOT VERIFIED until observed.
 
 RULES
 - No fabricated pass counts, scores, thresholds, screenshots, reports, CI runs,
@@ -178,7 +195,8 @@ RULES
 - [ ] Phase 5 UI (if in scope): real local dashboard with real subprocess controls/output, no mocks, committed screenshots.
 - [ ] Phase 5 E2E/Allure (if in scope): Playwright fixture (dedicated port/health/fresh context) + real journeys pass; PNGs + traces attached; offline pytest excludes E2E and reports deselected count; directory + standalone single-file reports browser-verified; Trace Viewer opens from trace attachment; final report includes video result if in scope.
 - [ ] Phase 6 video/GIF (if in scope): real 1080p narrated/subtitled chapters, ffprobe/audio/frame checks pass, SRT/VTT + manifest/index/summary written, silent GIF verified, `--post-only` path works, unrun paths NOT VERIFIED.
-- [ ] Phase 7 live model/eval (only if selected): probes exit 0 on labelled good/bad cases, calibration/resource evidence recorded, deterministic gate remains green, hosted/model limits NOT VERIFIED.
+- [ ] Phase 7 live model/eval (only if selected): probe exits 0 on model availability + live role report + labelled good/bad judge calibration; accuracy/latency/CPU-GPU evidence documented; marker-live tests excluded from default offline pytest and reported; deterministic gate remains green; `docs/live-model-probe.md` written; optional live-smoke CI skeleton added; cloud/full live execution and hosted runs marked **NOT VERIFIED**.
+- [ ] Phase 8 final verification/publication: final snapshot rerun from the final tree for offline tests, probes, gate exact marker, regression compare exits, E2E/Allure, video/GIF, live layer when in scope, and Markdown validation; README/evidence/verification/architecture updated with observed results; committed small assets current; working tree clean; commit hash, remote/push state, and hosted CI/live-smoke status reported honestly (any unobserved item **NOT VERIFIED**).
 - [ ] Optional UI/E2E/report/video layers ran and were verified only if in scope; otherwise marked not applicable.
 - [ ] README and docs include architecture/status/quick start/limits/reuse/evidence with observed results; scope boundaries are explicit.
 - [ ] CI includes offline tests + probe and applicable smoke job; hosted execution observed or marked **NOT VERIFIED**.
