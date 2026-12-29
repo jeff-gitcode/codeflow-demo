@@ -50,4 +50,13 @@ uv run python scripts/generate_allure_report.py
 uv run python scripts/verify_allure_report.py
 ```
 
-Observed: `4 passed in 83.13s`; Allure reports verified `4 passed (100% of all tests)`; Playwright Trace Viewer opened from the trace attachment. See [`docs/user-journey-e2e-plan.md`](user-journey-e2e-plan.md).
+Observed: `4 passed in 83.13s`; Allure reports verified `5 passed (100% of all tests)` (4 E2E + video result); Playwright Trace Viewer opened from the trace attachment. See [`docs/user-journey-e2e-plan.md`](user-journey-e2e-plan.md).
+
+## Journey video and GIF (Level B Phase 6)
+
+```bash
+uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7
+# re-use raw chapter clips: add --post-only
+```
+
+Observed: 83.072s 1920×1080 H.264 video with AAC mono 24 kHz narration, 12 captions (burned + SRT/VTT), 3/3 distinct sampled frames, max volume -2.0 dB; GIF `assets/journey-evidence-video.gif` 1280×720, 4 fps, 83.0s, silent. See [`docs/user-journey-video-evidence.md`](user-journey-video-evidence.md).

@@ -42,9 +42,10 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 | CLI demo (`python -m codeflow_poc demo`) | completed; quality all passed; 5 artifacts; 5 prompt snapshots; 30 events; token usage `not_measured` | PASS |
 | Real UI dashboard (`ui/app.py`, Streamlit) | real controls exercised by 4 Playwright journeys | PASS |
 | Real Playwright E2E (`JOURNEY_ALLURE_DIR=... uv run pytest -m e2e tests/e2e -q`) | `4 passed in 83.13s` | PASS |
-| Allure 3 report + trace viewer | `4 passed (100% of all tests)`; single-file + HTTP report verified; Playwright Trace Viewer opened | PASS |
+| Allure 3 report + trace viewer | `5 passed (100% of all tests)` (4 E2E + 1 video result); single-file + HTTP reports verified; Playwright Trace Viewer opened | PASS |
+| Journey evidence video + GIF | 83.07s 1920×1080 H.264 + AAC narration; 12 captions; GIF 1280×720, 4 fps, 83.0s, 6.7 MB | PASS |
 | Hosted GitHub Actions CI | workflow skeleton only; no hosted run observed | **NOT VERIFIED** |
-| Journey video/GIF (Phase 6), live model runtime/eval layers (Phase 7), real file/Git ops | pending / out of scope | NOT VERIFIED / PENDING |
+| Live model runtime/eval layers (Phase 7), real file/Git ops | pending / out of scope | NOT VERIFIED / PENDING |
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
 
@@ -57,7 +58,7 @@ Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-repor
 | uv | 0.11.7 verified | `uv sync` creates `.venv` and installs dev deps |
 | pytest | 9.2.0 | Installed via `[dependency-groups] dev` |
 | Model runtime | Not required for Phases 0–5 | Deterministic local simulator only; live-model Phase 7 pending |
-| Browser/report tooling | Playwright 1.66.1 + Chromium; Allure 3.34.1 CLI; ffmpeg/ffprobe/edge-tts (Phase 6) | Verified locally; dev dependencies in `pyproject.toml` |
+| Browser/report/video tooling | Playwright 1.66.1 + Chromium; Allure 3.34.1 CLI; ffmpeg/ffprobe; edge-tts 7.4.3; Pillow 13.0.0 | Verified locally; dev dependencies in `pyproject.toml`; edge-tts/Allure trace viewer need network |
 
 ## Quick start
 
@@ -81,6 +82,10 @@ uv run streamlit run ui/app.py
 JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q
 uv run python scripts/generate_allure_report.py
 uv run python scripts/verify_allure_report.py
+
+# Journey evidence video + GIF (real browser chapters, narration, captions, verification)
+uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7
+# Post-process only (reuse raw chapter clips): add --post-only
 ```
 
 Regression demo:
@@ -108,11 +113,12 @@ Observed locally:
 - `uv run python scripts/probe_target.py` → `target probe: 3/3 checks passed` (exit 0)
 - `RESULTS_DIR=results/final bash scripts/run_evals.sh` → gate exit 0, scenario suite `11/11`, final line `== all demo gates passed ==`
 - `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` → `4 passed in 83.13s`
-- `uv run python scripts/generate_allure_report.py` → Allure results `4/4 passed`; directory + single-file reports generated
-- `uv run python scripts/verify_allure_report.py` → single-file and HTTP reports show `4 passed (100% of all tests)`; Playwright Trace Viewer opens from the trace attachment
+- `uv run python scripts/generate_allure_report.py` → Allure results `5/5 passed` after video result; directory + single-file reports generated
+- `uv run python scripts/verify_allure_report.py` → single-file and HTTP reports show `5 passed (100% of all tests)`; Playwright Trace Viewer opens from the trace attachment
+- `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` → 83.07s H.264/AAC video, 12 captions, GIF 1280×720 4 fps 83.0s, verification checks all pass
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` has two jobs on dispatch/push/pull request: `offline` (sync, pytest, target probe) and `deterministic-gate` (one-command gate and upload of `results/final/run_export.json`). Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E, report, video/GIF, and live-model jobs are out of scope for the current Level A decision and are not in this workflow.
+The CI workflow `.github/workflows/ci.yml` has two jobs on dispatch/push/pull request: `offline` (sync, pytest, target probe) and `deterministic-gate` (one-command gate and upload of `results/final/run_export.json`). Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E/Allure/video evidence is run locally (Phases 5–6); live-model jobs remain Phase 7 pending.
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
@@ -143,7 +149,7 @@ uv run python scripts/generate_allure_report.py
 uv run python scripts/verify_allure_report.py
 ```
 
-- **Observed:** `4 passed in 83.13s`; Allure results `4/4 passed`; single-file report (`file://`) and HTTP directory report both show `4 passed (100% of all tests)`; `Open Playwright Trace` viewer launched via `trace.playwright.dev` with real recorded actions.
+- **Observed:** 4 E2E tests `4 passed in 83.13s`; final Allure results `5/5 passed` (4 E2E + 1 journey-video result); single-file report (`file://`) and HTTP directory report both show `5 passed (100% of all tests)`; `Open Playwright Trace` viewer launched via `trace.playwright.dev` with real recorded actions.
 - **Generated artifacts (ignored):** `results/journey-video/allure-results/`, `results/journey-video/allure-report/`, `results/journey-video/allure-report-single.html`, `results/journey-video/e2e-screenshots/`.
 - **Committed verification screenshots:** `assets/screenshots/allure-report-verification.png`, `allure-report-directory-verification.png`, `allure-trace-verification.png`.
 - **Plan & AC:** [`docs/user-journey-e2e-plan.md`](docs/user-journey-e2e-plan.md); consolidated mapping in [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
@@ -151,6 +157,26 @@ uv run python scripts/verify_allure_report.py
 ![Allure report verification](assets/screenshots/allure-report-verification.png)
 
 ![Playwright Trace Viewer verification](assets/screenshots/allure-trace-verification.png)
+
+## Journey evidence video and GIF
+
+Record the real dashboard, Allure tour, and evidence gallery chapters as a narrated/subtitled walkthrough, verify media properties, and regenerate the preview GIF:
+
+```bash
+uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7
+# reuse existing raw clips and redo narration/captions/mux/verification/GIF/report:
+uv run python scripts/journey_evidence_video.py --post-only --min-duration 30
+```
+
+- **Observed final MP4 (generated/ignored):** `results/journey-video/journey-evidence-video.mp4` — **83.072 s**, 1920×1080 H.264, AAC mono 24 kHz, max volume -2.0 dB, 12 burned + SRT/VTT captions, 3/3 distinct sampled frames, 4,030,223 bytes.
+- **Observed GIF (committed):** `assets/journey-evidence-video.gif` — 1280×720, 4 fps (`4/1`), 83.0 s, 6,716,256 bytes, silent.
+- **Chapters:** dashboard 34.52 s (7 steps/screenshots), Allure report tour 7.88 s (3 steps/screenshots), evidence gallery 11.24 s (2 steps/screenshots); narration durations 48.87 s / 19.70 s / 14.46 s.
+- **Artifacts:** manifest/index/summary at `results/journey-video/evidence-manifest.json`, `index.html`, `summary.md`; subtitles `journey-evidence.srt` / `.vtt`; Allure 5/5 with video result.
+- **Detail & limits:** [`docs/user-journey-video-evidence.md`](docs/user-journey-video-evidence.md). Hosted CI and full re-record on another machine are **NOT VERIFIED**; edge-tts and `trace.playwright.dev` require network.
+
+![Journey evidence video poster](assets/screenshots/journey-video-poster.png)
+
+GIF preview: [`assets/journey-evidence-video.gif`](assets/journey-evidence-video.gif)
 
 ## How it works
 
@@ -177,9 +203,9 @@ uv run python scripts/verify_allure_report.py
 
 ## Scope and not-applicable layers
 
-- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phase 5 — local Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence — is implemented; Phase 6 video/GIF and Phase 7 live model/eval layers are pending.
-- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence.
-- **Pending / out of scope:** walkthrough video/GIF (Phase 6), live model/provider calls and token/cost accounting (Phase 7), desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
+- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phase 5 (local Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence) and Phase 6 (journey video/GIF) are implemented; Phase 7 live model/eval layers are pending.
+- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF.
+- **Pending / out of scope:** live model/provider calls and token/cost accounting (Phase 7), desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
 - Scope decisions and phases are recorded in [`docs/build-contract.md`](docs/build-contract.md), [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md), and [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## Use this template for your own POC
@@ -221,19 +247,21 @@ codeflow-demo/
   src/codeflow_poc/
     engine.py  workflows.py  clarifications.py  specs.py
     quality.py  faults.py  compare.py  demo.py  cli.py  config.py
-    allure_evidence.py  evidence_tools.py
+    allure_evidence.py  evidence_tools.py  journey_video.py
   ui/app.py                         # real Streamlit Journey Verification Dashboard
   evals/                            # scenarios S1-S11, adapter, checks, runner, tests
   tests/                            # 52 unit/API tests
   tests/e2e/                        # 4 real Playwright journeys + Streamlit fixture
   scripts/                          # probe, gate, suite export, regression prep/compare
-    generate_allure_report.py  verify_allure_report.py
-  assets/screenshots/               # committed UI/report/trace verification screenshots
+    generate_allure_report.py  verify_allure_report.py  journey_evidence_video.py
+  assets/screenshots/               # committed UI/report/trace/video verification screenshots
+  assets/journey-evidence-video.gif # committed silent 1280x720 4 fps walkthrough preview
   docs/                             # requirements, build contract, evidence, training, architecture
     user-journeys/                  # UJ-001 through UJ-008
     acceptance-criteria/            # AC files paired with journey docs
     test-matrix/traceability.md     # requirement → journey → test → evidence
     user-journey-e2e-plan.md        # Level B E2E journeys / acceptance / evidence
+    user-journey-video-evidence.md  # Level B video/GIF chapters, media verification, limits
     system-architecture.md
   prompts/generate-system-architecture.md
   results/retained/                 # small committed evidence snapshots (run export + regression JSONs)
@@ -249,8 +277,8 @@ codeflow-demo/
 - Real model/provider execution (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), AI-generated code/artifacts, and token/cost accounting are pending Phase 7 / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
 - Real file edits and real Git commits/rollback are out of scope.
-- Journey video/GIF evidence is pending Phase 6 / **NOT VERIFIED**.
-- Playwright Trace Viewer popup uses `trace.playwright.dev` and needs network; local E2E/Allure verification succeeded in this environment.
+- Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI and full re-record on another machine are **NOT VERIFIED**.
+- edge-tts narration and the Playwright Trace Viewer popup use network (`trace.playwright.dev`); both were verified locally in this environment.
 - POC state is in-memory; no persistence layer.
 - Local Git baseline exists on `master`; no remote is configured and no push has been performed.
 - Hosted CI remains **NOT VERIFIED** until a real workflow run is observed.
@@ -263,7 +291,7 @@ codeflow-demo/
 - Journeys & acceptance: [Test matrix](docs/test-matrix/traceability.md) · User journeys: [UJ-001](docs/user-journeys/UJ-001-install-specs.md) · [UJ-002](docs/user-journeys/UJ-002-clarify-start.md) · [UJ-003](docs/user-journeys/UJ-003-happy-delivery.md) · [UJ-004](docs/user-journeys/UJ-004-rework-return.md) · [UJ-005](docs/user-journeys/UJ-005-git-authorization.md) · [UJ-006](docs/user-journeys/UJ-006-spec-approval.md) · [UJ-007](docs/user-journeys/UJ-007-fault-regression.md) · [UJ-008](docs/user-journeys/UJ-008-skip-terminate.md)
 - Acceptance criteria: [AC-001](docs/acceptance-criteria/UJ-001-install-specs.md) · [AC-002](docs/acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](docs/acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](docs/acceptance-criteria/UJ-004-rework-return.md) · [AC-005](docs/acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](docs/acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](docs/acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](docs/acceptance-criteria/UJ-008-skip-terminate.md)
 - [System architecture (Parts I–IV)](docs/system-architecture.md)
-- [E2E plan & acceptance](docs/user-journey-e2e-plan.md)
+- [E2E plan & acceptance](docs/user-journey-e2e-plan.md) · [Journey video evidence](docs/user-journey-video-evidence.md)
 - [Evidence](docs/evidence.md) · [Retained evidence snapshots](results/retained/README.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)
 - Spec/plan docs: [POC plan](docs/poc-plan.md) · [Current state spec](docs/current-state-spec.md) · [Target state spec](docs/target-state-spec.md) · [Implementation prompt](docs/implementation-prompt.md) · [Framework notes](docs/framework-notes.md) · [Runtime probe](docs/runtime-probe.md) · [Lessons learned](docs/lessons-learned.md) · [Experience](docs/experience.md)

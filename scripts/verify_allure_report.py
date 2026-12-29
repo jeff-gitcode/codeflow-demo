@@ -12,12 +12,13 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from codeflow_poc.allure_evidence import summarize_results
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results" / "journey-video" / "allure-results"
 REPORT = ROOT / "results" / "journey-video" / "allure-report"
 SINGLE = ROOT / "results" / "journey-video" / "allure-report-single.html"
 ASSETS = ROOT / "assets" / "screenshots"
-SUMMARY_TEXT = "4 passed (100% of all tests)"
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -25,10 +26,10 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         return
 
 
-def _open_results_and_first_test(page, url: str) -> None:
+def _open_results_and_first_test(page, url: str, results_label: str) -> None:
     page.goto(url, wait_until="domcontentloaded", timeout=60000)
-    page.get_by_text("Results 4", exact=True).wait_for(timeout=60000)
-    page.get_by_text("Results 4", exact=True).click()
+    page.get_by_text(results_label, exact=True).wait_for(timeout=60000)
+    page.get_by_text(results_label, exact=True).click()
     page.get_by_text("user-journey-e2e", exact=True).click()
     page.get_by_text("E2E-UJ-001 readiness: target probe + specs CLI real UI journey", exact=False).first.click()
     page.wait_for_timeout(1200)
@@ -39,6 +40,9 @@ def main() -> int:
         print("Allure reports missing; run scripts/generate_allure_report.py first.")
         return 1
     ASSETS.mkdir(parents=True, exist_ok=True)
+    summary = summarize_results(RESULTS)
+    results_label = f"Results {summary['total']}"
+    summary_text = f"{summary['passed']} passed (100% of all tests)"
 
     handler = functools.partial(_QuietHandler, directory=str(REPORT))
     srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
@@ -51,27 +55,27 @@ def main() -> int:
             # 1) standalone single-file report via file://
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             page.goto(SINGLE.resolve().as_uri(), wait_until="domcontentloaded", timeout=60000)
-            page.get_by_text("Results 4", exact=True).wait_for(timeout=60000)
+            page.get_by_text(results_label, exact=True).wait_for(timeout=60000)
             body = page.locator("body").inner_text()
-            assert SUMMARY_TEXT in body, "single-file report summary not found"
+            assert summary_text in body, "single-file report summary not found"
             page.screenshot(path=str(ASSETS / "allure-report-verification.png"), full_page=True)
-            print("single-file report verified: 4 passed (100%)")
+            print(f"single-file report verified: {summary['passed']}/{summary['total']} passed")
             page.close()
 
             # 2) HTTP-served directory report
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded", timeout=60000)
-            page.get_by_text("Results 4", exact=True).wait_for(timeout=60000)
+            page.get_by_text(results_label, exact=True).wait_for(timeout=60000)
             body = page.locator("body").inner_text()
-            assert SUMMARY_TEXT in body, "directory report summary not found"
+            assert summary_text in body, "directory report summary not found"
             page.screenshot(path=str(ASSETS / "allure-report-directory-verification.png"), full_page=True)
-            print("directory report verified over HTTP: 4 passed (100%)")
+            print(f"directory report verified over HTTP: {summary['passed']}/{summary['total']} passed")
             page.close()
 
             # 3) Playwright trace viewer opened from the trace attachment
             context = browser.new_context(viewport={"width": 1440, "height": 1000})
             page = context.new_page()
-            _open_results_and_first_test(page, SINGLE.resolve().as_uri())
+            _open_results_and_first_test(page, SINGLE.resolve().as_uri(), results_label)
             assert "application/vnd.allure.playwright-trace" in page.locator("body").inner_text()
             container = page.locator('[data-testid="test-result-attachment"]').filter(
                 has_text="playwright-trace.zip"

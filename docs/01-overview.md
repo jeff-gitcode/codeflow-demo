@@ -9,6 +9,7 @@ CodeFlow Workflow POC is a deterministic, local Python implementation of the cor
 - Specification library with human-approved changes, scope matching, empty-spec protection, and product-document preservation.
 - Artifact versions, prompt snapshots, event timeline, quality coverage, metrics summary, and artifact diff.
 - Deterministic tests, scenarios, target probe, one-command gate, and regression compare.
-- **Level B Phase 5 (implemented):** real Streamlit Journey Verification Dashboard (`ui/app.py`), 4 Playwright browser journeys (`tests/e2e/`), Allure 3 reports/screenshots/traces, and browser/trace verification. Phase 6 video/GIF and Phase 7 live model/eval layers remain pending.
+- **Level B Phase 5 (implemented):** real Streamlit Journey Verification Dashboard (`ui/app.py`), 4 Playwright browser journeys (`tests/e2e/`), Allure 3 reports/screenshots/traces, and browser/trace verification.
+- **Level B Phase 6 (implemented):** narrated/subtitled journey evidence video (83.07s, 1920×1080 H.264/AAC, 12 captions) and GIF preview (1280×720, 4 fps), verified with ffprobe/frame/audio checks. Phase 7 live model/eval layers remain pending.
 
 The POC is intentionally **not** a full CodeFlow clone: it does not call real models, run a desktop/H5 UI, perform real file edits or Git commits, or implement shared workspaces/skills/MCP/scheduling/hooks. See [`docs/input-requirements.md`](input-requirements.md) for the full scope and `NOT VERIFIED` boundaries.

@@ -8,12 +8,12 @@
 | Target readiness probe | Yes | `scripts/probe_target.py` | 3/3 checks pass |
 | One-command gate | Yes | `scripts/run_evals.sh` | exit `0`; final marker printed; 11/11 suite |
 | Regression compare | Yes | `scripts/prepare_regression_demo.py`, `scripts/compare_runs.py` | faulted exit `1`, reverted exit `0` |
-| Model/evaluator calibration | Pending (Level B Phase 7) | No LLM runtime in Phases 0–5; deterministic checks only | NOT VERIFIED / PENDING |
+| Model/evaluator calibration | Pending (Level B Phase 7) | No LLM runtime in Phases 0–6; deterministic checks only | NOT VERIFIED / PENDING |
 | Trajectory/component/conversational eval layers | Pending (Level B Phase 7) | No real LLM trace/span target yet | NOT VERIFIED / PENDING |
 | Real UI dashboard | Yes (Level B Phase 5) | `ui/app.py` Streamlit dashboard with real subprocess controls | Exercised by 4 real Playwright journeys |
 | Real browser E2E | Yes (Level B Phase 5) | `tests/e2e/conftest.py` + 4 journeys | `4 passed in 83.13s` |
-| Allure report/screenshots/traces | Yes (Level B Phase 5) | `allure_evidence.py`, `generate_allure_report.py`, `verify_allure_report.py` | 4/4 passed; single/HTTP report verified; Trace Viewer opened |
-| Video/GIF | Pending (Level B Phase 6) | Not implemented yet | NOT VERIFIED / PENDING |
+| Allure report/screenshots/traces | Yes (Level B Phase 5) | `allure_evidence.py`, `generate_allure_report.py`, `verify_allure_report.py` | final 5/5 passed (4 E2E + video); single/HTTP report verified; Trace Viewer opened |
+| Video/GIF | Yes (Level B Phase 6) | `journey_video.py`, `journey_evidence_video.py` | 83.072s 1920×1080 H.264/AAC 12 captions; GIF 1280×720 4 fps 83.0s; verification all pass |
 | Hosted CI | Skeleton only | `.github/workflows/ci.yml` | **NOT VERIFIED** |
 
 Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/gate-report.md`](gate-report.md).

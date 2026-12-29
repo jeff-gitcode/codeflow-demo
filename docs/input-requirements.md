@@ -62,7 +62,7 @@ The article is a product walkthrough, not a formal implementation specification.
 - Desktop Electron app, web/phone H5 UI, shared workspaces, collaborator templates, notifications (DingTalk/WeCom), scheduled tasks, completion hooks, update/migration flows.
 - Actual Skills marketplace, MCP registry/import, tool execution, real model token accounting, DORA/evaluation-experiment dashboards.
 - Real local file modifications, real Git commits, rollback of workspace files, visual collaboration canvas/node editing UI.
-- Phase 5 now includes a local Streamlit dashboard, Playwright browser E2E, and Allure report/screenshot/trace evidence in Level B. Walkthrough video/GIF (Phase 6) and live model/eval layers (Phase 7) remain pending.
+- Level B Phase 5 includes a local Streamlit dashboard, Playwright browser E2E, and Allure report/screenshot/trace evidence; Phase 6 adds narrated/subtitled journey video/GIF evidence. Live model/eval layers (Phase 7) remain pending.
 
 ## Conflicts, gaps, and blocking questions
 

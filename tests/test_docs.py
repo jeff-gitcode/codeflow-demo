@@ -66,6 +66,9 @@ def test_required_docs_exist() -> None:
         "docs/gap-analysis-reference-parity.md",
         "docs/implementation-plan.md",
         "docs/test-matrix/traceability.md",
+        "docs/user-journey-e2e-plan.md",
+        "docs/user-journey-video-evidence.md",
+        "assets/journey-evidence-video.gif",
         "results/retained/README.md",
     ]
     missing = [item for item in required if not (ROOT / item).is_file()]

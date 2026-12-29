@@ -10,8 +10,8 @@
 | Regression reverted compare | exit `0` with no regression | `OK: no regression`; exit `0` | PASS |
 | Real UI dashboard | `ui/app.py` (Streamlit) reachable and exercised | 4 real E2E journeys exercised dashboard controls and views | PASS |
 | Real Playwright E2E | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` exits `0` | `4 passed in 83.13s` | PASS |
-| Allure report + trace viewer | report generated and browser-verified; trace viewer opens | 4/4 results passed; single-file + HTTP report show 4 passed (100%); trace viewer opened | PASS |
-| Journey video/GIF | Level B Phase 6 | pending implementation | NOT VERIFIED / PENDING |
+| Allure report + trace viewer | report generated and browser-verified; trace viewer opens | 5/5 results passed (4 E2E + video); single-file + HTTP report show 5 passed (100%); trace viewer opened | PASS |
+| Journey video/GIF | 83.07s H.264/AAC video with captions + GIF verified; Allure video result | final MP4 83.072s 1920×1080, AAC mono 24k, 12 captions, 3 distinct frames, 4,030,223 bytes; GIF 1280×720 4 fps 83.0s 6,716,256 bytes; verification all pass | PASS |
 | Hosted CI | only if executed | two-job workflow skeleton (offline + deterministic-gate) authored; no hosted run observed | NOT VERIFIED |
 
 Commands and observed outputs are recorded in [`docs/evidence.md`](evidence.md).

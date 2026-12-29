@@ -1,6 +1,6 @@
 # Requirement → Journey → Test → Evidence Traceability
 
-- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard, Playwright browser E2E, and Allure/screenshot/trace evidence. Level B Phase 6 video/GIF and Phase 7 live-model/eval layers remain pending (see `docs/build-contract.md` and `docs/gap-analysis-reference-parity.md`).
+- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard, Playwright browser E2E, and Allure/screenshot/trace evidence + Phase 6 narrated/subtitled journey video/GIF evidence. Level B Phase 7 live-model/eval layers remain pending (see `docs/build-contract.md` and `docs/gap-analysis-reference-parity.md`).
 - **Last updated:** 2026-12-28 (Phase 2 documentation structure).
 
 ## Journey and acceptance matrix
@@ -67,11 +67,12 @@ Plan and detailed acceptance criteria: [`docs/user-journey-e2e-plan.md`](../user
 | Compare faulted / reverted | exit 1 (`S1 pass_to_fail`) / exit 0 (`OK: no regression`) | `docs/evidence.md` |
 | `uv run python -m codeflow_poc demo` | completed; quality all passed; artifacts 5; prompt snapshots 5; events 30; token usage not measured | `docs/evidence.md` |
 | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit 0 | `docs/evidence.md`, `docs/user-journey-e2e-plan.md` |
-| `uv run python scripts/generate_allure_report.py` + `verify_allure_report.py` | 4/4 Allure results; single/HTTP report verified; trace viewer opened | `docs/evidence.md`, `assets/screenshots/` |
+| `uv run python scripts/generate_allure_report.py` + `verify_allure_report.py` | final 5/5 Allure results; single/HTTP report verified; trace viewer opened | `docs/evidence.md`, `assets/screenshots/` |
+| `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | 83.072s 1080p H.264/AAC video, 12 captions, GIF 1280×720 4 fps 83.0s; all verification checks pass | `docs/evidence.md`, `docs/user-journey-video-evidence.md`, `assets/journey-evidence-video.gif` |
 
 ## Notes
 
-- Level B Phase 5 UI/browser E2E/Allure evidence is implemented and verified above; Phase 6 video/GIF and Phase 7 live-model/evaluation layers remain pending and are tracked in `docs/implementation-plan.md`.
+- Level B Phase 5 UI/browser E2E/Allure evidence and Phase 6 journey video/GIF evidence are implemented and verified above; Phase 7 live-model/evaluation layers remain pending and are tracked in `docs/implementation-plan.md`.
 - The `docs/user-journeys/` and `docs/acceptance-criteria/` files are the dedicated per-journey artifacts; `docs/system-architecture.md` Part III provides the architecture-level journey summaries.
 - All evidence claims must remain observed results; unexecuted/out-of-scope items require `NOT VERIFIED`.
 - Default `uv run pytest -q` excludes the 4 marker-`e2e` browser journeys; run `-m e2e tests/e2e -q` explicitly for real UI E2E.

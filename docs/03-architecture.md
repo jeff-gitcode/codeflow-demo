@@ -20,4 +20,5 @@ flowchart LR
 - **Core state:** per-node status and attempts, session state, artifact versions, prompt snapshots, event timeline, current node, Git authorization decision.
 - **Outputs:** completed/terminated session state, artifacts/version diff, quality coverage (`gate`, `artifact`, `acceptance`, `run_evidence`), metrics summary, scenario pass/fail exports.
 - **Level B surface (Phase 5):** `ui/app.py` Streamlit dashboard invokes real local subprocesses; `tests/e2e/` drives 4 real browser journeys via Playwright; Allure evidence/report verification scripts and screenshots are under `assets/screenshots/`.
+- **Level B video/GIF (Phase 6):** `src/codeflow_poc/journey_video.py` + `scripts/journey_evidence_video.py` record dashboard/Allure/gallery chapters, synthesize narration/captions, mux/verify media, and produce the committed GIF preview.
 - **Deep dive:** [`docs/system-architecture.md`](system-architecture.md).

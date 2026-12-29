@@ -61,6 +61,8 @@ flowchart LR
     UI["Streamlit dashboard ui/app.py"] --> Scripts
     E2E["Playwright journeys tests/e2e"] --> UI
     E2E --> Allure["Allure results/report + screenshots"]
+    UI --> Video["journey_evidence_video.py"]
+    Video --> Media["MP4 + SRT/VTT + GIF + manifest"]
     Tests["tests/ unit/API tests"] --> Engine
 ```
 
@@ -80,6 +82,7 @@ flowchart LR
 | `src/codeflow_poc/cli.py` | 75 | `demo` / `specs` CLI subcommands | `_demo` (`:14`), `_specs` (`:38`), `main` (`:53`) |
 | `src/codeflow_poc/evidence_tools.py` | 82 | Real subprocess/env helpers, regression path preparation, Git/retained-evidence helpers | `clean_env` (`:14`), `run_command` (`:23`), `ensure_regression_runs` (`:56`), `repo_git_info` (`:67`) |
 | `src/codeflow_poc/allure_evidence.py` | 213 | Allure 3 result writer, trace attachment MIME, report generation/summarization | `AllureCase` (`:36`), `summarize_results` (`:164`), `allure_generate` (`:178`), `allure_generate_single_file` (`:194`) |
+| `src/codeflow_poc/journey_video.py` | 1033 | Browser chapter recording, TTS narration/captions, ffmpeg mux/subtitles, media/GIF verification, manifest/index/allure video result | `StreamlitServer` (`:61`), `record_dashboard_chapter` (`:291`), `record_allure_chapter` (`:364`), `synthesize_chapter_narration` (`:505`), `combine_and_mux` (`:593`), `verify_video` (`:721`), `make_gif` (`:826`) |
 | `ui/app.py` | 292 | Real Streamlit Journey Verification Dashboard (real subprocess controls, runs/metrics, evidence/specs, regression compare) | `_run_action` (`:52`), `_render_actions` (`:77`) |
 | `evals/scenarios.py` | 142 | Scenarios S1–S11 | `Scenario` (`:9`), `all_scenarios` (`:134`), `by_id` (`:138`) |
 | `evals/adapter.py` | 294 | Scenario-to-engine adapter and exact summary outputs | `EvaluationCase` (`:39`), `run_scenario` (`:275`), `make_case_for` (`:283`) |
@@ -94,6 +97,7 @@ flowchart LR
 | `scripts/run_evals.sh` | 22 | One-command gate | Shell script (`:1-22`) |
 | `scripts/generate_allure_report.py` | 40 | Generate Allure directory + single-file reports | `main` (`:20`) |
 | `scripts/verify_allure_report.py` | 101 | Browser-verify reports and Playwright Trace Viewer | `_QuietHandler` (`:23`), `_open_results_and_first_test` (`:28`), `main` (`:37`) |
+| `scripts/journey_evidence_video.py` | 244 | Record/narrate/mux/verify journey video + GIF + Allure result | `main` (`:99`) |
 | `tests/` | 796 | Unit/API tests (52 tests) | See `docs/traceability.md` |
 | `tests/e2e/` | 351 | Streamlit+Playwright fixture + 4 real browser journeys (marker `e2e`) | `dashboard_url` (`conftest.py:37`), `browser` (`:74`), 4 journey test functions |
 | `data/roles.json` | — | Five deterministic role definitions | `product_manager` (`:2`), `tech_expert` (`:15`), `review_expert` (`:28`), `e2e_expert` (`:41`), `delivery_expert` (`:54`) |
@@ -187,6 +191,12 @@ flowchart LR
 - Each journey opens the real UI, clicks real buttons, waits for visible observed output, captures PNG screenshots/trace, and writes an `AllureCase` result (`src/codeflow_poc/allure_evidence.py:36`).
 - `scripts/generate_allure_report.py` writes directory + single-file reports; `scripts/verify_allure_report.py` opens both in Chromium and clicks the trace attachment opener to verify the Playwright Trace Viewer.
 
+### 5.4 Level B journey video/GIF pipeline
+
+- `scripts/journey_evidence_video.py` starts the real Streamlit dashboard and a static HTTP Allure report server, records 1920×1080 dashboard/Allure/gallery chapters with Playwright, synthesizes edge-tts narration, builds captioned SRT/VTT, muxes H.264/AAC video with burned subtitles, verifies media/frames/audio, writes manifest/index/summary, creates a GIF, and adds an Allure video result.
+- `src/codeflow_poc/journey_video.py` supplies `StreamlitServer`/`StaticServer`, chapter recorders (`record_dashboard_chapter`, `record_allure_chapter`, `record_gallery_chapter`), narration/caption helpers, ffmpeg muxing (`combine_and_mux`), media verification (`verify_video`), GIF conversion (`make_gif`), and Allure result/index writers.
+- `--post-only` reuses raw chapter clips/metadata for narration/captions/mux/verification/GIF/report regeneration.
+
 ## 6. Run lifecycle and failure handling
 
 Session states: `clarifying` → `ready` → `running` ↔ `waiting_confirmation` → `completed` or `terminated` (`src/codeflow_poc/engine.py:38`). Node states: `pending`, `running`, `waiting_confirmation`, `completed`, `failed`, `cancelled`, `skipped` (`engine.py:28`).
@@ -240,7 +250,9 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 - Unit/API tests: 52 across `tests/test_engine.py` (16), `test_specs.py` (7), `test_workflows.py` (5), `test_quality.py` (5), `test_compare.py` (5), `test_cli.py` (4), `test_clarifications.py` (2), `test_config.py` (3), `test_docs.py` (2), `test_manifests.py` (3).
 - Regression: baseline 11/11, faulted 10/11 (`S1` pass→fail), reverted 11/11; compare exits 1/0.
 - Real browser E2E: `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` observed `4 passed in 83.13s`; Allure results `4/4 passed`; single-file + HTTP report browser-verified (`4 passed (100% of all tests)`); Playwright Trace Viewer opened.
-- Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`, `docs/user-journey-e2e-plan.md`.
+- Final Allure report: `5/5 passed` (4 E2E + journey-video result); single-file + HTTP reports verified; trace viewer opens.
+- Journey video/GIF: 83.072 s, 1920×1080 H.264, AAC mono 24 kHz, 12 captions, distinct sampled frames 3, max volume -2.0 dB, 4,030,223 bytes; GIF 1280×720, 4 fps, 83.0 s, 6,716,256 bytes; media checks all pass.
+- Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`, `docs/user-journey-e2e-plan.md`, `docs/user-journey-video-evidence.md`.
 
 ## 10. Git history context
 
@@ -255,7 +267,7 @@ Local Git was initialized in Phase 0 (`dc2bc09` baseline); subsequent commits co
 | No real file edits or Git commits | `docs/build-contract.md`; Git condition records choice only | Out of scope; `files_not_rolled_back` is a warning flag |
 | Spec scope matching is simple path/glob matching, not semantic retrieval | `specs.py:47-56`; `tests/test_specs.py:63` | Documented; sufficient for deterministic POC, not production search |
 | No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:115`, `specs.py:59`) | Out of scope; add storage if needed |
-| Level B Phase 6/7 pending: video/GIF, live model/eval layers | `docs/build-contract.md`; `docs/implementation-plan.md` | Pending; deterministic Level A gate and Phase 5 UI/E2E remain verified |
+| Level B Phase 7 pending: live model/eval layers | `docs/build-contract.md`; `docs/implementation-plan.md` | Pending; deterministic Level A gate and Phases 5–6 UI/E2E/video evidence remain verified |
 | Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally; hosted CI remains **NOT VERIFIED** |
 | Git history/CodeGraph/GitNexus unavailable | This document §1 | Evidence limitation explicitly stated |
 
@@ -273,7 +285,7 @@ Local Git was initialized in Phase 0 (`dc2bc09` baseline); subsequent commits co
 
 ## 13. Limits of this architecture review
 
-- Phase 5 local Streamlit/Playwright/Allure behavior is verified locally; Phase 6 video/GIF and Phase 7 external model/provider, desktop shell, mobile H5, and shared workspace behavior are NOT VERIFIED.
+- Phases 5–6 local Streamlit/Playwright/Allure/video/GIF behavior is verified locally; Phase 7 external model/provider, desktop shell, mobile H5, and shared workspace behavior are NOT VERIFIED.
 - Dynamic analysis is limited to executed local tests/probe/gate/regression/CLI/E2E/report-verification commands.
 - No CodeGraph/GitNexus call graph was available; call chains come from direct source reading and symbol search.
 
@@ -548,6 +560,7 @@ Dedicated artifacts:
 - Acceptance criteria: [AC-001](acceptance-criteria/UJ-001-install-specs.md) · [AC-002](acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](acceptance-criteria/UJ-004-rework-return.md) · [AC-005](acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](acceptance-criteria/UJ-008-skip-terminate.md)
 - Consolidated mapping: [test-matrix/traceability.md](test-matrix/traceability.md)
 - Level B browser journey plan/acceptance: [user-journey-e2e-plan.md](user-journey-e2e-plan.md)
+- Level B journey video evidence: [user-journey-video-evidence.md](user-journey-video-evidence.md)
 
 ## 20. Actors and surfaces
 
@@ -698,7 +711,8 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | `uv run python -m codeflow_poc demo` | completed; quality all passed | `docs/evidence.md` |
 | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit 0 | `docs/evidence.md`, `docs/user-journey-e2e-plan.md` |
 | `uv run python scripts/generate_allure_report.py` | 4/4 results; directory + single-file report generated | `docs/evidence.md` |
-| `uv run python scripts/verify_allure_report.py` | single/HTTP reports verified; Playwright Trace Viewer opened | `docs/evidence.md`, `assets/screenshots/` |
+| `uv run python scripts/verify_allure_report.py` | single/HTTP reports verified (5/5); Playwright Trace Viewer opened | `docs/evidence.md`, `assets/screenshots/` |
+| `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | 83.072s 1080p H.264/AAC video, 12 captions; GIF 1280×720 4 fps 83.0s; all checks pass | `docs/evidence.md`, `docs/user-journey-video-evidence.md`, `assets/journey-evidence-video.gif` |
 
 ---
 
@@ -716,6 +730,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | L5 Evidence/trace inspection | Yes | Yes for deterministic artifacts/quality/events + Playwright traces | In-memory objects + JSON export + Playwright trace files/Allure |
 | L6 UI/dashboard/report | Yes (Phase 5) | Yes | `ui/app.py` Streamlit + Allure 3 reports + browser verification |
 | L6b Real browser E2E | Yes (Phase 5) | Yes (`4 passed in 83.13s`) | Playwright journeys (`tests/e2e/`) + screenshot/trace attachments |
+| L6c Journey video/GIF | Yes (Phase 6) | Yes | 83.072s MP4 + SRT/VTT + GIF + manifest/Allure video result; media verification passed |
 | L7 Hosted CI | Skeleton | **NOT VERIFIED** | `.github/workflows/ci.yml`; no hosted run observed |
 
 ## 28. Repo-native verification components
@@ -732,7 +747,8 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | CLI demo/specs | CLI | `uv run python -m codeflow_poc demo` / `specs` | user-facing deterministic flows | observed outputs recorded |
 | Streamlit dashboard | Streamlit app | `uv run streamlit run ui/app.py` | real controls/subprocesses and views | exposed via E2E journeys; screenshots in `assets/screenshots/` |
 | Real browser E2E | pytest + Playwright | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | 4 real dashboard journeys | `4 passed in 83.13s`; 4 Allure results; 10 PNGs; 4 traces |
-| Allure report generation/verification | Python scripts | `uv run python scripts/generate_allure_report.py`; `uv run python scripts/verify_allure_report.py` | single-file + HTTP report and trace viewer | 4/4 passed; reports verified; trace viewer opened |
+| Allure report generation/verification | Python scripts | `uv run python scripts/generate_allure_report.py`; `uv run python scripts/verify_allure_report.py` | single-file + HTTP report and trace viewer | final 5/5 passed; reports verified; trace viewer opened |
+| Journey video/GIF pipeline | Python script + library | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | dashboard/Allure/gallery chapters, narration/captions, mux, media verify, GIF, Allure video result | 83.072s MP4, 12 captions, GIF 83.0s; all checks pass |
 
 ## 29. Installed tooling/package availability
 
@@ -745,16 +761,16 @@ Observed locally:
 | pytest | uv sync / isolated venv | `9.2.0` | Installed via dev group |
 | pytest CLI on system path | `/home/jeffl/.local/bin/pytest --version` | failed with `ModuleNotFoundError: pytest` in system Python | Use `uv run pytest`, not system `pytest` |
 | Model runtime | not invoked | none | Not applicable / NOT VERIFIED |
-| Playwright / Streamlit / edge-tts | uv dev deps | playwright 1.66.1, streamlit 1.69.0, edge-tts 7.4.3 installed | Available |
+| Playwright / Streamlit / edge-tts / Pillow | uv dev deps | playwright 1.66.1, streamlit 1.69.0, edge-tts 7.4.3, pillow 13.0.0 installed | Available / used in Phases 5–6 |
 | Chromium for E2E | cached Playwright browsers | `chromium-1232/1255/1260` present; E2E passed | Verified via 4 journeys |
 | Allure 3 CLI | `/tmp/allurecheck/node_modules/.bin/allure` | reports generated/verified with Allure 3.34.1 | Verified locally |
-| ffmpeg / ffprobe | PATH | `/usr/bin/ffmpeg`, `/usr/bin/ffprobe` available | Phase 6 pending |
+| ffmpeg / ffprobe | PATH | `/usr/bin/ffmpeg`, `/usr/bin/ffprobe` used for mux/subtitles/GIF/ffprobe verification | Verified in Phase 6 |
 | Ollama + local models | `ollama list` | 0.21.0; llama3.2:3b, qwen2.5:7b, etc. present | Not used in Phases 0–5; Phase 7 pending / NOT VERIFIED |
 
 ## 30. UI/dashboard/reporting components (implemented vs pending)
 
 - **Implemented/verified (Phase 5):** Streamlit dashboard (`ui/app.py`), Playwright real browser E2E (`tests/e2e/`), Allure 3 directory + single-file reports, PNG screenshots and Playwright traces attached with the dedicated MIME type; report/trace viewer verified in Chromium.
-- **Pending Phase 6 (NOT VERIFIED):** narrated/subtitled walkthrough video + GIF pipeline.
+- **Implemented/verified (Phase 6):** narrated/subtitled 83.072s 1920×1080 H.264/AAC journey video (12 captions), GIF 1280×720 4 fps 83.0s, manifest/index/summary, Allure video result (final report 5/5).
 - **Pending Phase 7 (NOT VERIFIED):** live model/provider execution and trajectory/component/conversational evaluation layers.
 - **Not implemented/out of scope:** external observability/tracing (Langfuse/Phoenix/Jaeger/OpenTelemetry), shared workspace/mobile H5/notifications/CI reporting.
 
@@ -784,7 +800,8 @@ Observed locally:
 
 1. **Current source-of-truth stack:** pytest + probe + scenario suite + gate + regression compare + Markdown/JSON evidence + Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence — verified locally.
 2. **Phase 5 evidence layer implemented:** real dashboard, 4 browser journeys, Allure reports/screenshots/traces and browser verification; use it for demo review.
-3. **Pending:** Phase 6 video/GIF and Phase 7 live model/eval layers; external observability stack is not justified yet.
+3. **Phase 6 implemented:** narrated/subtitled journey video + GIF + Allure video result; use `--post-only` to regenerate post-processing from raw chapter clips.
+4. **Pending:** Phase 7 live model/eval layers; external observability stack is not justified yet.
 
 ## 33. Verification gaps and recommendations
 
@@ -792,7 +809,6 @@ Observed locally:
 |---|---|---|
 | No hosted CI result | no GitHub run observed | enable workflow on GitHub, run, and record actual results |
 | No real model execution/calibration | deterministic simulator only | add provider adapter behind interface; calibrate separately |
-| No video/GIF evidence | Phase 6 pending | add narrated/subtitled walkthrough + GIF with ffprobe/frame verification |
 | No live model/eval layers | Phase 7 pending; Ollama models available | add model adapter/probes/calibration without weakening deterministic gate |
 | No persistent sessions/specs | in-memory classes | add persistence + migration tests |
 | No remote/hosted CI result | local Git master; no remote; no hosted run | add remote/push when requested, run hosted CI, record results |
@@ -814,4 +830,5 @@ Observed locally:
 | Git | local `master` with Phase commits; no remote |
 | CodeGraph/PRs | unavailable |
 | UI/E2E/report | implemented/verified (Phase 5) |
-| Video/GIF, live models | Phase 6/7 pending / NOT VERIFIED |
+| Journey video/GIF | 83.072s 1920x1080 H.264/AAC, 12 captions; GIF 1280x720 4 fps 83.0s; verified |
+| Live models | Phase 7 pending / NOT VERIFIED |

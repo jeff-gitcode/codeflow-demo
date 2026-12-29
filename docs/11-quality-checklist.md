@@ -10,9 +10,9 @@
 - [x] Quality coverage distinguishes `passed`, `missing_evidence`, `not_evaluated`; missing evidence does not pretend to pass.
 - [x] 65 tests pass; 11/11 scenarios pass; target probe 3/3; one-command gate exit 0 with exact marker.
 - [x] Regression faulted compare exits 1; reverted compare exits 0.
-- [x] Evidence and docs record observed commands/results and mark hosted CI, UI/E2E/video, real models/Git operations NOT VERIFIED/out of scope.
+- [x] Evidence and docs record observed commands/results and mark hosted CI, live models, and real file/Git operations NOT VERIFIED/out of scope.
 - [x] Level B Phase 5: Streamlit dashboard, 4 real Playwright E2E journeys, Allure reports/screenshots/traces verified; 4 passed in 83.13s; report/trace browser verification passed.
-- [ ] Level B Phase 6: walkthrough video/GIF — pending / NOT VERIFIED.
+- [x] Level B Phase 6: narrated/subtitled journey video (83.07s, 1920×1080 H.264/AAC, 12 captions) + GIF (1280×720, 4 fps, 83.0s) verified; Allure 5/5 report includes video result.
 - [ ] Level B Phase 7: live model/eval layers — pending / NOT VERIFIED.
 - [ ] Hosted CI execution (skeleton only) — NOT VERIFIED.
 - [ ] Real model runtime / provider-backed token accounting — out of scope / NOT VERIFIED.
