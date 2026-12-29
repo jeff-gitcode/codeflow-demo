@@ -1,6 +1,6 @@
 {
   "name": "jeff-codeflow-poc-template",
-  "description": "Reuse or adapt the CodeFlow deterministic POC template for another target, including workflow/role seams, specification approval rules, deterministic gate, regression compare, docs/UJ/AC/test-matrix, and optional Level B UI/Playwright E2E/video/model layers.",
+  "description": "Reuse or adapt the CodeFlow POC template for another target, including workflow/role seams, specification approval rules, deterministic gate, regression compare, docs/UJ/AC/test-matrix, optional Level B UI/Playwright E2E/video/model layers, and optional full multi-role local live workflow.",
   "version": "0.1.0",
   "author": {
     "name": "jeff-gitcode"

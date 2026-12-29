@@ -20,13 +20,13 @@ WORKFLOW
 3. Write/review current-state and target-state specs and a human-reviewable implementation plan before code.
 4. Copy/adapt template/starter/ into the target root; replace the sample CodeFlow domain/fixtures/scenarios/checks/docs completely. Reuse/adapt workflow/role/spec/quality seams, scenario adapter, gate, and regression compare.
 5. Preserve deterministic offline gates, human-gate/spec-approval invariants, and honest missing-evidence handling.
-6. Add target scenarios, negative controls/faults, regression exports, tests, probe, and gate. Run exact commands and record observed outputs.
+6. Add target scenarios, negative controls/faults, regression exports, tests, probe, and gate. Run exact commands and record observed outputs. If full multi-role live execution is selected, add an explicit live mode that routes all role nodes through the approved local model, preserves human gates/decisions/faults and the deterministic default, records model/duration on snapshots/artifacts, and adds a probe check, marker-live test, and standalone workflow script; keep generated records ignored.
 7. Update README, docs/user-journeys, docs/acceptance-criteria, docs/test-matrix/traceability.md, docs/system-architecture.md (jeff-explore-code-skill + prompts/generate-system-architecture.md), training docs, and evidence docs.
-8. Report offline tests, probes, gate (final line == all demo gates passed ==), regression compare exits, optional E2E/report/video/model results, commit/push/hosted status, and remaining NOT VERIFIED items.
+8. Report offline tests, probes, gate (final line == all demo gates passed ==), regression compare exits, optional E2E/report/video/live model/full live workflow results, commit/push/hosted status (including skipped/manual live jobs), and remaining NOT VERIFIED items.
 
 RULES
 - Real target calls only in evaluation/E2E paths; no mock outputs in gated tests.
 - Synthetic/redacted fixtures only; no secrets, tokens, real PII, or private URLs.
-- Never fabricate counts, scores, thresholds, screenshots, reports, CI runs, or hosted status.
+- Never fabricate counts, scores, thresholds, screenshots, reports, CI runs, hosted status, provider token/cost accounting, or live-run results.
 - Preserve existing code/tests/docs; ask one concise question only for genuinely blocking ambiguity.
 ```

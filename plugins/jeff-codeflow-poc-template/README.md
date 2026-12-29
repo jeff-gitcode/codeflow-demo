@@ -6,7 +6,7 @@ Shareable Claude Code plugin and skill bundle for reusing or adapting this deter
 
 | Path | Purpose |
 |---|---|
-| `skills/jeff-codeflow-poc-template/SKILL.md` | Self-contained adaptation workflow: investigation, linked-spec intake, Level A/B scope, workflow/spec/quality seams, deterministic gate/regression, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers, audit/handoff |
+| `skills/jeff-codeflow-poc-template/SKILL.md` | Self-contained adaptation workflow: investigation, linked-spec intake, Level A/B scope, workflow/spec/quality seams, deterministic gate/regression, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers including full multi-role local live workflow, audit/handoff |
 | `skills/jeff-codeflow-poc-template/references/reuse-prompt.md` | Copy-paste prompt for capturing target inputs and deliverables |
 | `commands/reuse-poc-template.md` | Slash command that invokes the skill for a target repo/goal |
 | `.claude-plugin/plugin.json` | Plugin metadata |
@@ -59,4 +59,4 @@ If the command is unavailable, validate JSON parsing manually and mark Claude pl
 
 ## Scope and guardrails
 
-This bundle contains instructions and manifests only — it does not install Python dependencies, models, Chromium, ffmpeg, or Allure, and it does not run evaluations by itself. Adaptations must use real target calls in evaluation/E2E paths, synthetic/redacted fixtures, deterministic/offline defaults, explicit human gates where applicable, and honest **NOT VERIFIED** labels for unexecuted or unavailable checks. Level B UI/E2E/video/live-model layers remain optional and require an explicit scope decision.
+This bundle contains instructions and manifests only — it does not install Python dependencies, models, Chromium, ffmpeg, or Allure, and it does not run evaluations by itself. Adaptations must use real target calls in evaluation/E2E paths, synthetic/redacted fixtures, deterministic/offline defaults, explicit human gates where applicable, and honest **NOT VERIFIED** labels for unexecuted or unavailable checks. Level B UI/E2E/video/live-model layers remain optional and require an explicit scope decision; optional full multi-role live execution must keep human gates, decision/fault logic, and the deterministic default unchanged, and cloud/provider execution, provider token/cost accounting, and hosted live runs remain **NOT VERIFIED** unless actually observed.

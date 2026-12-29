@@ -1,6 +1,6 @@
 ---
 name: jeff-codeflow-poc-template
-description: Use when adapting the CodeFlow deterministic POC template to another target application, workflow, or POC; building a POC from a linked specification; or auditing an adaptation for repo hygiene, documentation structure, deterministic gates, regression compare, evidence, and honest NOT VERIFIED scope.
+description: Use when adapting the CodeFlow POC template to another target application, workflow, or POC; building a POC from a linked specification; or auditing repo hygiene, deterministic gates, regression compare, evidence, and optional local live-model/full multi-role workflows while preserving honest NOT VERIFIED scope.
 ---
 
 # CodeFlow POC Template Skill
@@ -25,7 +25,7 @@ Adapt this repository's deterministic POC template to a target application, work
 5. **Preserve invariants:** deterministic offline default gate; human confirmation/start gates where applicable; spec changes pending until named human acceptance; product-doc protection; missing evidence marked `missing_evidence`; no hidden config options.
 6. **Add verification:** target scenarios, negative controls/faults, regression exports, tests, probe, one-command gate (`RESULTS_DIR=results/final bash scripts/run_evals.sh`), exact success marker, and regression exit semantics (1 regression / 0 no regression).
 7. **Document:** update README, `docs/user-journeys/UJ-*.md`, `docs/acceptance-criteria/UJ-*.md`, `docs/test-matrix/traceability.md`, `docs/system-architecture.md` (use `jeff-explore-code-skill` + `prompts/generate-system-architecture.md`), training docs 01–11, and evidence/gate/verification docs with observed results only.
-8. **Optional Level B only when approved:** real UI + Playwright E2E + Allure/screenshots/traces, then video/GIF, then local model/live evaluation layers. If a dependency/UI/model is unavailable, stop and mark `NOT VERIFIED`; never fabricate.
+8. **Optional Level B only when approved:** real UI + Playwright E2E + Allure/screenshots/traces, then video/GIF, then local model/live evaluation layers. For optional full multi-role live execution, add an explicit live mode that routes every role node through the approved local model while preserving human-confirmation gates, decision/outcome logic, fault injection, and the deterministic default; record model/duration on prompt snapshots and artifacts; add a probe check, marker-live test, and standalone workflow script that exit 0 only when the workflow completes and quality checks pass; keep generated records ignored. If a dependency/UI/model is unavailable, stop and mark `NOT VERIFIED`; never fabricate.
 9. **Audit and hand off:** run the audit checklist, verify Markdown links/tables/fences/placeholders, run the full gate and regression compare, report exact commands/results, commit/push/hosted status, and remaining limitations.
 
 ## Required repo hygiene
@@ -42,6 +42,6 @@ Adapt this repository's deterministic POC template to a target application, work
 
 - Real target calls only in evaluation/E2E paths; no mocked target output in gated tests.
 - No fabricated counts, scores, thresholds, screenshots, reports, CI runs, or hosted status.
-- Label unexecuted/unavailable/inferred items `NOT VERIFIED`.
+- Label unexecuted/unavailable/inferred items `NOT VERIFIED`; only claim cloud/provider execution, provider token/cost accounting, or hosted live runs when actually observed.
 - Preserve existing user changes/conventions; do not silently drop requirements.
 - Keep changes reviewable and phase-scoped with commit hashes/evidence.
