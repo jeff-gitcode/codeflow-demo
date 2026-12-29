@@ -50,6 +50,8 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
 
+**Final Phase 8 verification rerun (2026-12-29):** offline `65 passed, 7 deselected` (11.49s); gate exit 0 (probe 3/3, scenarios 11/11); regression faulted exit 1/reverted exit 0; fresh E2E `4 passed in 62.67s`; Allure 5/5 with browser/trace verification; video 83.072s/4,028,001 bytes/12 captions + GIF 83.0s; live probe 3/3 and live tests `3 passed in 32.82s`; Markdown 76 files, 0 problems. No remote configured, no push performed, hosted CI NOT VERIFIED.
+
 ## Prerequisites
 
 | Requirement | Verified / minimum | Notes |

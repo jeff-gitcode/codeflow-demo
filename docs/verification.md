@@ -17,3 +17,17 @@
 | Hosted CI | Skeleton only | `.github/workflows/ci.yml` | **NOT VERIFIED** |
 
 Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/gate-report.md`](gate-report.md).
+
+## Final verification snapshot — Phase 8 (2026-12-29)
+
+| Layer | Final observed result |
+|---|---|
+| Offline deterministic tests | `65 passed, 7 deselected in 11.49s`; exit 0 |
+| One-command gate | exit 0; `65 passed, 7 deselected in 11.65s`; probe 3/3; scenarios 11/11; `== all demo gates passed ==` |
+| Regression compare | baseline 11/11; faulted 10/11 exit 1 (`S1` pass→fail); reverted 11/11 exit 0 |
+| Real Playwright E2E | fresh `4 passed in 62.67s`; 4 Allure results passed |
+| Allure report + trace viewer | final 5/5 passed (4 E2E + video); single-file 18,478,305 bytes; both single-file + HTTP reports verified; Trace Viewer opened |
+| Journey video/GIF | 83.072s, 4,028,001 bytes, 1920×1080 H.264/AAC, 12 captions, 3 distinct frames, max volume -2.0 dB; GIF 1280×720 4 fps 83.0s/6,716,256 bytes |
+| Optional live model layer | probe 3/3 (role report 5.52s/1023 chars; judge 6/6 accuracy 1.000); live tests `3 passed in 32.82s`; final line `== all live model gates passed ==` |
+| Markdown/docs validation | 76 files, 0 problems |
+| Publication | local `master`; no remote configured; no push performed; hosted CI/live-smoke NOT VERIFIED |
