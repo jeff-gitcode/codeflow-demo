@@ -10,7 +10,7 @@
     {
       "name": "jeff-codeflow-poc-template",
       "source": "./plugins/jeff-codeflow-poc-template",
-      "description": "Reuse or adapt the CodeFlow POC template to another target: linked-spec intake, workflow/spec seams, deterministic gate, regression compare, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers, and optional full multi-role local live workflow.",
+      "description": "Reuse or adapt the CodeFlow POC template to another target or build a new POC demo repository from scratch from a linked specification: linked-spec intake, workflow/spec seams, deterministic gate, regression compare, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers, and optional full multi-role local live workflow.",
       "category": "testing",
       "tags": [
         "poc",

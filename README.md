@@ -335,7 +335,7 @@ Current reference-parity scope and pending work are tracked in [`docs/gap-analys
 
 **Reusable prompt pack:** [Reuse POC template](prompts/reuse-poc-template.md) · [Generate training docs 01–11](prompts/generate-docs.md) · [Generate system architecture](prompts/generate-system-architecture.md) · [Plan UJ/AC/E2E](prompts/generate-user-journey-e2e-plan.md) · [Implement Playwright E2E](prompts/implement-user-journey-e2e-playwright.md) · [Record journey video/GIF](prompts/record-user-journey-video-evidence.md)
 
-**Shareable plugin/skill bundle:** [plugins/jeff-codeflow-poc-template](plugins/jeff-codeflow-poc-template/README.md) — marketplace manifest at `.claude-plugin/marketplace.json`, reusable `jeff-codeflow-poc-template` skill, and `/reuse-poc-template` command. The bundle contains instructions/manifests only; it does not install dependencies or models.
+**Shareable plugin/skill bundle:** [plugins/jeff-codeflow-poc-template](plugins/jeff-codeflow-poc-template/README.md) — marketplace manifest at `.claude-plugin/marketplace.json`, reusable `jeff-poc-from-scratch` skill + `/build-poc-from-scratch` command for new POCs, and `jeff-codeflow-poc-template` skill + `/reuse-poc-template` command for reuse/adaptation. The bundle contains instructions/manifests only; it does not install dependencies or models.
 
 ## Configuration
 

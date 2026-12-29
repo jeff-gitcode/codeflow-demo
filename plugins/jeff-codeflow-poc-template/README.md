@@ -6,9 +6,11 @@ Shareable Claude Code plugin and skill bundle for reusing or adapting this deter
 
 | Path | Purpose |
 |---|---|
-| `skills/jeff-codeflow-poc-template/SKILL.md` | Self-contained adaptation workflow: investigation, linked-spec intake, Level A/B scope, workflow/spec/quality seams, deterministic gate/regression, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers including full multi-role local live workflow, audit/handoff |
+| `skills/jeff-codeflow-poc-template/SKILL.md` | Reuse/adaptation workflow: investigation, linked-spec intake, Level A/B scope, workflow/spec/quality seams, deterministic gate/regression, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers including full multi-role local live workflow, audit/handoff |
+| `skills/jeff-poc-from-scratch/SKILL.md` | From-scratch POC builder skill: linked-spec intake, repo hygiene, Step 0, phases 0–8, deterministic gate, optional evidence/live/Promptfoo layers, publication |
 | `skills/jeff-codeflow-poc-template/references/reuse-prompt.md` | Copy-paste prompt for capturing target inputs and deliverables |
-| `commands/reuse-poc-template.md` | Slash command that invokes the skill for a target repo/goal |
+| `commands/reuse-poc-template.md` | Slash command that invokes the reuse/adaptation skill for a target repo/goal |
+| `commands/build-poc-from-scratch.md` | Slash command that invokes the from-scratch builder skill for a linked spec/target repo |
 | `.claude-plugin/plugin.json` | Plugin metadata |
 
 ## Install as a Claude Code plugin
@@ -25,19 +27,24 @@ After restarting/continuing the Claude Code session, invoke the skill or command
 ```text
 /jeff-codeflow-poc-template
 /reuse-poc-template <target repo/path, entry point, evidence scope>
+/jeff-poc-from-scratch
+/build-poc-from-scratch <linked spec URL/path, target repo, stack, evidence scope>
 ```
 
 ## Use as a plain skill
 
-Copy or symlink `skills/jeff-codeflow-poc-template/` into an agent skill directory, for example:
+Copy or symlink either or both skill directories into an agent skill directory, for example:
 
 ```bash
+cp -r plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch ~/.agents/skills/
 cp -r plugins/jeff-codeflow-poc-template/skills/jeff-codeflow-poc-template ~/.agents/skills/
+cp -r plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch ~/.copilot/skills/
 cp -r plugins/jeff-codeflow-poc-template/skills/jeff-codeflow-poc-template ~/.copilot/skills/
+cp -r plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch ~/.claude/skills/
 cp -r plugins/jeff-codeflow-poc-template/skills/jeff-codeflow-poc-template ~/.claude/skills/
 ```
 
-The skill is self-contained for the adaptation workflow. The source repository provides the working deterministic POC, template pack, prompts, docs, tests, and evidence:
+Both skills are self-contained for their workflows. The source repository provides the working deterministic POC, template pack, prompts, docs, tests, and evidence; the from-scratch skill requires access to the template pack files listed below:
 
 - `template/poc-build-prompt.md`
 - `template/rebuild-from-scratch.md`

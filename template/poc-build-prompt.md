@@ -6,6 +6,7 @@ Use this file as the single entry prompt when building a POC demo repository fro
 - **Adoption guide:** [`template-adoption-guide.md`](template-adoption-guide.md) — layer selection, adapter seam, checks/calibration, optional evidence layers, audit checklist, and handoff report.
 - **Minimal starter skeleton:** [`starter/`](starter/) — runnable deterministic baseline with app, scenarios, adapter, tests, gate, regression compare, CI skeleton, and docs.
 - **System architecture prompt:** [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md) — URL-driven prompt that uses `jeff-explore-code-skill` to generate or update `docs/system-architecture.md`.
+- **Reusable skill:** [`plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch/SKILL.md`](../plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch/SKILL.md) — the same from-scratch workflow packaged as an invocable skill (and `/build-poc-from-scratch` command).
 
 ## How to use
 
