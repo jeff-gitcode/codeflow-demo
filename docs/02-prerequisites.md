@@ -6,5 +6,5 @@
 | Python | 3.12+ required; 3.14.4 verified | `.python-version` = `3.14` |
 | Package manager | uv 0.11.7 verified | `uv sync` creates `.venv` and installs dev dependencies |
 | Test runner | pytest 9.2.0 | Installed via `[dependency-groups] dev` |
-| Model runtime | Not required | Deterministic simulator; no Ollama/cloud/API calls |
-| Network at runtime | Not required after `uv sync` | Source article was fetched once during Step 0; not needed to run tests |
+| Model runtime | Optional local Ollama 0.21.0 | Deterministic phases/gate need no model; Phase 7 live probe/tests require Ollama with `llama3.2:3b` + `qwen2.5:7b` at `OLLAMA_URL`; no cloud keys |
+| Network at runtime | Not required for offline tests/gate | Needed for edge-tts narration, Allure trace viewer popup, and hosted CI; Phase 7 Ollama layer is local HTTP |

@@ -13,6 +13,9 @@ class Settings:
     results_dir: Path
     data_dir: Path
     thresholds: dict[str, float | None] = field(default_factory=dict)
+    live_model: str = "llama3.2:3b"
+    live_judge_model: str = "qwen2.5:7b"
+    ollama_url: str = "http://127.0.0.1:11434"
 
 
 def get_settings() -> Settings:
@@ -24,6 +27,9 @@ def get_settings() -> Settings:
         results_dir=Path(results_env) if results_env else repo_root / "results",
         data_dir=Path(data_env) if data_env else repo_root / "data",
         thresholds={"exact_match": 1.0},
+        live_model=os.getenv("POC_LIVE_MODEL", "llama3.2:3b"),
+        live_judge_model=os.getenv("POC_LIVE_JUDGE_MODEL", "qwen2.5:7b"),
+        ollama_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"),
     )
 
 

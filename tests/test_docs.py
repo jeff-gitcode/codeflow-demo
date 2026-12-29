@@ -68,6 +68,7 @@ def test_required_docs_exist() -> None:
         "docs/test-matrix/traceability.md",
         "docs/user-journey-e2e-plan.md",
         "docs/user-journey-video-evidence.md",
+        "docs/live-model-probe.md",
         "assets/journey-evidence-video.gif",
         "results/retained/README.md",
     ]

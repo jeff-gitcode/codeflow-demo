@@ -12,3 +12,9 @@
 | `missing_evidence` in quality output | Fault `missing_test_evidence` or absent evidence | Run without fault or inspect acceptance/run-evidence details |
 | `hosted CI not verified` | No hosted run observed | Run the workflow on GitHub if needed and record actual results |
 | Article URL shows verification page | source host anti-bot page | Record the access issue; mobile user-agent fetch worked during Step 0 |
+
+## Live model layer (Phase 7)
+
+- `Ollama request failed` / connection refused: start local Ollama (`ollama serve`) and verify `curl http://127.0.0.1:11434/api/tags`.
+- Missing model: pull `llama3.2:3b` and `qwen2.5:7b`, or set `POC_LIVE_MODEL` / `POC_LIVE_JUDGE_MODEL` to installed models.
+- Cloud/full live execution is out of scope / NOT VERIFIED; keep deterministic gate green if Ollama is unavailable.

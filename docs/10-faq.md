@@ -2,11 +2,11 @@
 
 **Is this a full CodeFlow clone?** No. It is a scoped deterministic POC of the human-gated workflow, specs, and evidence concepts.
 
-**Does it call real models?** No. Role execution is labeled `deterministic-simulator`; token usage is `not_measured`.
+**Does it call real models?** The default deterministic role execution is labeled `deterministic-simulator` and token usage is `not_measured`. The optional Phase 7 layer calls local Ollama `llama3.2:3b` for a role report and `qwen2.5:7b` for a calibrated binary judge; cloud providers remain out of scope / NOT VERIFIED.
 
 **Does it modify files or run Git commits?** No. File edits and Git operations are out of scope; only the Git authorization decision is modeled and recorded.
 
-**Why is there no UI/E2E/video?** Evidence scope is gate only; the article's desktop/H5 UI is out of scope for this POC. The training docs and architecture describe what a later UI layer could add.
+**Why is there no UI/E2E/video?** Level B Phase 5 added a real Streamlit dashboard, 4 Playwright browser journeys, and Allure report/screenshot/trace evidence; Phase 6 added a narrated/subtitled walkthrough video and GIF; Phase 7 added optional local Ollama probe/judge tests. Desktop/H5/shared-workspace UI remains out of scope.
 
 **How are specs made active?** `propose_change` creates a pending suggestion; only a named human reviewer via `accept_change` changes content/version/status. Empty default specs are not loaded.
 

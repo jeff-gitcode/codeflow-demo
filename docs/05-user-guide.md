@@ -60,3 +60,13 @@ uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0
 ```
 
 Observed: 83.072s 1920×1080 H.264 video with AAC mono 24 kHz narration, 12 captions (burned + SRT/VTT), 3/3 distinct sampled frames, max volume -2.0 dB; GIF `assets/journey-evidence-video.gif` 1280×720, 4 fps, 83.0s, silent. See [`docs/user-journey-video-evidence.md`](user-journey-video-evidence.md).
+
+## Live model/eval layer (Level B Phase 7, optional)
+
+```bash
+uv run python scripts/probe_live_model.py
+uv run pytest -m live evals/test_live.py -q
+bash scripts/run_live_evals.sh
+```
+
+Requires local Ollama (`llama3.2:3b` for role report, `qwen2.5:7b` for calibrated judge) at `OLLAMA_URL` (default `http://127.0.0.1:11434`). Observed probe `3/3`, role report 6.15s/1023 chars, judge 6/6 accuracy 1.000, live tests `3 passed in 30.92s`. Marker-`live` tests are excluded from default offline pytest. See [`docs/live-model-probe.md`](live-model-probe.md).

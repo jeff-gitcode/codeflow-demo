@@ -34,7 +34,7 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 
 | Gate / check | Observed result | Status |
 |---|---|---|
-| Offline + scenario tests (`uv run pytest -q`) | `65 passed, 4 deselected in 11.59s` | PASS |
+| Offline + scenario tests (`uv run pytest -q`) | `65 passed, 7 deselected in 13.92s` | PASS |
 | Scenario suite (`evals/` S1–S11 + negative control + smoke) | 11/11 scenarios; negative control fails S1 with fault; smoke passes | PASS |
 | Target probe (`scripts/probe_target.py`) | `3/3 checks passed` | PASS |
 | One-command gate (`scripts/run_evals.sh`) | exit `0`; final line `== all demo gates passed ==`; suite 11/11 | PASS |
@@ -45,7 +45,8 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 | Allure 3 report + trace viewer | `5 passed (100% of all tests)` (4 E2E + 1 video result); single-file + HTTP reports verified; Playwright Trace Viewer opened | PASS |
 | Journey evidence video + GIF | 83.07s 1920×1080 H.264 + AAC narration; 12 captions; GIF 1280×720, 4 fps, 83.0s, 6.7 MB | PASS |
 | Hosted GitHub Actions CI | workflow skeleton only; no hosted run observed | **NOT VERIFIED** |
-| Live model runtime/eval layers (Phase 7), real file/Git ops | pending / out of scope | NOT VERIFIED / PENDING |
+| Live model probe + live tests (optional Phase 7 local Ollama) | probe `3/3`; live tests `3 passed in 30.92s`; judge `qwen2.5:7b` 6/6 accuracy 1.000 | PASS |
+| Cloud model providers/full multi-role live execution, real file/Git ops | out of scope / not implemented | NOT VERIFIED / NOT APPLICABLE |
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
 
@@ -57,7 +58,7 @@ Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-repor
 | Python | 3.12+ required; 3.14.4 verified | `.python-version` = `3.14` |
 | uv | 0.11.7 verified | `uv sync` creates `.venv` and installs dev deps |
 | pytest | 9.2.0 | Installed via `[dependency-groups] dev` |
-| Model runtime | Not required for Phases 0–5 | Deterministic local simulator only; live-model Phase 7 pending |
+| Local model runtime (optional live layer) | Ollama 0.21.0; `llama3.2:3b` + `qwen2.5:7b` verified | Required only for marker-`live` tests/probe; deterministic phases 0–6 need none; no cloud keys |
 | Browser/report/video tooling | Playwright 1.66.1 + Chromium; Allure 3.34.1 CLI; ffmpeg/ffprobe; edge-tts 7.4.3; Pillow 13.0.0 | Verified locally; dev dependencies in `pyproject.toml`; edge-tts/Allure trace viewer need network |
 
 ## Quick start
@@ -86,6 +87,12 @@ uv run python scripts/verify_allure_report.py
 # Journey evidence video + GIF (real browser chapters, narration, captions, verification)
 uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7
 # Post-process only (reuse raw chapter clips): add --post-only
+
+# Optional local live model probe + live tests (requires Ollama; excluded from offline pytest)
+uv run python scripts/probe_live_model.py
+uv run pytest -m live evals/test_live.py -q
+# or combined runner:
+bash scripts/run_live_evals.sh
 ```
 
 Regression demo:
@@ -109,16 +116,18 @@ uv run python -m codeflow_poc demo --fault missing_test_evidence
 
 Observed locally:
 
-- `uv run pytest -q` → `65 passed, 4 deselected in 11.59s` (exit 0)
+- `uv run pytest -q` → `65 passed, 7 deselected in 13.92s` (exit 0)
 - `uv run python scripts/probe_target.py` → `target probe: 3/3 checks passed` (exit 0)
 - `RESULTS_DIR=results/final bash scripts/run_evals.sh` → gate exit 0, scenario suite `11/11`, final line `== all demo gates passed ==`
 - `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` → `4 passed in 83.13s`
 - `uv run python scripts/generate_allure_report.py` → Allure results `5/5 passed` after video result; directory + single-file reports generated
 - `uv run python scripts/verify_allure_report.py` → single-file and HTTP reports show `5 passed (100% of all tests)`; Playwright Trace Viewer opens from the trace attachment
 - `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` → 83.07s H.264/AAC video, 12 captions, GIF 1280×720 4 fps 83.0s, verification checks all pass
+- `bash scripts/run_live_evals.sh` → live probe `3/3` (role report 6.15s/1023 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000); live tests `3 passed in 34.62s`; final line `== all live model gates passed ==`; exit 0
+- `uv run pytest -m live evals/test_live.py -q` → `3 passed in 30.92s`; exit 0
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` has two jobs on dispatch/push/pull request: `offline` (sync, pytest, target probe) and `deterministic-gate` (one-command gate and upload of `results/final/run_export.json`). Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E/Allure/video evidence is run locally (Phases 5–6); live-model jobs remain Phase 7 pending.
+The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job behind the `workflow_dispatch` input `run_live_smoke`. Hosted GitHub Actions execution (including the live-smoke job) is **NOT VERIFIED** because no hosted run has been observed. UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
@@ -178,6 +187,23 @@ uv run python scripts/journey_evidence_video.py --post-only --min-duration 30
 
 GIF preview: [`assets/journey-evidence-video.gif`](assets/journey-evidence-video.gif)
 
+## Live model/eval layer (Level B Phase 7)
+
+An optional local Ollama layer adds a real model-generated role report and a calibrated binary judge without changing the deterministic default gate.
+
+```bash
+uv run python scripts/probe_live_model.py
+uv run pytest -m live evals/test_live.py -q
+bash scripts/run_live_evals.sh
+```
+
+- **Models (verified local Ollama 0.21.0):** `llama3.2:3b` for the live role report; `qwen2.5:7b` for the structured binary judge; 8 local models listed by `/api/tags`; no cloud keys.
+- **Observed probe:** `live model probe: 3/3 checks passed` — role report `llama3.2:3b` 6.15s / 1,023 chars; judge calibration `qwen2.5:7b` **6/6** correct (accuracy 1.000), case durations 7.04/4.07/5.94/2.85/2.51/2.87s; probe record `results/live-model-probe.json`.
+- **Observed live tests:** `3 passed in 30.92s` (runner: `3 passed in 34.62s`, final line `== all live model gates passed ==`).
+- **Resource observation:** `ollama ps` showed `qwen2.5:7b` 5.4 GB, 31%/69% CPU/GPU, context 4096 while loaded; cloud/provider token accounting and full multi-role live execution remain **NOT VERIFIED**.
+- **Configuration:** `POC_LIVE_MODEL` (default `llama3.2:3b`), `POC_LIVE_JUDGE_MODEL` (default `qwen2.5:7b`), `OLLAMA_URL` (default `http://127.0.0.1:11434`).
+- **Detail:** [`docs/live-model-probe.md`](docs/live-model-probe.md).
+
 ## How it works
 
 - `WorkflowSession` (`src/codeflow_poc/engine.py`) drives clarification, start gate, role/condition nodes, human approvals, reject/rerun, return-upstream, Git authorization, skip nodes, termination, artifact versions, prompt snapshots, and event timeline.
@@ -203,9 +229,9 @@ GIF preview: [`assets/journey-evidence-video.gif`](assets/journey-evidence-video
 
 ## Scope and not-applicable layers
 
-- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phase 5 (local Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence) and Phase 6 (journey video/GIF) are implemented; Phase 7 live model/eval layers are pending.
-- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF.
-- **Pending / out of scope:** live model/provider calls and token/cost accounting (Phase 7), desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
+- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer. No Level B phases are pending; hosted CI and cloud/full-live execution remain **NOT VERIFIED**.
+- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF, optional local model role report + calibrated binary judge.
+- **Out of scope / NOT VERIFIED:** cloud model provider calls and token/cost accounting, full multi-role live workflow execution, desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits, hosted CI execution.
 - Scope decisions and phases are recorded in [`docs/build-contract.md`](docs/build-contract.md), [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md), and [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## Use this template for your own POC
@@ -232,6 +258,9 @@ Current reference-parity scope and pending work are tracked in [`docs/gap-analys
 | `DEMO_MODE` | `deterministic` | Deterministic-only; any other value is rejected by `config._validated_mode` |
 | `RESULTS_DIR` | `results` | Output directory used by gate/export tooling |
 | `POC_DATA_DIR` | `data` | Directory for `roles.json`, workflow JSON, `spec_catalog.json` |
+| `POC_LIVE_MODEL` | `llama3.2:3b` | Local Ollama model for the optional live role report |
+| `POC_LIVE_JUDGE_MODEL` | `qwen2.5:7b` | Local Ollama model for the calibrated binary judge |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama HTTP endpoint |
 
 ## Repository layout
 
@@ -247,13 +276,14 @@ codeflow-demo/
   src/codeflow_poc/
     engine.py  workflows.py  clarifications.py  specs.py
     quality.py  faults.py  compare.py  demo.py  cli.py  config.py
-    allure_evidence.py  evidence_tools.py  journey_video.py
+    allure_evidence.py  evidence_tools.py  journey_video.py  live_model.py
   ui/app.py                         # real Streamlit Journey Verification Dashboard
-  evals/                            # scenarios S1-S11, adapter, checks, runner, tests
+  evals/                            # scenarios S1-S11, adapter, checks, runner, live tests
   tests/                            # 52 unit/API tests
   tests/e2e/                        # 4 real Playwright journeys + Streamlit fixture
   scripts/                          # probe, gate, suite export, regression prep/compare
     generate_allure_report.py  verify_allure_report.py  journey_evidence_video.py
+    probe_live_model.py  run_live_evals.sh
   assets/screenshots/               # committed UI/report/trace/video verification screenshots
   assets/journey-evidence-video.gif # committed silent 1280x720 4 fps walkthrough preview
   docs/                             # requirements, build contract, evidence, training, architecture
@@ -262,6 +292,7 @@ codeflow-demo/
     test-matrix/traceability.md     # requirement → journey → test → evidence
     user-journey-e2e-plan.md        # Level B E2E journeys / acceptance / evidence
     user-journey-video-evidence.md  # Level B video/GIF chapters, media verification, limits
+    live-model-probe.md             # optional local Ollama probe/calibration evidence
     system-architecture.md
   prompts/generate-system-architecture.md
   results/retained/                 # small committed evidence snapshots (run export + regression JSONs)
@@ -274,14 +305,14 @@ codeflow-demo/
 
 ## Limits, risks, and NOT VERIFIED items
 
-- Real model/provider execution (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), AI-generated code/artifacts, and token/cost accounting are pending Phase 7 / **NOT VERIFIED**.
+- Optional local Ollama layer verified (llama3.2:3b role report, qwen2.5:7b 6/6 judge calibration); cloud model/provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), full multi-role live execution, AI-generated code/artifacts, and token/cost accounting remain out of scope / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
 - Real file edits and real Git commits/rollback are out of scope.
 - Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI and full re-record on another machine are **NOT VERIFIED**.
 - edge-tts narration and the Playwright Trace Viewer popup use network (`trace.playwright.dev`); both were verified locally in this environment.
 - POC state is in-memory; no persistence layer.
 - Local Git baseline exists on `master`; no remote is configured and no push has been performed.
-- Hosted CI remains **NOT VERIFIED** until a real workflow run is observed.
+- Local Ollama is required only for live probe/tests; hosted CI and the optional hosted live-smoke job remain **NOT VERIFIED** until a real workflow run is observed.
 
 ## Documentation index
 
@@ -291,7 +322,7 @@ codeflow-demo/
 - Journeys & acceptance: [Test matrix](docs/test-matrix/traceability.md) · User journeys: [UJ-001](docs/user-journeys/UJ-001-install-specs.md) · [UJ-002](docs/user-journeys/UJ-002-clarify-start.md) · [UJ-003](docs/user-journeys/UJ-003-happy-delivery.md) · [UJ-004](docs/user-journeys/UJ-004-rework-return.md) · [UJ-005](docs/user-journeys/UJ-005-git-authorization.md) · [UJ-006](docs/user-journeys/UJ-006-spec-approval.md) · [UJ-007](docs/user-journeys/UJ-007-fault-regression.md) · [UJ-008](docs/user-journeys/UJ-008-skip-terminate.md)
 - Acceptance criteria: [AC-001](docs/acceptance-criteria/UJ-001-install-specs.md) · [AC-002](docs/acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](docs/acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](docs/acceptance-criteria/UJ-004-rework-return.md) · [AC-005](docs/acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](docs/acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](docs/acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](docs/acceptance-criteria/UJ-008-skip-terminate.md)
 - [System architecture (Parts I–IV)](docs/system-architecture.md)
-- [E2E plan & acceptance](docs/user-journey-e2e-plan.md) · [Journey video evidence](docs/user-journey-video-evidence.md)
+- [E2E plan & acceptance](docs/user-journey-e2e-plan.md) · [Journey video evidence](docs/user-journey-video-evidence.md) · [Live model probe](docs/live-model-probe.md)
 - [Evidence](docs/evidence.md) · [Retained evidence snapshots](results/retained/README.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)
 - Spec/plan docs: [POC plan](docs/poc-plan.md) · [Current state spec](docs/current-state-spec.md) · [Target state spec](docs/target-state-spec.md) · [Implementation prompt](docs/implementation-prompt.md) · [Framework notes](docs/framework-notes.md) · [Runtime probe](docs/runtime-probe.md) · [Lessons learned](docs/lessons-learned.md) · [Experience](docs/experience.md)

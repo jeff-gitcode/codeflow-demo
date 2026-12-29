@@ -22,4 +22,14 @@ uv run python scripts/verify_allure_report.py
 uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7
 ```
 
+Level B live model layer (optional local Ollama; marker `live` is excluded from default offline pytest):
+
+```bash
+uv run python scripts/probe_live_model.py
+uv run pytest -m live evals/test_live.py -q
+bash scripts/run_live_evals.sh
+```
+
+Observed: probe `3/3 checks passed` (llama3.2:3b report 6.15s; qwen2.5:7b judge 6/6 accuracy 1.000); live tests `3 passed in 30.92s` (runner `3 passed in 34.62s`, final line `== all live model gates passed ==`). Default offline suite: `65 passed, 7 deselected`.
+
 See [`docs/verification.md`](verification.md) for the per-layer matrix, [`docs/user-journey-e2e-plan.md`](user-journey-e2e-plan.md) for journey acceptance criteria, and [`docs/user-journey-video-evidence.md`](user-journey-video-evidence.md) for media evidence.

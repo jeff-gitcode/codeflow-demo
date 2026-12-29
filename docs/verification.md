@@ -8,8 +8,8 @@
 | Target readiness probe | Yes | `scripts/probe_target.py` | 3/3 checks pass |
 | One-command gate | Yes | `scripts/run_evals.sh` | exit `0`; final marker printed; 11/11 suite |
 | Regression compare | Yes | `scripts/prepare_regression_demo.py`, `scripts/compare_runs.py` | faulted exit `1`, reverted exit `0` |
-| Model/evaluator calibration | Pending (Level B Phase 7) | No LLM runtime in Phases 0–6; deterministic checks only | NOT VERIFIED / PENDING |
-| Trajectory/component/conversational eval layers | Pending (Level B Phase 7) | No real LLM trace/span target yet | NOT VERIFIED / PENDING |
+| Live model/evaluator calibration (optional Phase 7) | Yes (local Ollama) | `live_model.py`, `probe_live_model.py`, `evals/test_live.py` | probe `3/3`; llama3.2:3b role report 6.15s/1023 chars; qwen2.5:7b judge 6/6 (1.000); live tests `3 passed in 30.92s`; cloud/other providers NOT VERIFIED |
+| Trajectory/component/conversational eval layers | Not applicable / out of scope | Optional live layer is role report + binary judge only; no real multi-role trace/span target | NOT VERIFIED / NOT APPLICABLE |
 | Real UI dashboard | Yes (Level B Phase 5) | `ui/app.py` Streamlit dashboard with real subprocess controls | Exercised by 4 real Playwright journeys |
 | Real browser E2E | Yes (Level B Phase 5) | `tests/e2e/conftest.py` + 4 journeys | `4 passed in 83.13s` |
 | Allure report/screenshots/traces | Yes (Level B Phase 5) | `allure_evidence.py`, `generate_allure_report.py`, `verify_allure_report.py` | final 5/5 passed (4 E2E + video); single/HTTP report verified; Trace Viewer opened |

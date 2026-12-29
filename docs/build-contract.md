@@ -3,7 +3,7 @@
 - **Repository:** `codeflow-demo` (target root)
 - **Source specification:** linked CodeFlow product/workflow article
 - **POC type:** local deterministic CLI/API workflow simulator (article-inspired, not a real LLM/desktop product)
-- **Evidence scope:** Level B approved: deterministic gate + real Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence (Phase 5) + narrated/subtitled journey video/GIF evidence (Phase 6); live model/eval layers (Phase 7) pending.
+- **Evidence scope:** Level B implemented: deterministic gate + real Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence (Phase 5) + narrated/subtitled journey video/GIF evidence (Phase 6) + optional local Ollama live model/judge layer (Phase 7).
 - **Reference-parity plan:** [gap analysis](gap-analysis-reference-parity.md) · [implementation plan](implementation-plan.md); D-01 Level B approved 2026-12-28 after Level A baseline; D-02 pack move to `template/` completed in Phase 1.
 
 ## Decision record
@@ -20,6 +20,7 @@
 | Data/fixtures | Synthetic article-inspired requirement and JSON catalogs | No secrets/real PII |
 | UI/E2E/report | Implemented (Phase 5) | Real Streamlit dashboard + 4 Playwright journeys + Allure/screenshot/trace evidence; deterministic Level A baseline remains |
 | Video/GIF | Implemented (Phase 6) | Recorded 83.07s 1920x1080 H.264/AAC video with 12 captions, verified media, silent 1280x720 4 fps GIF, Allure video result; deterministic gate remains |
+| Live model/eval layer | Implemented (Phase 7 optional local) | Ollama `llama3.2:3b` live role report + `qwen2.5:7b` calibrated binary judge (6/6); deterministic gate default; no cloud keys |
 | CI | `.github/workflows/ci.yml` skeleton | Hosted run **NOT VERIFIED** |
 | Git operations | Authorization decision recorded only; no real Git commit | POC simulation boundary |
 | Spec scope matching | `*`/`**`, directory prefix, glob/exact path matching | Documented in `docs/input-requirements.md` |
@@ -42,11 +43,14 @@
 | `uv run python scripts/generate_allure_report.py` | Generate Allure directory + single-file reports | Produces report directory and standalone HTML; exits non-zero if results missing/failed |
 | `uv run python scripts/verify_allure_report.py` | Browser-verify Allure reports and trace viewer | Verifies single-file + HTTP reports and opens Playwright Trace Viewer from trace attachment |
 | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | Record/verify journey video + GIF | Records dashboard/Allure/gallery chapters, narrates/captions/muxes/verifies MP4+GIF, writes manifest/index/summary and Allure video result; `--post-only` reuses raw clips |
+| `uv run python scripts/probe_live_model.py` | Optional local Ollama probe | Checks model availability, live role report, and judge calibration; exits 0 only when all checks pass; writes `results/live-model-probe.json` |
+| `uv run pytest -m live evals/test_live.py -q` | Optional live model tests | Exits 0 only when live model availability/chat, judge calibration, and role report tests pass; excluded from default offline pytest |
+| `bash scripts/run_live_evals.sh` | Optional live runner | Runs live probe + marker-live tests; prints `== all live model gates passed ==`; requires local Ollama |
 
 ## Layers kept and omitted
 
-- **Kept:** deterministic end-to-end scenarios, unit/API tests, target probe, one-command gate, local regression compare, docs/evidence, plus Phase 5 Streamlit dashboard, Playwright E2E, Allure/report evidence, and Phase 6 narrated/subtitled journey video + GIF.
-- **Pending Level B workstreams:** live model/eval layers and probes (Phase 7); hosted CI execution remains **NOT VERIFIED**.
+- **Kept:** deterministic end-to-end scenarios, unit/API tests, target probe, one-command gate, local regression compare, docs/evidence, Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence, Phase 6 narrated/subtitled journey video + GIF, and Phase 7 optional local Ollama live model/judge layer.
+- **Not verified / out of scope:** hosted CI execution, hosted live-smoke job, cloud model providers, full multi-role live workflow execution, provider token/cost accounting.
 
 ## Data contracts
 
@@ -65,11 +69,12 @@
 - **Generated/ignored:** full gate outputs under `results/final/` and regression runs under `results/regression-demo/` remain reproducible via the command manifest and ignored by Git.
 - **Committed video/GIF evidence (Phase 6):** `assets/journey-evidence-video.gif` and `assets/screenshots/journey-video-poster.png`, plus updated Allure report/trace verification screenshots.
 - **Generated/ignored video artifacts:** `results/journey-video/` (MP4, raw chapter WebMs, narration, SRT/VTT, manifest/index/summary, verification frames, Allure results/reports, per-chapter screenshots).
+- **Generated/ignored live probe output:** `results/live-model-probe.json`; committed documentation: `docs/live-model-probe.md`, `scripts/probe_live_model.py`, `scripts/run_live_evals.sh`, `evals/test_live.py`.
 - **Not committed:** large media beyond the committed GIF/poster or unverified screenshots/exports; any future retained media requires explicit scope/decision and observed verification.
 
 ## Out-of-scope / pending layers (recorded)
 
-- Level B Phase 7 pending: real model/LLM execution, provider-backed prompt/token accounting, trajectory/component/conversational eval layers.
+- Optional local Ollama live layer implemented (Phase 7); cloud model/provider calls, full multi-role live execution, provider-backed token/cost accounting, and trajectory/component/conversational suites over real LLM traces remain out of scope / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspace/multi-user hosting.
 - Skills/MCP registry, scheduled tasks, notification hooks, update/migration.
 - Real file writes and Git commits.

@@ -10,17 +10,18 @@
 - **Phase 4 update (2026-12-28):** added retained small evidence snapshots under `results/retained/` (`run_export.json`, regression baseline/faulted/reverted JSONs, README); added `tests/test_docs.py` (2 tests) and `tests/test_manifests.py` (3 tests); expanded CI to `offline` + `deterministic-gate` jobs with run-export artifact upload. Markdown validation: 72 files, 0 problems. `uv run pytest -q`: 65 passed in 7.37s; gate: 65 passed in 8.11s, probe 3/3, scenarios 11/11, exit 0.
 - **Phase 5 update (2026-12-28):** Level B Phase 5 implemented: Streamlit Journey Verification Dashboard (`ui/app.py`), 4 real Playwright browser journeys (`tests/e2e/`), Allure evidence writer/report scripts, browser report/trace verification, committed screenshots under `assets/screenshots/`. Observed: E2E `4 passed in 83.13s`; Allure results 4/4 passed; single-file + HTTP report browser-verified `4 passed (100% of all tests)`; Playwright Trace Viewer opened; Markdown validation 73 files, 0 problems; offline pytest `65 passed, 4 deselected in 11.59s`; gate exit 0 (65 passed, 4 deselected in 11.67s; probe 3/3; scenarios 11/11).
 - **Phase 6 update (2026-12-28):** Level B Phase 6 implemented narrated/subtitled journey video + GIF pipeline. Observed: final MP4 83.072s, 1920x1080 H.264, AAC mono 24 kHz, max volume -2.0 dB, 12 captions (burned + SRT/VTT), 3 distinct sampled frames, 4,030,223 bytes; GIF 1280x720, 4 fps, 83.0s, 6,716,256 bytes silent; chapters dashboard 34.52s/allure 7.88s/gallery 11.24s; Allure final results 5/5 passed; single/HTTP reports + Trace Viewer verified 5/5. Markdown validation: 75 files, 0 problems.
+- **Phase 7 update (2026-12-29):** optional local Ollama live model/eval layer added (`live_model.py`, `probe_live_model.py`, `run_live_evals.sh`, `evals/test_live.py`). Observed: probe `3/3 checks passed` (llama3.2:3b live role report 6.15s/1,023 chars; qwen2.5:7b judge calibration 6/6 accuracy 1.000); live tests `3 passed in 30.92s` (live runner `3 passed in 34.62s`, final line `== all live model gates passed ==`); default offline pytest `65 passed, 7 deselected in 13.92s`; gate exit 0 (65 passed, 7 deselected in 12.53s; probe 3/3; scenarios 11/11); `ollama ps` showed qwen2.5:7b 5.4 GB, 31%/69% CPU/GPU. Markdown validation: 76 files, 0 problems.
 
 ## Observed commands and results
 
 | Check | Command | Observed result |
 |---|---|---|
 | Dependency sync | `uv sync` | Exit `0`; built package `codeflow-poc 0.1.0`; installed pytest and dependencies |
-| Offline + scenario tests | `uv run pytest -q` | `65 passed, 4 deselected in 11.59s`; exit `0` |
-| Collected test count | `uv run pytest --collect-only -q` | `69 tests collected` (65 offline: 12 e2e param/negative entries, 1 smoke, 52 unit/API tests; plus 4 Playwright E2E journeys, 4 deselected by default) |
+| Offline + scenario tests | `uv run pytest -q` | `65 passed, 7 deselected in 13.92s`; exit `0` |
+| Collected test count | `uv run pytest --collect-only -q` | `72 tests collected` (65 offline: 12 e2e param/negative entries, 1 smoke, 52 unit/API tests; plus 4 Playwright E2E journeys + 3 live model tests, 7 deselected by default) |
 | Target readiness probe | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit `0` |
 | One-command gate | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | Exit `0`; final line `== all demo gates passed ==` |
-| Gate offline step | inside gate | `65 passed, 4 deselected in 11.67s` |
+| Gate offline step | inside gate | `65 passed, 7 deselected in 12.53s` |
 | Gate probe step | inside gate | `target probe: 3/3 checks passed` |
 | Gate scenario step | inside gate | `11/11 passed`; export `results/final/run_export.json` |
 | Regression exports | `uv run python scripts/prepare_regression_demo.py` | `baseline: 11/11 passed`, `faulted: 10/11 passed`, `reverted: 11/11 passed`; exit `0` |
@@ -31,6 +32,8 @@
 | Real Playwright E2E | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit `0`; 4 journey result JSONs + screenshots + Playwright traces |
 | Allure report generation | `uv run python scripts/generate_allure_report.py` | final `allure results summary: {'total': 5, 'passed': 5, 'failed': 0, 'broken': 0, 'skipped': 0}`; directory report generated; single-file HTML 20,332,935 bytes; exit `0` |
 | Journey evidence video/GIF | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` (and `--post-only`) | 83.072s 1920x1080 H.264/AAC mono 24k, 12 captions, distinct frames 3, max volume -2.0 dB, 4,030,223 bytes; GIF 1280x720 4 fps 83.0s 6,716,256 bytes; exit `0` |
+| Live model probe | `uv run python scripts/probe_live_model.py` | `live model probe: 3/3 checks passed`; role report llama3.2:3b 6.15s/1023 chars; judge qwen2.5:7b 6/6 accuracy 1.000; exit `0`; record `results/live-model-probe.json` |
+| Live model tests | `uv run pytest -m live evals/test_live.py -q` / `bash scripts/run_live_evals.sh` | `3 passed in 30.92s` direct; runner `3 passed in 34.62s`, final line `== all live model gates passed ==`; exit `0` |
 | Allure report/trace browser verification | `uv run python scripts/verify_allure_report.py` | single-file + HTTP directory reports show `5 passed (100% of all tests)`; Playwright Trace Viewer opened from trace attachment with real recorded actions; exit `0` |
 
 ## Test inventory
@@ -51,6 +54,8 @@
 | `tests/test_manifests.py` | 3 | Marketplace/plugin manifests and retained evidence snapshots |
 | **Offline total** | 10 files | **65** |
 | Real browser E2E (marker `e2e`, excluded from default offline run) | `tests/e2e/journeys/` 4 files | 4 |
+| Live model tests (marker `live`, excluded from default offline run) | `evals/test_live.py` 1 file | 3 |
+| **All collected** | 13 files | **72** (65 offline + 4 e2e + 3 live) |
 
 ## NOT VERIFIED / not applicable
 
