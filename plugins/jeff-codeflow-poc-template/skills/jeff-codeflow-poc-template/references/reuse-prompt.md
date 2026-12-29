@@ -10,7 +10,7 @@ TARGET INPUTS
 - Evaluation/evidence goal: <behaviors and failure modes to demonstrate>
 - Outputs/state/contracts available: <answer | artifacts | events | specs | trace | none>
 - Constraints: <local-only / approved runtime / resource limits / existing conventions>
-- Evidence scope: <Level A gate only | Level B + real UI/E2E/report | + video/GIF | + live model/eval layers>
+- Evidence scope: <Level A gate only | Level B + real UI/E2E/report | + video/GIF | + live model/eval layers (including optional full multi-role local live workflow)>
 - Fixture/data rules: <synthetic/redacted only; no secrets or real PII>
 - Existing code/tests/docs to preserve: <paths/commands>
 

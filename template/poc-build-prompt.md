@@ -22,7 +22,7 @@ Use this file as the single entry prompt when building a POC demo repository fro
 | Linked specification | yes | URL or path to the source requirements document |
 | Target repository | yes | Clean destination path or repository name for the POC |
 | Stack constraints | optional | Language, runtime, package manager, conventions, or `choose and record` |
-| Evidence scope | optional | Level A `gate only`; Level B `+ real UI/E2E/Allure`; optionally `+ walkthrough video/GIF` and `+ live model/eval layers` |
+| Evidence scope | optional | Level A `gate only`; Level B `+ real UI/E2E/Allure`; optionally `+ walkthrough video/GIF` and `+ live model/eval layers` (including optional full multi-role local live workflow) |
 | Allowed dependencies / offline policy | optional | Local-only services/models, no cloud keys, approved libraries |
 | Existing code/tests to preserve | only when extending | Paths, commands, or constraints that must not be broken |
 | Architecture review URL | optional | URL passed to `jeff-explore-code-skill` to generate `docs/system-architecture.md`; defaults to the linked specification URL |
@@ -43,7 +43,7 @@ TARGET INPUTS
 - Linked specification: <URL_OR_PATH>
 - Target repository: <PATH_OR_REPO_NAME>
 - Stack constraints: <language/runtime/package rules, or "choose and record">
-- Evidence scope: <Level A gate only | Level B + real UI/E2E/Allure | + walkthrough video/GIF | + live model/eval layers>
+- Evidence scope: <Level A gate only | Level B + real UI/E2E/Allure | + walkthrough video/GIF | + live model/eval layers (including optional full multi-role local live workflow)>
 - Allowed dependencies / offline policy: <local-only, no cloud keys, ...>
 - Existing code/tests to preserve: <none or paths/commands>
 - Architecture review URL: <defaults to linked specification URL>
@@ -75,14 +75,17 @@ ORDER OF OPERATIONS
    If Level B UI/E2E/Allure is in scope, implement the real dashboard + Playwright journeys
    + Allure reports/screenshots/traces per Phase 5. If video/GIF is in scope, implement
    real 1080p narrated/subtitled chapters + captions + ffmpeg mux + media verification + GIF
-   per Phase 6. If live model/eval layers are in scope, follow Phase 7 calibration/probe rules.
+   per Phase 6. If live model/eval layers are in scope, follow Phase 7 calibration/probe rules;
+   if full multi-role live execution is selected, add an explicit live execution mode that
+   routes every role node through the approved local model while preserving human gates,
+   decision/fault logic, and the deterministic default.
 6. Copy/adapt the template/starter/ structure into the target root if no existing template
    is provided. Replace the sample domain, fixtures, scenarios, checks, selectors,
    and docs; do not leave sample domain strings behind.
 7. Create the dedicated documentation set:
    - docs/user-journeys/UJ-*.md and docs/acceptance-criteria/UJ-*.md for journeys
    - docs/test-matrix/traceability.md mapping requirements/journeys to tests/evidence
-   - docs/user-journey-e2e-plan.md when real UI/E2E is in scope; docs/user-journey-video-evidence.md when video/GIF is in scope; docs/live-model-probe.md when the live model layer is in scope
+   - docs/user-journey-e2e-plan.md when real UI/E2E is in scope; docs/user-journey-video-evidence.md when video/GIF is in scope; docs/live-model-probe.md when the live model layer is in scope (including full multi-role workflow evidence when selected)
    - reusable prompts under prompts/ (and an optional plugin/skill bundle when
      reuse/adoption is in scope)
    - README with architecture diagram, status/verification table, prerequisites,
@@ -110,7 +113,8 @@ REQUIRED COMMAND CONTRACT
   - final line exactly: == all demo gates passed ==
 - Regression compare: exit 1 on regression, exit 0 when no regression
 - Target/evaluator probes: exit 0 when applicable checks pass
-- Optional UI/E2E/report/video: run and verify only when in scope
+- Optional live model/eval layer: probe exits 0 on applicable checks; full-workflow script (when selected) exits 0 only when the workflow completes and quality checks pass; marker-live tests are excluded from default offline pytest
+- Optional UI/E2E/report/video/live model/eval: run and verify only when in scope
 
 REQUIRED PHASE 0-8 EVIDENCE CONTRACT (apply Level B sections only when selected in scope)
 - Phase 0-4 baseline: Git baseline/AGENTS/CLAUDE; Step 0 requirements/build-contract/traceability;
@@ -137,11 +141,18 @@ REQUIRED PHASE 0-8 EVIDENCE CONTRACT (apply Level B sections only when selected 
   cases with deterministic settings (temperature 0, JSON/structured output), record accuracy,
   latency, and CPU/GPU/resource residency, and document rejected models/reasons; never gate
   noisy metrics; add an optional live-smoke CI job skeleton gated on manual dispatch; write
-  docs/live-model-probe.md and do not claim cloud/full multi-role live execution or hosted runs.
+  docs/live-model-probe.md. If full multi-role live execution is selected, add an explicit
+  execution mode (for example execution_mode="live") that routes all role nodes through the
+  approved local model, preserves human-confirmation gates, decision/outcome logic, fault
+  injection, and the deterministic default, records model/duration on prompt snapshots and
+  artifacts, and adds a full-workflow script, probe check, and marker-live test that exit 0
+  only when the workflow completes and quality checks pass; keep large output records
+  generated/ignored. Do not claim cloud/provider execution, provider token/cost accounting,
+  or hosted live runs unless actually observed.
 - Phase 8 final verification/publication: after all implementation phases, rerun every
   applicable layer from the final code state — offline tests, probes, gate (exact marker),
   regression compare exits, E2E/Allure report verification, video/GIF media verification,
-  live probe/tests if selected, and Markdown validation. Record the final observed snapshot in
+  live probe/tests/full live workflow if selected, and Markdown validation. Record the final observed snapshot in
   README/evidence/verification, refresh architecture docs with jeff-explore-code-skill, ensure
   committed small assets are current, leave generated results ignored, commit cleanly, and
   report commit hash, remote/push state, and hosted CI/live-smoke status honestly (no remote,
@@ -195,8 +206,8 @@ RULES
 - [ ] Phase 5 UI (if in scope): real local dashboard with real subprocess controls/output, no mocks, committed screenshots.
 - [ ] Phase 5 E2E/Allure (if in scope): Playwright fixture (dedicated port/health/fresh context) + real journeys pass; PNGs + traces attached; offline pytest excludes E2E and reports deselected count; directory + standalone single-file reports browser-verified; Trace Viewer opens from trace attachment; final report includes video result if in scope.
 - [ ] Phase 6 video/GIF (if in scope): real 1080p narrated/subtitled chapters, ffprobe/audio/frame checks pass, SRT/VTT + manifest/index/summary written, silent GIF verified, `--post-only` path works, unrun paths NOT VERIFIED.
-- [ ] Phase 7 live model/eval (only if selected): probe exits 0 on model availability + live role report + labelled good/bad judge calibration; accuracy/latency/CPU-GPU evidence documented; marker-live tests excluded from default offline pytest and reported; deterministic gate remains green; `docs/live-model-probe.md` written; optional live-smoke CI skeleton added; cloud/full live execution and hosted runs marked **NOT VERIFIED**.
-- [ ] Phase 8 final verification/publication: final snapshot rerun from the final tree for offline tests, probes, gate exact marker, regression compare exits, E2E/Allure, video/GIF, live layer when in scope, and Markdown validation; README/evidence/verification/architecture updated with observed results; committed small assets current; working tree clean; commit hash, remote/push state, and hosted CI/live-smoke status reported honestly (any unobserved item **NOT VERIFIED**).
+- [ ] Phase 7 live model/eval (only if selected): probe exits 0 on model availability + live role report + labelled good/bad judge calibration (+ full multi-role live workflow when selected); accuracy/latency/CPU-GPU evidence documented; marker-live tests excluded from default offline pytest and reported; deterministic gate remains green; `docs/live-model-probe.md` written; optional live-smoke CI skeleton added. When full multi-role live execution is selected: all role nodes run through the approved local model, human gates/decisions/faults and deterministic default remain unchanged, snapshots/artifacts record model/duration, the full-workflow script completes with quality checks passed, and its generated record is gitignored. Cloud/provider execution, provider token/cost accounting, and hosted live runs are marked **NOT VERIFIED**.
+- [ ] Phase 8 final verification/publication: final snapshot rerun from the final tree for offline tests, probes, gate exact marker, regression compare exits, E2E/Allure, video/GIF, live layer/full live workflow when in scope, and Markdown validation; README/evidence/verification/architecture updated with observed results; committed small assets current; working tree clean; commit hash, remote/push state, and hosted CI/live-smoke status reported honestly (any unobserved item **NOT VERIFIED**).
 - [ ] Optional UI/E2E/report/video layers ran and were verified only if in scope; otherwise marked not applicable.
 - [ ] README and docs include architecture/status/quick start/limits/reuse/evidence with observed results; scope boundaries are explicit.
 - [ ] CI includes offline tests + probe and applicable smoke job; hosted execution observed or marked **NOT VERIFIED**.

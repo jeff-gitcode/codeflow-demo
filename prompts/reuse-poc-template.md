@@ -22,7 +22,7 @@ TARGET INPUTS
 - Evaluation/evidence goal: <what behavior or failure modes to demonstrate>
 - Existing inputs/outputs/state: <answer/final state | artifacts | events | specs | trace>
 - Constraints: <local-only / approved runtime / resource limits / no network / repo conventions>
-- Evidence scope: <gate only (Level A) | + real UI/E2E/report | + video/GIF | + live model/eval layers>
+- Evidence scope: <gate only (Level A) | + real UI/E2E/report | + video/GIF | + live model/eval layers (including optional full multi-role local live workflow)>
 - Fixtures/data rules: <synthetic/redacted only; no secrets or real PII>
 - Side effects to guard: <read-only | sandbox | temporary state | none>
 - Existing code/tests/docs to preserve: <paths/commands>
