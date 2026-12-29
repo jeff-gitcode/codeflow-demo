@@ -1,7 +1,7 @@
 # Evidence — CodeFlow Workflow POC
 
-- **Specification:** linked CodeFlow product/workflow article (title: linked CodeFlow product/workflow article)
-- **Retrieved:** 2026-12-28 (UTC); direct desktop fetch returned a source host verification page, mobile user-agent fetch returned the article HTML used for extraction.
+- **Specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
+- **Retrieved:** 2026-12-28 (UTC); a source-host verification page blocked the direct fetch, and a mobile user-agent fetch returned the article HTML used for extraction.
 - **Observed environment:** Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0.
 - **Simulation boundary:** deterministic POC; no real LLM/model runtime, network model calls, real file edits, or real Git commits are performed.
 - **Phase 1 update (2026-12-28):** template pack and `starter/` moved to `template/`; unsupported `DEMO_MODE` rejected by config validation; unused `TargetOutput` contract removed; 60 tests now observed.

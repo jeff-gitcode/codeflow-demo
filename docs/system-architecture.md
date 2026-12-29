@@ -1,7 +1,7 @@
 # System Architecture — CodeFlow Workflow POC
 
 - **Date:** 2026-12-28
-- **Specification:** linked CodeFlow product/workflow article — linked CodeFlow product/workflow article
+- **Specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
 - **Repository:** `codeflow-demo` (workspace root `/mnt/d/dev/codeflow-demo`)
 - **Repository state:** local Git repository on `master` with Phase 0 baseline commit `dc2bc09`; no remote configured, so remote/blame/PR history remain unavailable (NOT VERIFIED).
 - **Method:** source reading + targeted symbol search + local test/gate execution + specification (article) section reading, using `jeff-explore-code-skill` conventions.
@@ -22,7 +22,7 @@
 
 | Evidence source | Availability | Notes |
 |---|---|---|
-| Specification article | Available | Direct desktop fetch returned source host verification; mobile user-agent fetch returned full article HTML; extracted from `js_content` on 2026-12-28 |
+| Specification article | Available | Direct fetch returned a source-host verification page; mobile user-agent fetch returned full article HTML; extracted from `js_content` on 2026-12-28 |
 | Repository source | Available | All files under `src/`, `evals/`, `tests/`, `scripts/`, `data/`, `docs/` inspected |
 | Git history/blame/PRs | Local Git available; remote/PRs unavailable | Local `master` history exists from Phase 0 baseline; no remote or pre-baseline history |
 | CodeGraph/GitNexus | Not available in this workspace | Targeted `rg`/symbol search and direct reads used; no CodeGraph-derived call graph claimed |

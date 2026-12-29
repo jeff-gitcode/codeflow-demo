@@ -1,6 +1,6 @@
 # Lessons Learned — CodeFlow Workflow POC
 
-1. **source host article access:** direct GET returned a verification page; a mobile user-agent fetch returned the full article. Record the retrieval method and date for provenance.
+1. **Article access:** direct GET returned a verification page; a mobile user-agent fetch returned the full article. Record the retrieval method and date for provenance.
 2. **Scoped simulation is safer than pretending:** the article describes a full AI/desktop product; the POC keeps the verifiable orchestration invariants (clarification, human gates, rework, spec approval, evidence) and labels role outputs as deterministic simulation.
 3. **State transitions need explicit tests:** during implementation, `reject_current` re-executed a node but needed an explicit `SessionState.WAITING_CONFIRMATION` update; a unit test now covers rejection/re-run while waiting.
 4. **Human gates are easy to accidentally bypass:** start requires resolved clarification cards plus the exact phrase `确认启动 Super Agent`; tests cover both failure modes and invalid skip-node configuration.

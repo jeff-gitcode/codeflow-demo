@@ -1,8 +1,7 @@
 # Input Requirements — CodeFlow Workflow POC
 
-- **Source URL:** linked CodeFlow product/workflow article
-- **Source title:** linked CodeFlow product/workflow article
-- **Retrieved:** 2026-12-28 (UTC). Direct desktop fetch returned a source host verification page; a mobile user-agent fetch returned the article HTML, from which the `js_content` body was extracted.
+- **Source reference:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
+- **Retrieved:** 2026-12-28 (UTC). A source-host verification page blocked the direct fetch; a mobile user-agent fetch returned the article HTML, from which the `js_content` body was extracted.
 - **Goal:** build a small, deterministic, local POC of the article's core AI-native delivery workflow: requirement clarification, explicit start gate, five-role workflow, human confirmation/rework gates, specification approval rules, and verifiable run evidence.
 - **Users:** developers/reviewers evaluating whether a human-gated multi-role workflow can be modeled and verified locally without real model calls.
 - **Primary demo path:** create a requirement session → resolve clarification cards → explicitly confirm start → execute PM/Tech/Review/E2E/Delivery workflow → handle human gates/rework → inspect artifacts, evidence, quality coverage, and git-authorization outcome.

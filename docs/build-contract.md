@@ -1,7 +1,7 @@
 # Build Contract — CodeFlow Workflow POC
 
 - **Repository:** `codeflow-demo` (target root)
-- **Source specification:** linked CodeFlow product/workflow article
+- **Source specification:** linked CodeFlow product/workflow article (URL and title intentionally omitted from this repository).
 - **POC type:** local deterministic CLI/API workflow simulator (article-inspired, not a real LLM/desktop product)
 - **Evidence scope:** Level B implemented: deterministic gate + real Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence (Phase 5) + narrated/subtitled journey video/GIF evidence (Phase 6) + optional local Ollama live model/judge layer (Phase 7).
 - **Reference-parity plan:** [gap analysis](gap-analysis-reference-parity.md) · [implementation plan](implementation-plan.md); D-01 Level B approved 2026-12-28 after Level A baseline; D-02 pack move to `template/` completed in Phase 1.

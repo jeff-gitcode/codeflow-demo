@@ -2,7 +2,7 @@
 
 A local, deterministic proof-of-concept of the human-gated five-role delivery workflow described in the source specification:
 
-- **Source article:** [linked CodeFlow product/workflow article](linked CodeFlow product/workflow article)
+- **Source specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
 - **Scope:** requirement clarification + explicit start gate + five-role workflow + rework/return/retry + Git authorization condition + specification approval/scope rules + artifact/evidence/quality metrics, implemented as a deterministic CLI/API simulator.
 - **Simulation boundary:** no real LLM/model calls, no real file edits or Git commits, no desktop/mobile UI. Role outputs and prompt snapshots are deterministic POC artifacts (`deterministic-simulator`).
 

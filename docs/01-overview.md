@@ -1,6 +1,6 @@
 # 01 — Overview
 
-CodeFlow Workflow POC is a deterministic, local Python implementation of the core delivery workflow described in the linked source host article:
+CodeFlow Workflow POC is a deterministic, local Python implementation of the core delivery workflow described in the linked CodeFlow article:
 
 - Requirement session with clarification cards and requirement card.
 - Explicit human start gate (`确认启动 Super Agent`).
