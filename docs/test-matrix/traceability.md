@@ -1,6 +1,6 @@
 # Requirement → Journey → Test → Evidence Traceability
 
-- **Scope:** deterministic Level A POC (gate-only evidence); no UI/browser E2E/report/video/live-model layers are in scope (see `docs/build-contract.md` and `docs/gap-analysis-reference-parity.md`).
+- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard, Playwright browser E2E, and Allure/screenshot/trace evidence. Level B Phase 6 video/GIF and Phase 7 live-model/eval layers remain pending (see `docs/build-contract.md` and `docs/gap-analysis-reference-parity.md`).
 - **Last updated:** 2026-12-28 (Phase 2 documentation structure).
 
 ## Journey and acceptance matrix
@@ -15,6 +15,17 @@
 | [UJ-006 — Spec approval](../user-journeys/UJ-006-spec-approval.md) | FR-09, FR-10 | [AC-006.1–006.3](../acceptance-criteria/UJ-006-spec-approval.md) | S6, S7 | `tests/test_specs.py` (7 tests) | `python -m codeflow_poc specs`; `SpecLibrary` API | `docs/evidence.md`; scenario S6/S7 |
 | [UJ-007 — Fault/regression](../user-journeys/UJ-007-fault-regression.md) | FR-11; gate/regression contract | [AC-007.1–007.3](../acceptance-criteria/UJ-007-fault-regression.md) | S1 negative control | `tests/test_compare.py` (5); `tests/test_engine.py::test_fault_missing_test_evidence_marks_quality_missing`, `test_unknown_fault_raises`; `evals/test_e2e.py::test_negative_control_missing_test_evidence_fails` | `scripts/prepare_regression_demo.py`; `scripts/compare_runs.py` | `docs/evidence.md` regression rows; `docs/gate-report.md` |
 | [UJ-008 — Skip/terminate](../user-journeys/UJ-008-skip-terminate.md) | FR-08 | [AC-008.1–008.3](../acceptance-criteria/UJ-008-skip-terminate.md) | S9, S10 | `tests/test_engine.py::test_skip_node_marks_skipped_and_completes`, `test_confirm_start_rejects_invalid_skip_nodes`, `test_terminate_marks_current_node_failed_and_preserves_artifacts`; `tests/test_quality.py::test_quality_coverage_after_termination_reports_gate_failed` | scenario suite | `docs/evidence.md`; scenario S9/S10 |
+
+## Real browser E2E journeys (Level B Phase 5)
+
+Plan and detailed acceptance criteria: [`docs/user-journey-e2e-plan.md`](../user-journey-e2e-plan.md). Observed command: `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` → `4 passed in 83.13s`; Allure results 4/4 passed; reports browser-verified; Playwright Trace Viewer opened.
+
+| E2E journey | Dashboard surface / real subprocesses | Playwright test | Evidence |
+|---|---|---|---|
+| E2E-UJ-001 readiness | Journey runner: Run target probe; Evidence & specs: Run specs CLI | `tests/e2e/journeys/test_e2e_uj_001_readiness_real.py::test_e2e_uj_001_readiness_and_specs_real` | 3 PNGs + Playwright trace + Allure passed |
+| E2E-UJ-002 workflow demos | Journey runner: Run happy-path demo / Run fault demo | `tests/e2e/journeys/test_e2e_uj_002_workflow_demo_real.py::test_e2e_uj_002_happy_and_fault_demo_real` | 2 PNGs + Playwright trace + Allure passed |
+| E2E-UJ-003 gate/metrics/evidence | Journey runner: Run full deterministic gate; Runs & metrics; Evidence & specs | `tests/e2e/journeys/test_e2e_uj_003_gate_metrics_real.py::test_e2e_uj_003_gate_and_metrics_real` | 3 PNGs + Playwright trace + Allure passed |
+| E2E-UJ-004 regression compare | Regression compare: Compare baseline vs faulted / reverted | `tests/e2e/journeys/test_e2e_uj_004_regression_compare_real.py::test_e2e_uj_004_regression_compare_real` | 2 PNGs + Playwright trace + Allure passed |
 
 ## Requirement traceability (summary)
 
@@ -42,22 +53,26 @@
 | Unit/API tests | `tests/` 10 files | 52 |
 | Deterministic scenarios | `evals/test_e2e.py` | 11 scenarios + 1 negative control |
 | Smoke | `evals/test_smoke.py` | 1 |
-| **Total collected/observed** | 12 test files | **65** |
+| **Offline collected/observed** | 12 test files | **65** |
+| Real browser E2E (marker `e2e`, excluded default offline run) | `tests/e2e/journeys/` 4 files | 4 |
 
 ## Verification commands and observed results
 
 | Command | Observed result | Evidence |
 |---|---|---|
-| `uv run pytest -q` | `65 passed`; exit 0 | `docs/evidence.md` |
+| `uv run pytest -q` | `65 passed, 4 deselected`; exit 0 | `docs/evidence.md` |
 | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `11/11` suite; final line `== all demo gates passed ==` | `docs/evidence.md`, `docs/gate-report.md` |
 | `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
 | Compare faulted / reverted | exit 1 (`S1 pass_to_fail`) / exit 0 (`OK: no regression`) | `docs/evidence.md` |
 | `uv run python -m codeflow_poc demo` | completed; quality all passed; artifacts 5; prompt snapshots 5; events 30; token usage not measured | `docs/evidence.md` |
+| `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit 0 | `docs/evidence.md`, `docs/user-journey-e2e-plan.md` |
+| `uv run python scripts/generate_allure_report.py` + `verify_allure_report.py` | 4/4 Allure results; single/HTTP report verified; trace viewer opened | `docs/evidence.md`, `assets/screenshots/` |
 
 ## Notes
 
-- UI/browser E2E/Allure/video/GIF and live model/evaluation layers are **not present** in Level A; they are tracked in `docs/gap-analysis-reference-parity.md` and `docs/implementation-plan.md` as conditional Level B work.
+- Level B Phase 5 UI/browser E2E/Allure evidence is implemented and verified above; Phase 6 video/GIF and Phase 7 live-model/evaluation layers remain pending and are tracked in `docs/implementation-plan.md`.
 - The `docs/user-journeys/` and `docs/acceptance-criteria/` files are the dedicated per-journey artifacts; `docs/system-architecture.md` Part III provides the architecture-level journey summaries.
 - All evidence claims must remain observed results; unexecuted/out-of-scope items require `NOT VERIFIED`.
+- Default `uv run pytest -q` excludes the 4 marker-`e2e` browser journeys; run `-m e2e tests/e2e -q` explicitly for real UI E2E.
 - Small retained snapshot evidence: [`results/retained/README.md`](../../results/retained/README.md). CI jobs: `offline` and `deterministic-gate` (`.github/workflows/ci.yml`); hosted execution remains `NOT VERIFIED`.

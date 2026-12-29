@@ -8,7 +8,7 @@
 | Offline dependency | None | Standard library runtime only |
 | Model runtime | Not used | No Ollama/cloud/API calls; `token_usage=not_measured` |
 | Network at test time | Not required | Tests/scenarios run offline after dependency sync |
-| Test run time | `65 passed in 7.37s` | Single local run |
-| Gate run time | `65 passed in 8.11s` (gate test step) | Gate also ran probe + 11 scenarios |
+| Test run time | `65 passed, 4 deselected in 11.59s` | Single local run |
+| Gate run time | `65 passed, 4 deselected in 11.67s` (gate test step) | Gate also ran probe + 11 scenarios |
 
 Limits: native Windows, CPU-only variants, minimum RAM/VRAM, hosted CI, and model-backed variants are **NOT VERIFIED**.

@@ -34,14 +34,17 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 
 | Gate / check | Observed result | Status |
 |---|---|---|
-| Offline + scenario tests (`uv run pytest -q`) | `65 passed in 7.37s` | PASS |
+| Offline + scenario tests (`uv run pytest -q`) | `65 passed, 4 deselected in 11.59s` | PASS |
 | Scenario suite (`evals/` S1–S11 + negative control + smoke) | 11/11 scenarios; negative control fails S1 with fault; smoke passes | PASS |
 | Target probe (`scripts/probe_target.py`) | `3/3 checks passed` | PASS |
 | One-command gate (`scripts/run_evals.sh`) | exit `0`; final line `== all demo gates passed ==`; suite 11/11 | PASS |
 | Regression compare | faulted `10/11` exit `1` (`S1` pass→fail); reverted `11/11` exit `0` | PASS |
 | CLI demo (`python -m codeflow_poc demo`) | completed; quality all passed; 5 artifacts; 5 prompt snapshots; 30 events; token usage `not_measured` | PASS |
+| Real UI dashboard (`ui/app.py`, Streamlit) | real controls exercised by 4 Playwright journeys | PASS |
+| Real Playwright E2E (`JOURNEY_ALLURE_DIR=... uv run pytest -m e2e tests/e2e -q`) | `4 passed in 83.13s` | PASS |
+| Allure 3 report + trace viewer | `4 passed (100% of all tests)`; single-file + HTTP report verified; Playwright Trace Viewer opened | PASS |
 | Hosted GitHub Actions CI | workflow skeleton only; no hosted run observed | **NOT VERIFIED** |
-| UI/E2E/report/video/GIF, real model runtime, real file/Git ops | out of scope for this POC | NOT APPLICABLE |
+| Journey video/GIF (Phase 6), live model runtime/eval layers (Phase 7), real file/Git ops | pending / out of scope | NOT VERIFIED / PENDING |
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
 
@@ -53,7 +56,8 @@ Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-repor
 | Python | 3.12+ required; 3.14.4 verified | `.python-version` = `3.14` |
 | uv | 0.11.7 verified | `uv sync` creates `.venv` and installs dev deps |
 | pytest | 9.2.0 | Installed via `[dependency-groups] dev` |
-| Model runtime | Not required | Deterministic local simulator only |
+| Model runtime | Not required for Phases 0–5 | Deterministic local simulator only; live-model Phase 7 pending |
+| Browser/report tooling | Playwright 1.66.1 + Chromium; Allure 3.34.1 CLI; ffmpeg/ffprobe/edge-tts (Phase 6) | Verified locally; dev dependencies in `pyproject.toml` |
 
 ## Quick start
 
@@ -65,6 +69,18 @@ uv run python -m codeflow_poc demo
 uv run pytest -q
 uv run python scripts/probe_target.py
 RESULTS_DIR=results/final bash scripts/run_evals.sh
+```
+
+Level B UI / E2E / Allure evidence:
+
+```bash
+# Real Streamlit Journey Verification Dashboard
+uv run streamlit run ui/app.py
+
+# Real browser E2E journeys + Allure results
+JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q
+uv run python scripts/generate_allure_report.py
+uv run python scripts/verify_allure_report.py
 ```
 
 Regression demo:
@@ -88,14 +104,53 @@ uv run python -m codeflow_poc demo --fault missing_test_evidence
 
 Observed locally:
 
-- `uv run pytest -q` → `65 passed in 7.37s` (exit 0)
+- `uv run pytest -q` → `65 passed, 4 deselected in 11.59s` (exit 0)
 - `uv run python scripts/probe_target.py` → `target probe: 3/3 checks passed` (exit 0)
 - `RESULTS_DIR=results/final bash scripts/run_evals.sh` → gate exit 0, scenario suite `11/11`, final line `== all demo gates passed ==`
+- `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` → `4 passed in 83.13s`
+- `uv run python scripts/generate_allure_report.py` → Allure results `4/4 passed`; directory + single-file reports generated
+- `uv run python scripts/verify_allure_report.py` → single-file and HTTP reports show `4 passed (100% of all tests)`; Playwright Trace Viewer opens from the trace attachment
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
 The CI workflow `.github/workflows/ci.yml` has two jobs on dispatch/push/pull request: `offline` (sync, pytest, target probe) and `deterministic-gate` (one-command gate and upload of `results/final/run_export.json`). Hosted GitHub Actions execution is **NOT VERIFIED** because no hosted run has been observed. UI/E2E, report, video/GIF, and live-model jobs are out of scope for the current Level A decision and are not in this workflow.
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
+
+## Web UI (Streamlit Journey Verification Dashboard)
+
+`ui/app.py` is a real local dashboard over the deterministic POC: every button invokes a real local subprocess and displays the actual output; no mocked responses are used.
+
+```bash
+uv run streamlit run ui/app.py        # http://localhost:8501
+```
+
+- **Journey runner** — `Run target probe`, `Run happy-path demo`, `Run fault demo`, `Run scenario suite`, `Run full deterministic gate`.
+- **Runs & metrics** — reads real `results/final/run_export.json` metrics/scenario rows and live `SpecLibrary` catalog counts.
+- **Evidence & specs** — runs the specs CLI and lists retained evidence snapshots (`results/retained/`).
+- **Regression compare** — prepares real exports and runs baseline-vs-faulted/reverted comparisons with observed exit codes.
+
+![CodeFlow Journey Verification Dashboard](assets/screenshots/dashboard-overview.png)
+
+The Playwright E2E fixture starts this dashboard on port `8511` (overridable with `JOURNEY_UI_PORT`) and drives the real UI (`tests/e2e/conftest.py`). Watch: [`workflow-demo-fault.png`](assets/screenshots/workflow-demo-fault.png), [`runs-and-metrics.png`](assets/screenshots/runs-and-metrics.png), [`regression-faulted-compare.png`](assets/screenshots/regression-faulted-compare.png).
+
+## Real E2E, Allure 3 and evidence
+
+```bash
+# Real Playwright E2E journeys (4 tests; marker e2e is excluded from default offline pytest)
+JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q
+# Generate directory + standalone single-file Allure reports and browser-verify trace viewer
+uv run python scripts/generate_allure_report.py
+uv run python scripts/verify_allure_report.py
+```
+
+- **Observed:** `4 passed in 83.13s`; Allure results `4/4 passed`; single-file report (`file://`) and HTTP directory report both show `4 passed (100% of all tests)`; `Open Playwright Trace` viewer launched via `trace.playwright.dev` with real recorded actions.
+- **Generated artifacts (ignored):** `results/journey-video/allure-results/`, `results/journey-video/allure-report/`, `results/journey-video/allure-report-single.html`, `results/journey-video/e2e-screenshots/`.
+- **Committed verification screenshots:** `assets/screenshots/allure-report-verification.png`, `allure-report-directory-verification.png`, `allure-trace-verification.png`.
+- **Plan & AC:** [`docs/user-journey-e2e-plan.md`](docs/user-journey-e2e-plan.md); consolidated mapping in [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
+
+![Allure report verification](assets/screenshots/allure-report-verification.png)
+
+![Playwright Trace Viewer verification](assets/screenshots/allure-trace-verification.png)
 
 ## How it works
 
@@ -122,10 +177,10 @@ Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`
 
 ## Scope and not-applicable layers
 
-- **Decision (D-01, `docs/build-contract.md`):** current target is **Level A — gate-only deterministic POC**. Level B (UI/E2E/report/video/live models) is deferred pending a separate scope decision.
-- **In scope:** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence.
-- **Not applicable / out of scope:** UI/dashboard, browser E2E/Playwright, Allure report/screenshots/traces, walkthrough video/GIF, live model/provider calls and token/cost accounting, desktop/mobile UI, shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
-- These omissions are recorded as accepted Level A scope in [`docs/build-contract.md`](docs/build-contract.md), with gap IDs and conditional implementation phases in [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md) and [`docs/implementation-plan.md`](docs/implementation-plan.md).
+- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phase 5 — local Streamlit dashboard + Playwright E2E + Allure report/screenshot/trace evidence — is implemented; Phase 6 video/GIF and Phase 7 live model/eval layers are pending.
+- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence.
+- **Pending / out of scope:** walkthrough video/GIF (Phase 6), live model/provider calls and token/cost accounting (Phase 7), desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
+- Scope decisions and phases are recorded in [`docs/build-contract.md`](docs/build-contract.md), [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md), and [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## Use this template for your own POC
 
@@ -166,13 +221,19 @@ codeflow-demo/
   src/codeflow_poc/
     engine.py  workflows.py  clarifications.py  specs.py
     quality.py  faults.py  compare.py  demo.py  cli.py  config.py
+    allure_evidence.py  evidence_tools.py
+  ui/app.py                         # real Streamlit Journey Verification Dashboard
   evals/                            # scenarios S1-S11, adapter, checks, runner, tests
   tests/                            # 52 unit/API tests
+  tests/e2e/                        # 4 real Playwright journeys + Streamlit fixture
   scripts/                          # probe, gate, suite export, regression prep/compare
+    generate_allure_report.py  verify_allure_report.py
+  assets/screenshots/               # committed UI/report/trace verification screenshots
   docs/                             # requirements, build contract, evidence, training, architecture
     user-journeys/                  # UJ-001 through UJ-008
     acceptance-criteria/            # AC files paired with journey docs
     test-matrix/traceability.md     # requirement → journey → test → evidence
+    user-journey-e2e-plan.md        # Level B E2E journeys / acceptance / evidence
     system-architecture.md
   prompts/generate-system-architecture.md
   results/retained/                 # small committed evidence snapshots (run export + regression JSONs)
@@ -185,9 +246,11 @@ codeflow-demo/
 
 ## Limits, risks, and NOT VERIFIED items
 
-- Real model/provider execution (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), AI-generated code/artifacts, and token/cost accounting are **NOT VERIFIED** / out of scope.
+- Real model/provider execution (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), AI-generated code/artifacts, and token/cost accounting are pending Phase 7 / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
-- Real file edits, real Git commits/rollback, UI/browser E2E/Allure report/video/GIF are out of scope.
+- Real file edits and real Git commits/rollback are out of scope.
+- Journey video/GIF evidence is pending Phase 6 / **NOT VERIFIED**.
+- Playwright Trace Viewer popup uses `trace.playwright.dev` and needs network; local E2E/Allure verification succeeded in this environment.
 - POC state is in-memory; no persistence layer.
 - Local Git baseline exists on `master`; no remote is configured and no push has been performed.
 - Hosted CI remains **NOT VERIFIED** until a real workflow run is observed.
@@ -200,6 +263,7 @@ codeflow-demo/
 - Journeys & acceptance: [Test matrix](docs/test-matrix/traceability.md) · User journeys: [UJ-001](docs/user-journeys/UJ-001-install-specs.md) · [UJ-002](docs/user-journeys/UJ-002-clarify-start.md) · [UJ-003](docs/user-journeys/UJ-003-happy-delivery.md) · [UJ-004](docs/user-journeys/UJ-004-rework-return.md) · [UJ-005](docs/user-journeys/UJ-005-git-authorization.md) · [UJ-006](docs/user-journeys/UJ-006-spec-approval.md) · [UJ-007](docs/user-journeys/UJ-007-fault-regression.md) · [UJ-008](docs/user-journeys/UJ-008-skip-terminate.md)
 - Acceptance criteria: [AC-001](docs/acceptance-criteria/UJ-001-install-specs.md) · [AC-002](docs/acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](docs/acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](docs/acceptance-criteria/UJ-004-rework-return.md) · [AC-005](docs/acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](docs/acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](docs/acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](docs/acceptance-criteria/UJ-008-skip-terminate.md)
 - [System architecture (Parts I–IV)](docs/system-architecture.md)
+- [E2E plan & acceptance](docs/user-journey-e2e-plan.md)
 - [Evidence](docs/evidence.md) · [Retained evidence snapshots](results/retained/README.md) · [Gate report](docs/gate-report.md) · [Verification matrix](docs/verification.md) · [Demo runbook](docs/demo-runbook.md)
 - Training docs: [01 Overview](docs/01-overview.md) · [02 Prerequisites](docs/02-prerequisites.md) · [03 Architecture](docs/03-architecture.md) · [04 Installation](docs/04-installation.md) · [05 User guide](docs/05-user-guide.md) · [06 Demo scenarios](docs/06-demo-scenarios.md) · [07 Hands-on labs](docs/07-hands-on-labs.md) · [08 Verification](docs/08-verification.md) · [09 Troubleshooting](docs/09-troubleshooting.md) · [10 FAQ](docs/10-faq.md) · [11 Quality checklist](docs/11-quality-checklist.md)
 - Spec/plan docs: [POC plan](docs/poc-plan.md) · [Current state spec](docs/current-state-spec.md) · [Target state spec](docs/target-state-spec.md) · [Implementation prompt](docs/implementation-prompt.md) · [Framework notes](docs/framework-notes.md) · [Runtime probe](docs/runtime-probe.md) · [Lessons learned](docs/lessons-learned.md) · [Experience](docs/experience.md)

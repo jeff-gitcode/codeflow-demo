@@ -8,17 +8,18 @@
 - **Phase 2 update (2026-12-28):** dedicated UJ-001–UJ-008 and acceptance-criteria docs plus test-matrix traceability added; README and system architecture expanded with scope/use/verification/module details. Markdown validation: 62 files, 0 problems. Gate rerun: 60 passed in 1.40s, probe 3/3, scenarios 11/11, exit 0.
 - **Phase 3 update (2026-12-28):** added reusable prompt pack (`prompts/reuse-poc-template.md`, `generate-docs.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`) and plugin/skill bundle (`plugins/jeff-codeflow-poc-template/`, `.claude-plugin/marketplace.json`). Markdown validation: 71 files, 0 problems. `claude plugin validate .claude-plugin/marketplace.json --strict` and `claude plugin validate plugins/jeff-codeflow-poc-template --strict` passed; gate remained exit 0 (60 passed in 1.32s, probe 3/3, scenarios 11/11).
 - **Phase 4 update (2026-12-28):** added retained small evidence snapshots under `results/retained/` (`run_export.json`, regression baseline/faulted/reverted JSONs, README); added `tests/test_docs.py` (2 tests) and `tests/test_manifests.py` (3 tests); expanded CI to `offline` + `deterministic-gate` jobs with run-export artifact upload. Markdown validation: 72 files, 0 problems. `uv run pytest -q`: 65 passed in 7.37s; gate: 65 passed in 8.11s, probe 3/3, scenarios 11/11, exit 0.
+- **Phase 5 update (2026-12-28):** Level B Phase 5 implemented: Streamlit Journey Verification Dashboard (`ui/app.py`), 4 real Playwright browser journeys (`tests/e2e/`), Allure evidence writer/report scripts, browser report/trace verification, committed screenshots under `assets/screenshots/`. Observed: E2E `4 passed in 83.13s`; Allure results 4/4 passed; single-file + HTTP report browser-verified `4 passed (100% of all tests)`; Playwright Trace Viewer opened; Markdown validation 73 files, 0 problems; offline pytest `65 passed, 4 deselected in 11.59s`; gate exit 0 (65 passed, 4 deselected in 11.67s; probe 3/3; scenarios 11/11).
 
 ## Observed commands and results
 
 | Check | Command | Observed result |
 |---|---|---|
 | Dependency sync | `uv sync` | Exit `0`; built package `codeflow-poc 0.1.0`; installed pytest and dependencies |
-| Offline + scenario tests | `uv run pytest -q` | `65 passed in 7.37s`; exit `0` |
-| Collected test count | `uv run pytest --collect-only -q` | `65 tests collected` (12 e2e param/negative entries, 1 smoke, 52 unit/API tests) |
+| Offline + scenario tests | `uv run pytest -q` | `65 passed, 4 deselected in 11.59s`; exit `0` |
+| Collected test count | `uv run pytest --collect-only -q` | `69 tests collected` (65 offline: 12 e2e param/negative entries, 1 smoke, 52 unit/API tests; plus 4 Playwright E2E journeys, 4 deselected by default) |
 | Target readiness probe | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit `0` |
 | One-command gate | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | Exit `0`; final line `== all demo gates passed ==` |
-| Gate offline step | inside gate | `65 passed in 8.11s` |
+| Gate offline step | inside gate | `65 passed, 4 deselected in 11.67s` |
 | Gate probe step | inside gate | `target probe: 3/3 checks passed` |
 | Gate scenario step | inside gate | `11/11 passed`; export `results/final/run_export.json` |
 | Regression exports | `uv run python scripts/prepare_regression_demo.py` | `baseline: 11/11 passed`, `faulted: 10/11 passed`, `reverted: 11/11 passed`; exit `0` |
@@ -26,6 +27,9 @@
 | Reverted compare | `uv run python scripts/compare_runs.py results/regression-demo/baseline.json results/regression-demo/reverted.json` | `OK: no regression (tolerance=0.05)`; exit `0` |
 | CLI demo | `uv run python -m codeflow_poc demo` | Exit `0`; `status=completed`; `quality=gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`; `artifacts=5`; `prompt_snapshots=5`; `events=30`; `token_usage=not_measured (deterministic simulator; no model calls)` |
 | CLI specs | `uv run python -m codeflow_poc specs` | Exit `0`; `constraints=8`, `architecture=3`, `product=0`; `active=[]`; `pending_empty=11` |
+| Real Playwright E2E | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit `0`; 4 journey result JSONs + screenshots + Playwright traces |
+| Allure report generation | `uv run python scripts/generate_allure_report.py` | `allure results summary: {'total': 4, 'passed': 4, 'failed': 0, 'broken': 0, 'skipped': 0}`; directory report generated; single-file HTML 20,142,832 bytes; exit `0` |
+| Allure report/trace browser verification | `uv run python scripts/verify_allure_report.py` | single-file + HTTP directory reports show `4 passed (100% of all tests)`; Playwright Trace Viewer opened from trace attachment with real recorded actions; exit `0` |
 
 ## Test inventory
 
@@ -43,7 +47,8 @@
 | `tests/test_config.py` | 3 | Environment-driven settings |
 | `tests/test_docs.py` | 2 | Markdown link/table/fence/placeholder validation and required docs |
 | `tests/test_manifests.py` | 3 | Marketplace/plugin manifests and retained evidence snapshots |
-| **Total** | **65** | |
+| **Offline total** | 10 files | **65** |
+| Real browser E2E (marker `e2e`, excluded from default offline run) | `tests/e2e/journeys/` 4 files | 4 |
 
 ## NOT VERIFIED / not applicable
 

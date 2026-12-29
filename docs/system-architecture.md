@@ -24,7 +24,7 @@
 |---|---|---|
 | Specification article | Available | Direct desktop fetch returned source host verification; mobile user-agent fetch returned full article HTML; extracted from `js_content` on 2026-12-28 |
 | Repository source | Available | All files under `src/`, `evals/`, `tests/`, `scripts/`, `data/`, `docs/` inspected |
-| Git history/blame/PRs | Unavailable | Workspace is not a Git repository; no commit/branch/PR history could be verified |
+| Git history/blame/PRs | Local Git available; remote/PRs unavailable | Local `master` history exists from Phase 0 baseline; no remote or pre-baseline history |
 | CodeGraph/GitNexus | Not available in this workspace | Targeted `rg`/symbol search and direct reads used; no CodeGraph-derived call graph claimed |
 | Runtime evidence | Available | Local tests, probe, gate, regression compare, CLI outputs recorded in `docs/evidence.md` |
 | Model/runtime evidence | Not applicable | POC is a deterministic simulator; no model calls made |
@@ -58,6 +58,9 @@ flowchart LR
     Qual --> Engine
     Evals["evals.scenarios / runner / checks"] --> Scen
     Scripts["scripts probe / gate / regression"] --> Evals
+    UI["Streamlit dashboard ui/app.py"] --> Scripts
+    E2E["Playwright journeys tests/e2e"] --> UI
+    E2E --> Allure["Allure results/report + screenshots"]
     Tests["tests/ unit/API tests"] --> Engine
 ```
 
@@ -75,6 +78,9 @@ flowchart LR
 | `src/codeflow_poc/compare.py` | 61 | Run-record regression diff | `compare_records` (`:8`) |
 | `src/codeflow_poc/demo.py` | 33 | Article-inspired happy-path driver | `drive_happy_flow` (`:14`), `run_example` (`:26`) |
 | `src/codeflow_poc/cli.py` | 75 | `demo` / `specs` CLI subcommands | `_demo` (`:14`), `_specs` (`:38`), `main` (`:53`) |
+| `src/codeflow_poc/evidence_tools.py` | 82 | Real subprocess/env helpers, regression path preparation, Git/retained-evidence helpers | `clean_env` (`:14`), `run_command` (`:23`), `ensure_regression_runs` (`:56`), `repo_git_info` (`:67`) |
+| `src/codeflow_poc/allure_evidence.py` | 213 | Allure 3 result writer, trace attachment MIME, report generation/summarization | `AllureCase` (`:36`), `summarize_results` (`:164`), `allure_generate` (`:178`), `allure_generate_single_file` (`:194`) |
+| `ui/app.py` | 292 | Real Streamlit Journey Verification Dashboard (real subprocess controls, runs/metrics, evidence/specs, regression compare) | `_run_action` (`:52`), `_render_actions` (`:77`) |
 | `evals/scenarios.py` | 142 | Scenarios S1–S11 | `Scenario` (`:9`), `all_scenarios` (`:134`), `by_id` (`:138`) |
 | `evals/adapter.py` | 294 | Scenario-to-engine adapter and exact summary outputs | `EvaluationCase` (`:39`), `run_scenario` (`:275`), `make_case_for` (`:283`) |
 | `evals/checks.py` | 32 | Exact-output check | `CheckResult` (`:11`), `evaluate_case` (`:17`) |
@@ -86,7 +92,10 @@ flowchart LR
 | `scripts/prepare_regression_demo.py` | 35 | Baseline/faulted/reverted export creation | `main` (`:17`) |
 | `scripts/compare_runs.py` | 40 | Regression compare CLI with exit codes | `main` (`:18`) |
 | `scripts/run_evals.sh` | 22 | One-command gate | Shell script (`:1-22`) |
+| `scripts/generate_allure_report.py` | 40 | Generate Allure directory + single-file reports | `main` (`:20`) |
+| `scripts/verify_allure_report.py` | 101 | Browser-verify reports and Playwright Trace Viewer | `_QuietHandler` (`:23`), `_open_results_and_first_test` (`:28`), `main` (`:37`) |
 | `tests/` | 796 | Unit/API tests (52 tests) | See `docs/traceability.md` |
+| `tests/e2e/` | 351 | Streamlit+Playwright fixture + 4 real browser journeys (marker `e2e`) | `dashboard_url` (`conftest.py:37`), `browser` (`:74`), 4 journey test functions |
 | `data/roles.json` | — | Five deterministic role definitions | `product_manager` (`:2`), `tech_expert` (`:15`), `review_expert` (`:28`), `e2e_expert` (`:41`), `delivery_expert` (`:54`) |
 | `data/workflow_general_ai_team.json` | — | Built-in workflow nodes/edges | `start` (`:10`), `requirement_analysis` (`:16`), `development` (`:24`), `code_review` (`:32`), `integration_test` (`:41`), `git_commit_authorization` (`:50`), `delivery_closure` (`:61`), `end` (`:69`) |
 | `data/spec_catalog.json` | 13 | 8 constraint + 3 architecture default docs | Entries `:2-12` (all empty/pending initially) |
@@ -102,6 +111,9 @@ flowchart LR
 | `WorkflowRegistry` | Python API | `src/codeflow_poc/workflows.py:147` |
 | `evals.runner.run_suite` | Scenario runner | `evals/runner.py:16` → `evals.adapter.make_case_for` (`evals/adapter.py:283`) → `run_scenario` (`:275`) |
 | `scripts/run_evals.sh` | Gate | Calls pytest, `probe_target.py`, `run_suite.py` (`scripts/run_evals.sh:1-22`) |
+| `uv run streamlit run ui/app.py` | Real UI | Streamlit Journey Verification Dashboard with real subprocess controls |
+| `JOURNEY_ALLURE_DIR=... uv run pytest -m e2e tests/e2e -q` | Browser E2E | 4 real Playwright journeys (`tests/e2e/journeys/`) |
+| `uv run python scripts/generate_allure_report.py` / `verify_allure_report.py` | Report evidence | Allure directory + single-file reports; browser/trace verification |
 
 ### 5.1 Happy-path call chain
 
@@ -158,6 +170,23 @@ scripts/run_evals.sh
        -> evals.runner.run_suite (all S1–S11)
 ```
 
+### 5.3 Level B UI / E2E / Allure flow
+
+```mermaid
+flowchart LR
+    S["tests/e2e/conftest.py"] -->|starts headless Streamlit :8511| UI["ui/app.py dashboard"]
+    T["tests/e2e/journeys/test_e2e_uj_*.py"] -->|Playwright real clicks| UI
+    UI -->|real subprocesses| C["probe_target.py / demo / run_evals.sh / compare_runs.py"]
+    C --> OUT["actual stdout/exit code rendered in dashboard"]
+    T --> ALLURE["AllureCase JSON + PNG screenshots + Playwright trace"]
+    ALLURE --> REPORT["Allure directory + single-file HTML"]
+    REPORT --> VERIFY["verify_allure_report.py: browser + trace viewer check"]
+```
+
+- Fixture `tests/e2e/conftest.py` starts the dashboard with `DEMO_MODE=deterministic` and prepares regression exports (`ensure_regression_runs`).
+- Each journey opens the real UI, clicks real buttons, waits for visible observed output, captures PNG screenshots/trace, and writes an `AllureCase` result (`src/codeflow_poc/allure_evidence.py:36`).
+- `scripts/generate_allure_report.py` writes directory + single-file reports; `scripts/verify_allure_report.py` opens both in Chromium and clicks the trace attachment opener to verify the Playwright Trace Viewer.
+
 ## 6. Run lifecycle and failure handling
 
 Session states: `clarifying` → `ready` → `running` ↔ `waiting_confirmation` → `completed` or `terminated` (`src/codeflow_poc/engine.py:38`). Node states: `pending`, `running`, `waiting_confirmation`, `completed`, `failed`, `cancelled`, `skipped` (`engine.py:28`).
@@ -205,16 +234,17 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 
 ## 9. Tests, probes, and acceptance evidence
 
-- Observed `65 passed in 7.37s` for `uv run pytest -q`; gate rerun observed `65 passed in 8.11s`.
+- Observed `65 passed, 4 deselected in 11.59s` for `uv run pytest -q`; gate rerun observed `65 passed, 4 deselected in 11.67s`.
 - Probes: `scripts/probe_target.py` observed `target probe: 3/3 checks passed` (workflow assets, start gate, happy flow).
 - Scenarios: `evals/test_e2e.py` covers S1–S11 (11 passing scenarios) plus negative control `missing_test_evidence` failing S1 as designed; `evals/test_smoke.py` adds 1.
 - Unit/API tests: 52 across `tests/test_engine.py` (16), `test_specs.py` (7), `test_workflows.py` (5), `test_quality.py` (5), `test_compare.py` (5), `test_cli.py` (4), `test_clarifications.py` (2), `test_config.py` (3), `test_docs.py` (2), `test_manifests.py` (3).
 - Regression: baseline 11/11, faulted 10/11 (`S1` pass→fail), reverted 11/11; compare exits 1/0.
-- Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`.
+- Real browser E2E: `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` observed `4 passed in 83.13s`; Allure results `4/4 passed`; single-file + HTTP report browser-verified (`4 passed (100% of all tests)`); Playwright Trace Viewer opened.
+- Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`, `docs/user-journey-e2e-plan.md`.
 
 ## 10. Git history context
 
-Local Git was initialized in Phase 0 with baseline commit `dc2bc09`; branches/tags/remotes/blame/PR metadata are unavailable because no remote or prior history exists. No ownership or change-causation claims are made. Record commit hashes for later phases and re-run checks from that state.
+Local Git was initialized in Phase 0 (`dc2bc09` baseline); subsequent commits cover Phases 1–4 (`47f8c02`, `a134265`, `33c82ad`, `62ea1ea`). No remote, tags, PRs, or pre-baseline history exist, so remote/blame/PR claims remain unavailable; local commit history is available for diff/revert review.
 
 ## 11. Technical debt, risks, and unknowns
 
@@ -225,7 +255,8 @@ Local Git was initialized in Phase 0 with baseline commit `dc2bc09`; branches/ta
 | No real file edits or Git commits | `docs/build-contract.md`; Git condition records choice only | Out of scope; `files_not_rolled_back` is a warning flag |
 | Spec scope matching is simple path/glob matching, not semantic retrieval | `specs.py:47-56`; `tests/test_specs.py:63` | Documented; sufficient for deterministic POC, not production search |
 | No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:115`, `specs.py:59`) | Out of scope; add storage if needed |
-| No UI/E2E/report/video/workspace/mobile features | `docs/build-contract.md`; `docs/input-requirements.md` out-of-scope | Not applicable to gate-only POC; NOT VERIFIED |
+| Level B Phase 6/7 pending: video/GIF, live model/eval layers | `docs/build-contract.md`; `docs/implementation-plan.md` | Pending; deterministic Level A gate and Phase 5 UI/E2E remain verified |
+| Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally; hosted CI remains **NOT VERIFIED** |
 | Git history/CodeGraph/GitNexus unavailable | This document §1 | Evidence limitation explicitly stated |
 
 ## 12. Required-evidence checklist
@@ -242,8 +273,8 @@ Local Git was initialized in Phase 0 with baseline commit `dc2bc09`; branches/ta
 
 ## 13. Limits of this architecture review
 
-- No external model APIs, provider SDKs, desktop shell, mobile H5, or shared workspace exist in this POC; their behavior is NOT VERIFIED.
-- No dynamic analysis beyond the executed local tests/probe/gate/regression/CLI commands.
+- Phase 5 local Streamlit/Playwright/Allure behavior is verified locally; Phase 6 video/GIF and Phase 7 external model/provider, desktop shell, mobile H5, and shared workspace behavior are NOT VERIFIED.
+- Dynamic analysis is limited to executed local tests/probe/gate/regression/CLI/E2E/report-verification commands.
 - No CodeGraph/GitNexus call graph was available; call chains come from direct source reading and symbol search.
 
 ---
@@ -516,6 +547,7 @@ Dedicated artifacts:
 - User journeys: [UJ-001](user-journeys/UJ-001-install-specs.md) · [UJ-002](user-journeys/UJ-002-clarify-start.md) · [UJ-003](user-journeys/UJ-003-happy-delivery.md) · [UJ-004](user-journeys/UJ-004-rework-return.md) · [UJ-005](user-journeys/UJ-005-git-authorization.md) · [UJ-006](user-journeys/UJ-006-spec-approval.md) · [UJ-007](user-journeys/UJ-007-fault-regression.md) · [UJ-008](user-journeys/UJ-008-skip-terminate.md)
 - Acceptance criteria: [AC-001](acceptance-criteria/UJ-001-install-specs.md) · [AC-002](acceptance-criteria/UJ-002-clarify-start.md) · [AC-003](acceptance-criteria/UJ-003-happy-delivery.md) · [AC-004](acceptance-criteria/UJ-004-rework-return.md) · [AC-005](acceptance-criteria/UJ-005-git-authorization.md) · [AC-006](acceptance-criteria/UJ-006-spec-approval.md) · [AC-007](acceptance-criteria/UJ-007-fault-regression.md) · [AC-008](acceptance-criteria/UJ-008-skip-terminate.md)
 - Consolidated mapping: [test-matrix/traceability.md](test-matrix/traceability.md)
+- Level B browser journey plan/acceptance: [user-journey-e2e-plan.md](user-journey-e2e-plan.md)
 
 ## 20. Actors and surfaces
 
@@ -526,7 +558,7 @@ Dedicated artifacts:
 | Reviewer/human approver | Approve/reject/return/authorize/spec decisions | Session API methods |
 | Evaluator/CI reviewer | Check gate/regression/evidence | pytest/scripts/docs |
 
-There is no UI surface in scope; all journeys are CLI/API/test-driven. UI/browser journey claims are NOT VERIFIED.
+Level A journeys are CLI/API/test-driven. Level B Phase 5 adds the real Streamlit dashboard `ui/app.py` and four real browser journeys (E2E-UJ-001–E2E-UJ-004), exercised by Playwright and documented in [`docs/user-journey-e2e-plan.md`](user-journey-e2e-plan.md); see `docs/evidence.md` for observed results.
 
 ## 21. Journey map
 
@@ -551,6 +583,15 @@ flowchart LR
 | UJ-006 | Spec proposal/approval | requester/human reviewer | `SpecLibrary` / S6/S7 | pending doesn't change active; human accept versions; product AI rewrite blocked | `tests/test_specs.py` |
 | UJ-007 | Fault/regression | evaluator | `prepare_regression_demo.py`, `compare_runs.py` | faulted exit 1, reverted exit 0 | `docs/evidence.md` |
 | UJ-008 | Terminate | requester | S9 / `terminate()` | current failed; artifacts preserved; warning flag | `tests/test_engine.py:185-199` |
+
+### Level B browser journeys (E2E)
+
+| E2E journey | Dashboard surface / real subprocesses | Playwright test | Observed |
+|---|---|---|---|
+| E2E-UJ-001 readiness | Run target probe; Run specs CLI | `tests/e2e/journeys/test_e2e_uj_001_readiness_real.py` | passed; 3 PNGs + trace |
+| E2E-UJ-002 workflow demos | Run happy-path demo; Run fault demo | `tests/e2e/journeys/test_e2e_uj_002_workflow_demo_real.py` | passed; 2 PNGs + trace |
+| E2E-UJ-003 gate/metrics | Run full deterministic gate; Runs & metrics; Evidence & specs | `tests/e2e/journeys/test_e2e_uj_003_gate_metrics_real.py` | passed; 3 PNGs + trace |
+| E2E-UJ-004 regression compare | Compare baseline vs faulted/reverted | `tests/e2e/journeys/test_e2e_uj_004_regression_compare_real.py` | passed; 2 PNGs + trace |
 
 ## 22. Journey walkthroughs
 
@@ -630,7 +671,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 
 ## 24. Pain points and opportunities
 
-- No persistent store/UI: every session/spec lives in memory; opportunities: JSON store, local web UI, role artifact editor.
+- No persistent store: every session/spec lives in memory; the local Streamlit dashboard exists for verification but has no persistence-backed editor; opportunities: JSON store, persisted runs/specs, artifact editor.
 - Human decision sequence is explicit API calls; opportunity: guided CLI wizard/UI with confirmation prompts.
 - Article sections on Skills/MCP, MCP registry, scheduled tasks, completion hooks, mobile H5, and shared workspaces are unmodeled; opportunities: separate POCs with their own evidence gates.
 - No real model integration: opportunity: optional provider adapter behind a new `engine` implementation while preserving deterministic tests.
@@ -648,13 +689,16 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 
 | Command | Observed result | Evidence |
 |---|---|---|
-| `uv run pytest -q` | `65 passed in 7.37s`; exit 0 | `docs/evidence.md` |
+| `uv run pytest -q` | `65 passed, 4 deselected in 11.59s`; exit 0 | `docs/evidence.md` |
 | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; final marker `== all demo gates passed ==` | `docs/evidence.md` |
 | `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
 | compare faulted | exit 1; S1 pass_to_fail | `docs/evidence.md` |
 | compare reverted | exit 0; no regression | `docs/evidence.md` |
 | `uv run python -m codeflow_poc demo` | completed; quality all passed | `docs/evidence.md` |
+| `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit 0 | `docs/evidence.md`, `docs/user-journey-e2e-plan.md` |
+| `uv run python scripts/generate_allure_report.py` | 4/4 results; directory + single-file report generated | `docs/evidence.md` |
+| `uv run python scripts/verify_allure_report.py` | single/HTTP reports verified; Playwright Trace Viewer opened | `docs/evidence.md`, `assets/screenshots/` |
 
 ---
 
@@ -669,8 +713,9 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | L2 Deterministic scenario/e2e layer | Yes | Yes (`11/11` scenarios + negative control) | `evals/` |
 | L3 One-command gate | Yes | Yes (exit 0, exact marker) | `scripts/run_evals.sh` |
 | L4 Regression compare | Yes | Yes (faulted exit 1 / reverted 0) | `scripts/prepare_regression_demo.py`, `compare_runs.py` |
-| L5 Evidence/trace inspection | Partial | Yes for deterministic artifacts/quality/events | No trace UI; in-memory objects + JSON export |
-| L6 UI/dashboard/report | No | Not applicable | Out of scope; no Streamlit/Allure/Playwright UI |
+| L5 Evidence/trace inspection | Yes | Yes for deterministic artifacts/quality/events + Playwright traces | In-memory objects + JSON export + Playwright trace files/Allure |
+| L6 UI/dashboard/report | Yes (Phase 5) | Yes | `ui/app.py` Streamlit + Allure 3 reports + browser verification |
+| L6b Real browser E2E | Yes (Phase 5) | Yes (`4 passed in 83.13s`) | Playwright journeys (`tests/e2e/`) + screenshot/trace attachments |
 | L7 Hosted CI | Skeleton | **NOT VERIFIED** | `.github/workflows/ci.yml`; no hosted run observed |
 
 ## 28. Repo-native verification components
@@ -685,6 +730,9 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | Regression prep/compare | Python scripts | `uv run python scripts/prepare_regression_demo.py`; `uv run python scripts/compare_runs.py ...` | baseline/faulted/reverted diff | faulted exit 1, reverted exit 0 |
 | Gate | Bash script | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | offline tests + probe + scenarios | exit 0, exact marker |
 | CLI demo/specs | CLI | `uv run python -m codeflow_poc demo` / `specs` | user-facing deterministic flows | observed outputs recorded |
+| Streamlit dashboard | Streamlit app | `uv run streamlit run ui/app.py` | real controls/subprocesses and views | exposed via E2E journeys; screenshots in `assets/screenshots/` |
+| Real browser E2E | pytest + Playwright | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | 4 real dashboard journeys | `4 passed in 83.13s`; 4 Allure results; 10 PNGs; 4 traces |
+| Allure report generation/verification | Python scripts | `uv run python scripts/generate_allure_report.py`; `uv run python scripts/verify_allure_report.py` | single-file + HTTP report and trace viewer | 4/4 passed; reports verified; trace viewer opened |
 
 ## 29. Installed tooling/package availability
 
@@ -697,16 +745,18 @@ Observed locally:
 | pytest | uv sync / isolated venv | `9.2.0` | Installed via dev group |
 | pytest CLI on system path | `/home/jeffl/.local/bin/pytest --version` | failed with `ModuleNotFoundError: pytest` in system Python | Use `uv run pytest`, not system `pytest` |
 | Model runtime | not invoked | none | Not applicable / NOT VERIFIED |
-| Playwright/Allure/video tools | not invoked | not installed/checked for POC | Out of scope / NOT VERIFIED |
+| Playwright / Streamlit / edge-tts | uv dev deps | playwright 1.66.1, streamlit 1.69.0, edge-tts 7.4.3 installed | Available |
+| Chromium for E2E | cached Playwright browsers | `chromium-1232/1255/1260` present; E2E passed | Verified via 4 journeys |
+| Allure 3 CLI | `/tmp/allurecheck/node_modules/.bin/allure` | reports generated/verified with Allure 3.34.1 | Verified locally |
+| ffmpeg / ffprobe | PATH | `/usr/bin/ffmpeg`, `/usr/bin/ffprobe` available | Phase 6 pending |
+| Ollama + local models | `ollama list` | 0.21.0; llama3.2:3b, qwen2.5:7b, etc. present | Not used in Phases 0–5; Phase 7 pending / NOT VERIFIED |
 
-## 30. Optional UI/dashboard/reporting components not included
+## 30. UI/dashboard/reporting components (implemented vs pending)
 
-- Local dashboard/web UI (Flask/Streamlit/Next.js): not implemented; would add session/spec/evidence views; NOT VERIFIED.
-- Static HTML report (pytest-html/Allure): not implemented; existing outputs are CLI/JSON/Markdown; NOT VERIFIED.
-- Playwright real browser E2E: out of scope; no real browser UI exists; NOT VERIFIED.
-- Walkthrough video/GIF: out of scope; NOT VERIFIED.
-- External observability/tracing (Langfuse/Phoenix/Jaeger/OpenTelemetry): not installed/integrated; NOT VERIFIED.
-- Shared workspace/mobile H5/notifications/CI reporting: out of scope; NOT VERIFIED.
+- **Implemented/verified (Phase 5):** Streamlit dashboard (`ui/app.py`), Playwright real browser E2E (`tests/e2e/`), Allure 3 directory + single-file reports, PNG screenshots and Playwright traces attached with the dedicated MIME type; report/trace viewer verified in Chromium.
+- **Pending Phase 6 (NOT VERIFIED):** narrated/subtitled walkthrough video + GIF pipeline.
+- **Pending Phase 7 (NOT VERIFIED):** live model/provider execution and trajectory/component/conversational evaluation layers.
+- **Not implemented/out of scope:** external observability/tracing (Langfuse/Phoenix/Jaeger/OpenTelemetry), shared workspace/mobile H5/notifications/CI reporting.
 
 ## 31. Journey-to-tooling matrix
 
@@ -721,11 +771,20 @@ Observed locally:
 | UJ-007 regression | compare scripts, S1 fault | scripts | `results/regression-demo/*.json` | CI job/report |
 | UJ-008 terminate | engine terminate, S9 | API/tests | events/quality | Stop confirmation UI |
 
+### Level B browser-journey tooling
+
+| E2E journey | Primary components | Surface | Evidence artifact |
+|---|---|---|---|
+| E2E-UJ-001 readiness | `ui/app.py`, `scripts/probe_target.py`, specs CLI | Journey runner + Evidence & specs | 3 PNGs + trace + Allure result |
+| E2E-UJ-002 workflow demos | dashboard buttons, CLI demo/fault | Journey runner | 2 PNGs + trace + Allure result |
+| E2E-UJ-003 gate/metrics | dashboard gate, `results/final/run_export.json` | Journey runner + Runs & metrics + Evidence | 3 PNGs + trace + Allure result |
+| E2E-UJ-004 regression compare | dashboard compare controls, regression exports | Regression compare | 2 PNGs + trace + Allure result |
+
 ## 32. Recommended verification stack
 
-1. **Current source-of-truth stack:** pytest + probe + scenario suite + gate + regression compare + Markdown/JSON evidence — verified locally.
-2. **Smallest addition if needed:** static JSON/Markdown evidence renderer or minimal local HTML dashboard reading `results/final/run_export.json`.
-3. **Not yet justified:** Playwright/Allure/video/GIF or observability stack until a real UI/model runtime is added to the POC.
+1. **Current source-of-truth stack:** pytest + probe + scenario suite + gate + regression compare + Markdown/JSON evidence + Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence — verified locally.
+2. **Phase 5 evidence layer implemented:** real dashboard, 4 browser journeys, Allure reports/screenshots/traces and browser verification; use it for demo review.
+3. **Pending:** Phase 6 video/GIF and Phase 7 live model/eval layers; external observability stack is not justified yet.
 
 ## 33. Verification gaps and recommendations
 
@@ -733,9 +792,10 @@ Observed locally:
 |---|---|---|
 | No hosted CI result | no GitHub run observed | enable workflow on GitHub, run, and record actual results |
 | No real model execution/calibration | deterministic simulator only | add provider adapter behind interface; calibrate separately |
-| No UI/browser evidence | out of scope | add UI + Playwright + report layer with real subprocesses |
+| No video/GIF evidence | Phase 6 pending | add narrated/subtitled walkthrough + GIF with ffprobe/frame verification |
+| No live model/eval layers | Phase 7 pending; Ollama models available | add model adapter/probes/calibration without weakening deterministic gate |
 | No persistent sessions/specs | in-memory classes | add persistence + migration tests |
-| No Git history/blame | workspace not a repo | initialize/commit target repo and record commit hashes |
+| No remote/hosted CI result | local Git master; no remote; no hosted run | add remote/push when requested, run hosted CI, record results |
 | System `pytest` path broken | system Python lacks pytest module | use `uv run pytest` or fix environment |
 
 ## 34. Observed availability summary
@@ -749,5 +809,9 @@ Observed locally:
 | `uv run python scripts/probe_target.py` | 3/3 checks passed |
 | Gate | exit 0, final marker printed |
 | Regression | baseline 11/11, faulted 10/11, reverted 11/11; compare exits 1/0 |
-| Git/CodeGraph/PRs | unavailable in workspace |
-| UI/E2E/report/video | not implemented/out of scope |
+| Real Playwright E2E | `4 passed in 83.13s`; 4 Allure results passed |
+| Allure report/trace verification | single-file + HTTP reports `4 passed (100%)`; Trace Viewer opened |
+| Git | local `master` with Phase commits; no remote |
+| CodeGraph/PRs | unavailable |
+| UI/E2E/report | implemented/verified (Phase 5) |
+| Video/GIF, live models | Phase 6/7 pending / NOT VERIFIED |
