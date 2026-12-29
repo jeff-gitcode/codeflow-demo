@@ -14,4 +14,4 @@
 | Live model tests | `4 passed in 40.03s` direct (live runner `4 passed in 45.28s`) | marker `live`; excluded from default offline pytest |
 | Full live workflow | `completed`; 5 live calls; 19.29s; 5 artifacts; quality all passed | `scripts/run_live_workflow.py --model llama3.2:3b`; record `results/live-workflow.json` |
 
-Limits: native Windows, CPU-only variants, minimum RAM/VRAM, cloud model providers/provider token accounting, and hosted browser E2E/video jobs are **NOT VERIFIED**. Hosted CI (offline/deterministic-gate/live-smoke) passed run 52445057269 for the prior revision; the post-publication full live extension was verified locally only.
+Limits: native Windows, CPU-only variants, minimum RAM/VRAM, cloud model providers/provider token accounting, and hosted browser E2E/video jobs are **NOT VERIFIED**. Hosted CI run 52445057269 passed offline/deterministic-gate/live-smoke for the prior revision; full-live commit `d7af360` push run 52496292016 passed offline/deterministic-gate, with live-smoke skipped (hosted live-smoke for this commit NOT VERIFIED).

@@ -3,7 +3,7 @@
 - **Date:** 2026-12-28
 - **Specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
 - **Repository:** `codeflow-demo` (workspace root `/mnt/d/dev/codeflow-demo`)
-- **Repository state:** local Git repository on `master` (Phase 0 baseline commit `6d2d963`); remote `origin` = https://github.com/jeff-gitcode/codeflow-demo; `master` pushed and tracking `origin/master`; hosted CI run 52445057269 passed offline, deterministic-gate, and live-smoke; no PRs created.
+- **Repository state:** local Git repository on `master` (latest full-live commit `d7af360`); remote `origin` = https://github.com/jeff-gitcode/codeflow-demo; `master` pushed and tracking `origin/master`; prior hosted CI run 52445057269 passed offline, deterministic-gate, and live-smoke; full-live push run 52496292016 passed offline and deterministic-gate, with live-smoke skipped (manual dispatch only); no PRs created.
 - **Method:** source reading + targeted symbol search + local test/gate execution + specification (article) section reading, using `jeff-explore-code-skill` conventions.
 - **Scope:** deterministic local POC of the article's human-gated five-role delivery workflow, specification approval rules, and evidence/quality concepts.
 
@@ -274,7 +274,7 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 
 ## 10. Git history context
 
-Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits cover Phases 1–4 (`e292135`, `3801e33`, `f8a4d6b`, `004e862`). The repository is published at https://github.com/jeff-gitcode/codeflow-demo (`origin/master` tracks pushed `master`); hosted CI run 52445057269 passed offline, deterministic-gate, and live-smoke. No PRs or pre-baseline history exist, so PR/blame claims remain unavailable; local/remote commit history is available for diff/revert review.
+Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits cover Phases 1–4 (`e292135`, `3801e33`, `f8a4d6b`, `004e862`). The repository is published at https://github.com/jeff-gitcode/codeflow-demo (`origin/master` tracks pushed `master`); prior hosted CI run 52445057269 passed offline, deterministic-gate, and live-smoke; full-live commit `d7af360` push run 52496292016 passed offline and deterministic-gate, with live-smoke skipped. No PRs or pre-baseline history exist, so PR/blame claims remain unavailable; local/remote commit history is available for diff/revert review.
 
 ## 11. Technical debt, risks, and unknowns
 
@@ -286,7 +286,7 @@ Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits co
 | Spec scope matching is simple path/glob matching, not semantic retrieval | `specs.py:47-56`; `tests/test_specs.py:63` | Documented; sufficient for deterministic POC, not production search |
 | No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:117`, `specs.py:59`) | Out of scope; add storage if needed |
 | Live model layer optional; cloud providers / provider token accounting NOT VERIFIED | `docs/live-model-probe.md`, `docs/build-contract.md` | Local Ollama probe/judge and full five-role live workflow verified; deterministic gate remains model-free; no cloud keys |
-| Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally and hosted CI run 52445057269 passed offline/deterministic-gate/live-smoke; hosted browser E2E/video jobs not run |
+| Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally and hosted CI run 52445057269 passed offline/deterministic-gate/live-smoke; full-live push run 52496292016 passed offline/deterministic-gate (live-smoke skipped); hosted browser E2E/video jobs not run |
 | Git history/CodeGraph/GitNexus unavailable | This document §1 | Evidence limitation explicitly stated |
 
 ## 12. Required-evidence checklist
@@ -754,7 +754,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | L6 UI/dashboard/report | Yes (Phase 5) | Yes | `ui/app.py` Streamlit + Allure 3 reports + browser verification |
 | L6b Real browser E2E | Yes (Phase 5) | Yes (`4 passed in 83.13s`) | Playwright journeys (`tests/e2e/`) + screenshot/trace attachments |
 | L6c Journey video/GIF | Yes (Phase 6) | Yes | 83.072s MP4 + SRT/VTT + GIF + manifest/Allure video result; media verification passed |
-| L7 Hosted CI | Yes (`workflow_dispatch`) | Yes (3/3 jobs success) | `.github/workflows/ci.yml`; hosted run 52445057269: offline + deterministic-gate + live-smoke |
+| L7 Hosted CI | Yes (`workflow_dispatch`) | Yes (prior 3/3; full-live push offline/gate) | `.github/workflows/ci.yml`; prior run 52445057269: offline + deterministic-gate + live-smoke; full-live run 52496292016: offline + deterministic-gate, live-smoke skipped |
 
 ## 28. Repo-native verification components
 
@@ -853,7 +853,7 @@ Observed locally:
 | Real Playwright E2E | `4 passed in 83.13s`; 4 Allure results passed |
 | Allure report/trace verification | single-file + HTTP reports `5 passed (100%)`; Trace Viewer opened |
 | Git / GitHub | local `master` pushed to origin https://github.com/jeff-gitcode/codeflow-demo; no PRs |
-| Hosted CI | workflow_dispatch run 52445057269 passed offline, deterministic-gate, live-smoke |
+| Hosted CI | prior workflow_dispatch run 52445057269 passed offline, deterministic-gate, live-smoke; full-live commit d7af360 push run 52496292016 passed offline, deterministic-gate (live-smoke skipped) |
 | CodeGraph/PRs | unavailable |
 | UI/E2E/report | implemented/verified (Phase 5) |
 | Journey video/GIF | 83.072s 1920x1080 H.264/AAC, 12 captions; GIF 1280x720 4 fps 83.0s; verified |

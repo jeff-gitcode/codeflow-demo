@@ -21,7 +21,7 @@
 | UI/E2E/report | Implemented (Phase 5) | Real Streamlit dashboard + 4 Playwright journeys + Allure/screenshot/trace evidence; deterministic Level A baseline remains |
 | Video/GIF | Implemented (Phase 6) | Recorded 83.07s 1920x1080 H.264/AAC video with 12 captions, verified media, silent 1280x720 4 fps GIF, Allure video result; deterministic gate remains |
 | Live model/eval layer + full live workflow | Implemented (Phase 7 + full multi-role extension, optional local) | Ollama `llama3.2:3b` live reports for all five roles via `WorkflowSession(execution_mode="live")` + `qwen2.5:7b` calibrated binary judge (6/6); probe 4/4; live tests 4 passed; full workflow completed with 5 live calls and quality all passed; deterministic gate default; no cloud keys |
-| CI | `.github/workflows/ci.yml` — offline, deterministic-gate, optional manual live-smoke | Hosted run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3 jobs |
+| CI | `.github/workflows/ci.yml` — offline, deterministic-gate, optional manual live-smoke | Prior run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3 jobs; full-live commit `d7af360` push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed offline + deterministic-gate, live-smoke skipped on push |
 | Git operations | Authorization decision recorded only; no real Git commit | POC simulation boundary |
 | Spec scope matching | `*`/`**`, directory prefix, glob/exact path matching | Documented in `docs/input-requirements.md` |
 | Reference-parity target (D-01) | Level B approved 2026-12-28: preserve Level A deterministic gate baseline and add UI/E2E/report/video/live-model layers in Phases 5–7 | Recorded as Level A first in Phase 0; user selected Level B after Phase 4; see `docs/gap-analysis-reference-parity.md` and `docs/implementation-plan.md` |
@@ -51,7 +51,7 @@
 ## Layers kept and omitted
 
 - **Kept:** deterministic end-to-end scenarios, unit/API tests, target probe, one-command gate, local regression compare, docs/evidence, Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence, Phase 6 narrated/subtitled journey video + GIF, Phase 7 optional local Ollama live model/judge layer, and the full five-role live workflow extension.
-- **Not verified / out of scope:** cloud model providers, provider token/cost accounting; hosted E2E/video jobs and hosted CI for the post-publication full live extension are local/unobserved (hosted CI run 52445057269 covers the prior revision).
+- **Not verified / out of scope:** cloud model providers, provider token/cost accounting; hosted E2E/video jobs are local-only, and hosted `live-smoke` for full-live commit `d7af360` was skipped on push (manual dispatch only; push run 52496292016 passed offline + deterministic-gate; run 52445057269 passed live-smoke for the prior revision).
 
 ## Data contracts
 

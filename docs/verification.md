@@ -14,7 +14,7 @@
 | Real browser E2E | Yes (Level B Phase 5) | `tests/e2e/conftest.py` + 4 journeys | `4 passed in 83.13s` |
 | Allure report/screenshots/traces | Yes (Level B Phase 5) | `allure_evidence.py`, `generate_allure_report.py`, `verify_allure_report.py` | final 5/5 passed (4 E2E + video); single/HTTP report verified; Trace Viewer opened |
 | Video/GIF | Yes (Level B Phase 6) | `journey_video.py`, `journey_evidence_video.py` | 83.072s 1920×1080 H.264/AAC 12 captions; GIF 1280×720 4 fps 83.0s; verification all pass |
-| Hosted CI | Yes | `.github/workflows/ci.yml` (offline, deterministic-gate, manual live-smoke) | `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3 jobs for the prior revision; hosted CI for the post-publication full live extension NOT VERIFIED |
+| Hosted CI | Yes | `.github/workflows/ci.yml` (offline, deterministic-gate, manual live-smoke) | prior `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3 jobs; full-live commit `d7af360` push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed `offline` + `deterministic-gate`, skipped `live-smoke` (manual dispatch only; hosted live-smoke for this commit NOT VERIFIED) |
 
 Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/gate-report.md`](gate-report.md).
 
@@ -30,4 +30,4 @@ Command-level evidence: [`docs/evidence.md`](evidence.md). Gate mapping: [`docs/
 | Journey video/GIF | 83.072s, 4,028,001 bytes, 1920×1080 H.264/AAC, 12 captions, 3 distinct frames, max volume -2.0 dB; GIF 1280×720 4 fps 83.0s/6,716,256 bytes |
 | Optional live model layer + full workflow | probe `4/4` (role report 2.42s/814 chars; judge 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed); live tests `4 passed in 40.03s` direct / `45.28s` runner; `run_live_workflow.py` `completed` with 5 live calls/19.29s and quality all passed; final line `== all live model gates passed ==` |
 | Markdown/docs validation | 75 files, 0 problems |
-| Publication | `master` pushed to [https://github.com/jeff-gitcode/codeflow-demo](https://github.com/jeff-gitcode/codeflow-demo); hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed offline + deterministic-gate + live-smoke; no PRs |
+| Publication | `master` pushed to [https://github.com/jeff-gitcode/codeflow-demo](https://github.com/jeff-gitcode/codeflow-demo); commit `d7af360` pushed; prior hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed offline + deterministic-gate + live-smoke; full-live push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed offline + deterministic-gate, live-smoke skipped (NOT VERIFIED for this commit); no PRs |

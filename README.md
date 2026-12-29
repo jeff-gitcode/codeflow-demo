@@ -31,7 +31,7 @@ Deep dive: [`docs/system-architecture.md`](docs/system-architecture.md).
 
 ## Status and verification
 
-Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pytest 9.2.0:
+Observed locally on 2026-12-28/29 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pytest 9.2.0:
 
 | Gate / check | Observed result | Status |
 |---|---|---|
@@ -45,7 +45,7 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 | Real Playwright E2E (`JOURNEY_ALLURE_DIR=... uv run pytest -m e2e tests/e2e -q`) | `4 passed in 83.13s` | PASS |
 | Allure 3 report + trace viewer | `5 passed (100% of all tests)` (4 E2E + 1 video result); single-file + HTTP reports verified; Playwright Trace Viewer opened | PASS |
 | Journey evidence video + GIF | 83.07s 1920×1080 H.264 + AAC narration; 12 captions; GIF 1280×720, 4 fps, 83.0s, 6.7 MB | PASS |
-| Hosted GitHub Actions CI | `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269): `offline`, `deterministic-gate`, `live-smoke` all success | PASS |
+| Hosted GitHub Actions CI | prior `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269): all 3 jobs success; full-live commit `d7af360` push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016): `offline` + `deterministic-gate` success, `live-smoke` skipped (manual dispatch only) | PASS (offline/gate); live-smoke NOT VERIFIED for full-live commit |
 | Live model probe, live tests + full multi-role workflow (optional local Ollama) | probe `4/4`; live tests `4 passed in 45.28s`; full 5-role live workflow completed (5 live calls, quality all passed); judge `qwen2.5:7b` 6/6 accuracy 1.000 | PASS |
 | Cloud model providers/provider token accounting, real file/Git ops | out of scope / not implemented | NOT VERIFIED / NOT APPLICABLE |
 
@@ -53,7 +53,7 @@ Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-repor
 
 **Final Phase 8 verification rerun (2026-12-29):** offline `65 passed, 7 deselected` (11.49s); gate exit 0 (probe 3/3, scenarios 11/11); regression faulted exit 1/reverted exit 0; fresh E2E `4 passed in 62.67s`; Allure 5/5 with browser/trace verification; video 83.072s/4,028,001 bytes/12 captions + GIF 83.0s; live probe 3/3 and live tests `3 passed in 32.82s`; Markdown 76 files, 0 problems. Published at https://github.com/jeff-gitcode/codeflow-demo (`master` pushed); hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed `offline`, `deterministic-gate`, and `live-smoke`.
 
-**Full multi-role live extension (2026-12-29, post-publication):** `WorkflowSession(execution_mode="live")` now runs all five role nodes through local Ollama `llama3.2:3b` while preserving human gates, decisions, faults, and the deterministic default. `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live model calls; 19.29s total; 5 artifacts (1067/1133/746/905/1048 chars); quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`. Live runner probe `4/4` (workflow 5 role calls/12.16s) and live tests `4 passed in 45.28s`; default offline pytest `65 passed, 8 deselected`; gate exit 0 (`65 passed, 8 deselected`, probe 3/3, scenarios 11/11).
+**Full multi-role live extension (2026-12-29, post-publication):** `WorkflowSession(execution_mode="live")` now runs all five role nodes through local Ollama `llama3.2:3b` while preserving human gates, decisions, faults, and the deterministic default. `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live model calls; 19.29s total; 5 artifacts (1067/1133/746/905/1048 chars); quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`. Live runner probe `4/4` (workflow 5 role calls/12.16s) and live tests `4 passed in 45.28s`; default offline pytest `65 passed, 8 deselected`; gate exit 0 (`65 passed, 8 deselected`, probe 3/3, scenarios 11/11). Commit `d7af360` pushed to `origin/master`; hosted push CI run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed `offline` and `deterministic-gate`; `live-smoke` was skipped on push (manual dispatch only), so hosted live-smoke for this commit remains **NOT VERIFIED**.
 
 ## Prerequisites
 
@@ -134,7 +134,7 @@ Observed locally:
 - `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live calls, 19.29s; 5 artifacts; quality all passed; exit 0; record `results/live-workflow.json`
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all three jobs: `offline` success, `deterministic-gate` success, and `live-smoke` success (Ollama install + pull `llama3.2:3b`/`qwen2.5:7b` + live probe + live tests). UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7); the post-publication full multi-role live extension was verified locally, and a hosted CI run for that commit was not observed (**NOT VERIFIED**).
+The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all three jobs for the prior revision: `offline` success, `deterministic-gate` success, and `live-smoke` success (Ollama install + pull `llama3.2:3b`/`qwen2.5:7b` + live probe + live tests). For full-live commit `d7af360`, push run [`52496292016`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52496292016) passed `offline` and `deterministic-gate`; `live-smoke` was skipped on push (manual dispatch only), so hosted live-smoke for that commit remains **NOT VERIFIED**. UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
@@ -239,7 +239,7 @@ bash scripts/run_live_evals.sh
 
 ## Scope and not-applicable layers
 
-- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer plus full five-role live workflow. No Level B phases are pending; hosted CI run 52445057269 is verified for the prior revision; cloud providers/token accounting remain **NOT VERIFIED**.
+- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer plus full five-role live workflow. No Level B phases are pending; hosted CI run 52445057269 is verified for the prior revision, and full-live commit `d7af360` push run 52496292016 passed `offline` + `deterministic-gate` (live-smoke skipped/NOT VERIFIED for that commit); cloud providers/token accounting remain **NOT VERIFIED**.
 - **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF, optional local model role report + calibrated binary judge, and full five-role live workflow (`execution_mode="live"`).
 - **Out of scope / NOT VERIFIED:** cloud model provider calls and token/cost accounting, desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
 - Scope decisions and phases are recorded in [`docs/build-contract.md`](docs/build-contract.md), [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md), and [`docs/implementation-plan.md`](docs/implementation-plan.md).
@@ -318,7 +318,7 @@ codeflow-demo/
 - Optional local Ollama layer verified (llama3.2:3b live reports for all five roles, qwen2.5:7b 6/6 judge calibration, and full five-role live workflow); cloud model/provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), provider token/cost accounting, real file writes/Git commits, and AI-generated code edits remain out of scope / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
 - Real file edits and real Git commits/rollback are out of scope.
-- Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI is verified, full re-record on another machine is **NOT VERIFIED**.
+- Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI is verified (runs `52445057269`, `52496292016` offline/gate), full re-record on another machine is **NOT VERIFIED**.
 - edge-tts narration and the Playwright Trace Viewer popup use network (`trace.playwright.dev`); both were verified locally in this environment.
 - POC state is in-memory; no persistence layer.
 - GitHub remote `origin` is configured at https://github.com/jeff-gitcode/codeflow-demo; `master` is pushed and tracking `origin/master`; no PRs created.
