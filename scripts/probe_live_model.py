@@ -15,12 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from codeflow_poc.config import get_settings  # noqa: E402
-from codeflow_poc.demo import EXAMPLE_REQUIREMENT, EXAMPLE_TARGET_PATH  # noqa: E402
+from codeflow_poc.demo import EXAMPLE_REQUIREMENT, EXAMPLE_TARGET_PATH, drive_happy_flow  # noqa: E402
+from codeflow_poc.engine import WorkflowSession  # noqa: E402
 from codeflow_poc.live_model import (  # noqa: E402
     OllamaClient,
     calibrate_judge,
     run_live_role_report,
 )
+from codeflow_poc.quality import format_quality_coverage, quality_coverage  # noqa: E402
 
 
 def _ollama_ps() -> str:
@@ -120,6 +122,54 @@ def main() -> int:
             }
         )
 
+    live_workflow = None
+    try:
+        session = WorkflowSession(
+            EXAMPLE_REQUIREMENT,
+            target_path=EXAMPLE_TARGET_PATH,
+            session_id="probe-live-workflow",
+            execution_mode="live",
+            live_model=args.model,
+        )
+        drive_happy_flow(session)
+        live_snapshots = [snap for snap in session.prompt_snapshots if snap.model is not None]
+        ok = (
+            session.state.value == "completed"
+            and len(session.artifacts) == 5
+            and len(live_snapshots) == 5
+            and all(snap.model == args.model for snap in live_snapshots)
+            and all(item.status == "passed" for item in quality_coverage(session))
+        )
+        live_workflow = {
+            "status": session.state.value,
+            "artifacts": len(session.artifacts),
+            "live_model_calls": len(live_snapshots),
+            "live_model_total_s": round(
+                sum(float(snap.duration_s or 0.0) for snap in live_snapshots), 2
+            ),
+            "quality": format_quality_coverage(session),
+        }
+        checks.append(
+            {
+                "name": "live_multi_role_workflow",
+                "ok": ok,
+                "detail": (
+                    f"status={session.state.value}; artifacts={len(session.artifacts)}; "
+                    f"role_calls={len(live_snapshots)}; "
+                    f"total_s={live_workflow['live_model_total_s']}; "
+                    f"quality={live_workflow['quality']}"
+                ),
+            }
+        )
+    except Exception as exc:  # noqa: BLE001
+        checks.append(
+            {
+                "name": "live_multi_role_workflow",
+                "ok": False,
+                "detail": f"{type(exc).__name__}: {exc}",
+            }
+        )
+
     passed = sum(1 for check in checks if check["ok"])
     record = {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -130,6 +180,7 @@ def main() -> int:
         "checks": checks,
         "role_report": asdict(report) if report else None,
         "judge_calibration": asdict(calibration) if calibration else None,
+        "live_workflow": live_workflow,
         "ollama_ps": _ollama_ps(),
     }
     out_path = ROOT / args.out

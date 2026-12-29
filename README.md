@@ -35,7 +35,7 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 
 | Gate / check | Observed result | Status |
 |---|---|---|
-| Offline + scenario tests (`uv run pytest -q`) | `65 passed, 7 deselected in 13.92s` | PASS |
+| Offline + scenario tests (`uv run pytest -q`) | `65 passed, 8 deselected in 14.57s` | PASS |
 | Scenario suite (`evals/` S1–S11 + negative control + smoke) | 11/11 scenarios; negative control fails S1 with fault; smoke passes | PASS |
 | Target probe (`scripts/probe_target.py`) | `3/3 checks passed` | PASS |
 | One-command gate (`scripts/run_evals.sh`) | exit `0`; final line `== all demo gates passed ==`; suite 11/11 | PASS |
@@ -46,12 +46,14 @@ Observed locally on 2026-12-28 in WSL2 Linux with Python 3.14.4, uv 0.11.7, pyte
 | Allure 3 report + trace viewer | `5 passed (100% of all tests)` (4 E2E + 1 video result); single-file + HTTP reports verified; Playwright Trace Viewer opened | PASS |
 | Journey evidence video + GIF | 83.07s 1920×1080 H.264 + AAC narration; 12 captions; GIF 1280×720, 4 fps, 83.0s, 6.7 MB | PASS |
 | Hosted GitHub Actions CI | `workflow_dispatch` run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269): `offline`, `deterministic-gate`, `live-smoke` all success | PASS |
-| Live model probe + live tests (optional Phase 7 local Ollama) | probe `3/3`; live tests `3 passed in 30.92s`; judge `qwen2.5:7b` 6/6 accuracy 1.000 | PASS |
-| Cloud model providers/full multi-role live execution, real file/Git ops | out of scope / not implemented | NOT VERIFIED / NOT APPLICABLE |
+| Live model probe, live tests + full multi-role workflow (optional local Ollama) | probe `4/4`; live tests `4 passed in 45.28s`; full 5-role live workflow completed (5 live calls, quality all passed); judge `qwen2.5:7b` 6/6 accuracy 1.000 | PASS |
+| Cloud model providers/provider token accounting, real file/Git ops | out of scope / not implemented | NOT VERIFIED / NOT APPLICABLE |
 
 Full commands/outputs: [`docs/evidence.md`](docs/evidence.md), [`docs/gate-report.md`](docs/gate-report.md), [`docs/verification.md`](docs/verification.md).
 
 **Final Phase 8 verification rerun (2026-12-29):** offline `65 passed, 7 deselected` (11.49s); gate exit 0 (probe 3/3, scenarios 11/11); regression faulted exit 1/reverted exit 0; fresh E2E `4 passed in 62.67s`; Allure 5/5 with browser/trace verification; video 83.072s/4,028,001 bytes/12 captions + GIF 83.0s; live probe 3/3 and live tests `3 passed in 32.82s`; Markdown 76 files, 0 problems. Published at https://github.com/jeff-gitcode/codeflow-demo (`master` pushed); hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed `offline`, `deterministic-gate`, and `live-smoke`.
+
+**Full multi-role live extension (2026-12-29, post-publication):** `WorkflowSession(execution_mode="live")` now runs all five role nodes through local Ollama `llama3.2:3b` while preserving human gates, decisions, faults, and the deterministic default. `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live model calls; 19.29s total; 5 artifacts (1067/1133/746/905/1048 chars); quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`. Live runner probe `4/4` (workflow 5 role calls/12.16s) and live tests `4 passed in 45.28s`; default offline pytest `65 passed, 8 deselected`; gate exit 0 (`65 passed, 8 deselected`, probe 3/3, scenarios 11/11).
 
 ## Prerequisites
 
@@ -93,6 +95,7 @@ uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0
 
 # Optional local live model probe + live tests (requires Ollama; excluded from offline pytest)
 uv run python scripts/probe_live_model.py
+uv run python scripts/run_live_workflow.py --model llama3.2:3b
 uv run pytest -m live evals/test_live.py -q
 # or combined runner:
 bash scripts/run_live_evals.sh
@@ -119,18 +122,19 @@ uv run python -m codeflow_poc demo --fault missing_test_evidence
 
 Observed locally:
 
-- `uv run pytest -q` → `65 passed, 7 deselected in 13.92s` (exit 0)
+- `uv run pytest -q` → `65 passed, 8 deselected in 14.57s` (exit 0)
 - `uv run python scripts/probe_target.py` → `target probe: 3/3 checks passed` (exit 0)
 - `RESULTS_DIR=results/final bash scripts/run_evals.sh` → gate exit 0, scenario suite `11/11`, final line `== all demo gates passed ==`
 - `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` → `4 passed in 83.13s`
 - `uv run python scripts/generate_allure_report.py` → Allure results `5/5 passed` after video result; directory + single-file reports generated
 - `uv run python scripts/verify_allure_report.py` → single-file and HTTP reports show `5 passed (100% of all tests)`; Playwright Trace Viewer opens from the trace attachment
 - `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` → 83.07s H.264/AAC video, 12 captions, GIF 1280×720 4 fps 83.0s, verification checks all pass
-- `bash scripts/run_live_evals.sh` → live probe `3/3` (role report 6.15s/1023 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000); live tests `3 passed in 34.62s`; final line `== all live model gates passed ==`; exit 0
-- `uv run pytest -m live evals/test_live.py -q` → `3 passed in 30.92s`; exit 0
+- `bash scripts/run_live_evals.sh` → live probe `4/4` (role report 2.42s/814 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000; live workflow completed, 5 role calls, 12.16s, quality all passed); live tests `4 passed in 45.28s`; final line `== all live model gates passed ==`; exit 0
+- `uv run pytest -m live evals/test_live.py -q` → `4 passed in 40.03s`; exit 0
+- `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live calls, 19.29s; 5 artifacts; quality all passed; exit 0; record `results/live-workflow.json`
 - Faulted regression compare → exit 1 (`S1 pass_to_fail`); reverted compare → exit 0
 
-The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all three jobs: `offline` success, `deterministic-gate` success, and `live-smoke` success (Ollama install + pull `llama3.2:3b`/`qwen2.5:7b` + live probe + live tests). UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7).
+The CI workflow `.github/workflows/ci.yml` has two default jobs (`offline`: sync, pytest, target probe; `deterministic-gate`: one-command gate and upload of `results/final/run_export.json`) plus an optional `live-smoke` job triggered by manual `workflow_dispatch`. Hosted GitHub Actions run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all three jobs: `offline` success, `deterministic-gate` success, and `live-smoke` success (Ollama install + pull `llama3.2:3b`/`qwen2.5:7b` + live probe + live tests). UI/E2E/Allure/video/live-model evidence was verified locally (Phases 5–7); the post-publication full multi-role live extension was verified locally, and a hosted CI run for that commit was not observed (**NOT VERIFIED**).
 
 Evidence trail: [`docs/evidence.md`](docs/evidence.md) · [`docs/gate-report.md`](docs/gate-report.md) · [`docs/verification.md`](docs/verification.md) · [`docs/test-matrix/traceability.md`](docs/test-matrix/traceability.md).
 
@@ -190,20 +194,23 @@ uv run python scripts/journey_evidence_video.py --post-only --min-duration 30
 
 GIF preview: [`assets/journey-evidence-video.gif`](assets/journey-evidence-video.gif)
 
-## Live model/eval layer (Level B Phase 7)
+## Live model/judge layer and full multi-role live execution (Level B Phase 7+)
 
-An optional local Ollama layer adds a real model-generated role report and a calibrated binary judge without changing the deterministic default gate.
+An optional local Ollama layer adds a real model-generated role report, a calibrated binary judge, and a full five-role live workflow without changing the deterministic default gate. `WorkflowSession(execution_mode="live")` sends all five role nodes to local Ollama; human-confirmation gates, decision logic, fault injection, and the deterministic default remain unchanged.
 
 ```bash
 uv run python scripts/probe_live_model.py
+uv run python scripts/run_live_workflow.py --model llama3.2:3b
 uv run pytest -m live evals/test_live.py -q
 bash scripts/run_live_evals.sh
 ```
 
-- **Models (verified local Ollama 0.21.0):** `llama3.2:3b` for the live role report; `qwen2.5:7b` for the structured binary judge; 8 local models listed by `/api/tags`; no cloud keys.
-- **Observed probe:** `live model probe: 3/3 checks passed` — role report `llama3.2:3b` 6.15s / 1,023 chars; judge calibration `qwen2.5:7b` **6/6** correct (accuracy 1.000), case durations 7.04/4.07/5.94/2.85/2.51/2.87s; probe record `results/live-model-probe.json`.
-- **Observed live tests:** `3 passed in 30.92s` (runner: `3 passed in 34.62s`, final line `== all live model gates passed ==`).
-- **Resource observation:** `ollama ps` showed `qwen2.5:7b` 5.4 GB, 31%/69% CPU/GPU, context 4096 while loaded; cloud/provider token accounting and full multi-role live execution remain **NOT VERIFIED**.
+- **Models (verified local Ollama 0.21.0):** `llama3.2:3b` for live role reports; `qwen2.5:7b` for the structured binary judge; 8 local models listed by `/api/tags`; no cloud keys.
+- **Observed probe:** `live model probe: 4/4 checks passed` — role report `llama3.2:3b` 2.42s / 814 chars; judge calibration `qwen2.5:7b` **6/6** correct (accuracy 1.000); live multi-role workflow `completed`, 5 role calls, 12.16s, 5 artifacts, quality all passed; probe record `results/live-model-probe.json`.
+- **Observed full workflow script:** `completed`; 5 live model calls; 19.29s total; artifact chars 1067/1133/746/905/1048; quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`; record `results/live-workflow.json`.
+- **Observed live tests:** `4 passed in 40.03s` direct; runner `4 passed in 45.28s`, final line `== all live model gates passed ==`.
+- **Behavior:** every role artifact wraps its live model report with node, attempt, requirement, feedback, loaded specs, model, and duration; `PromptSnapshot` records `model`/`duration_s` and emits `live_model_report_generated`; human gates still wait for approval.
+- **Resource observation:** `ollama ps` showed `qwen2.5:7b` 5.4 GB, 31%/69% CPU/GPU, context 4096 while loaded; cloud provider calls and provider token accounting remain **NOT VERIFIED**.
 - **Configuration:** `POC_LIVE_MODEL` (default `llama3.2:3b`), `POC_LIVE_JUDGE_MODEL` (default `qwen2.5:7b`), `OLLAMA_URL` (default `http://127.0.0.1:11434`).
 - **Detail:** [`docs/live-model-probe.md`](docs/live-model-probe.md).
 
@@ -232,9 +239,9 @@ bash scripts/run_live_evals.sh
 
 ## Scope and not-applicable layers
 
-- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer. No Level B phases are pending; hosted CI is verified (run 52445057269); cloud/full-live execution remains **NOT VERIFIED**.
-- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF, optional local model role report + calibrated binary judge.
-- **Out of scope / NOT VERIFIED:** cloud model provider calls and token/cost accounting, full multi-role live workflow execution, desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
+- **Decision (D-01, `docs/build-contract.md`):** **Level B approved** after completing the Level A deterministic baseline. Phases 5–7 are implemented: local Streamlit dashboard + Playwright E2E + Allure evidence, journey video/GIF, and an optional local Ollama live model/judge layer plus full five-role live workflow. No Level B phases are pending; hosted CI run 52445057269 is verified for the prior revision; cloud providers/token accounting remain **NOT VERIFIED**.
+- **In scope (implemented):** deterministic CLI/API workflow engine, five-role workflow, human gates/rework/upstream returns/Git authorization, specification library approval/scope/product protection, quality metrics/diff, scenarios/unit tests, target probe, gate, regression compare, docs/evidence, real dashboard, browser E2E, Allure evidence, narrated/subtitled journey video + GIF, optional local model role report + calibrated binary judge, and full five-role live workflow (`execution_mode="live"`).
+- **Out of scope / NOT VERIFIED:** cloud model provider calls and token/cost accounting, desktop Electron/mobile H5/shared workspaces, notifications, scheduled tasks, completion hooks, Skills/MCP registry, real file writes/Git commits.
 - Scope decisions and phases are recorded in [`docs/build-contract.md`](docs/build-contract.md), [`docs/gap-analysis-reference-parity.md`](docs/gap-analysis-reference-parity.md), and [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## Use this template for your own POC
@@ -286,7 +293,7 @@ codeflow-demo/
   tests/e2e/                        # 4 real Playwright journeys + Streamlit fixture
   scripts/                          # probe, gate, suite export, regression prep/compare
     generate_allure_report.py  verify_allure_report.py  journey_evidence_video.py
-    probe_live_model.py  run_live_evals.sh
+    probe_live_model.py  run_live_workflow.py  run_live_evals.sh
   assets/screenshots/               # committed UI/report/trace/video verification screenshots
   assets/journey-evidence-video.gif # committed silent 1280x720 4 fps walkthrough preview
   docs/                             # requirements, build contract, evidence, training, architecture
@@ -308,14 +315,14 @@ codeflow-demo/
 
 ## Limits, risks, and NOT VERIFIED items
 
-- Optional local Ollama layer verified (llama3.2:3b role report, qwen2.5:7b 6/6 judge calibration); cloud model/provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), full multi-role live execution, AI-generated code/artifacts, and token/cost accounting remain out of scope / **NOT VERIFIED**.
+- Optional local Ollama layer verified (llama3.2:3b live reports for all five roles, qwen2.5:7b 6/6 judge calibration, and full five-role live workflow); cloud model/provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), provider token/cost accounting, real file writes/Git commits, and AI-generated code edits remain out of scope / **NOT VERIFIED**.
 - Desktop Electron app, mobile H5, shared workspaces, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry/tool execution, DORA/eval dashboards are out of scope.
 - Real file edits and real Git commits/rollback are out of scope.
 - Journey video/GIF evidence was recorded and verified locally (83.07s MP4, 12 captions, GIF 1280×720 4 fps); hosted CI is verified, full re-record on another machine is **NOT VERIFIED**.
 - edge-tts narration and the Playwright Trace Viewer popup use network (`trace.playwright.dev`); both were verified locally in this environment.
 - POC state is in-memory; no persistence layer.
 - GitHub remote `origin` is configured at https://github.com/jeff-gitcode/codeflow-demo; `master` is pushed and tracking `origin/master`; no PRs created.
-- Local Ollama is required only for live probe/tests; the optional hosted live-smoke job passed in run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269).
+- Local Ollama is required only for live probe/tests/workflow; the optional hosted live-smoke job passed in run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269).
 
 ## Documentation index
 

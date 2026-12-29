@@ -29,7 +29,7 @@ A local deterministic Python POC modeling the article's core workflow:
 
 ## Reference-parity target (Phase 0 decisions, 2026-12-28)
 
-- **D-01 target level (updated 2026-12-28):** Level B approved after completing the Level A baseline. Keep the deterministic CLI/API workflow, specs, evidence, and gate; add Phase 5 UI/Streamlit dashboard + Playwright E2E + Allure/screenshots, Phase 6 narrated/subtitled video + GIF, and Phase 7 live model/eval layers/probes. Preserve deterministic gate/evidence honesty throughout.
+- **D-01 target level (updated 2026-12-28):** Level B approved after completing the Level A baseline. Keep the deterministic CLI/API workflow, specs, evidence, and gate; add Phase 5 UI/Streamlit dashboard + Playwright E2E + Allure/screenshots, Phase 6 narrated/subtitled video + GIF, and Phase 7 live model/eval layers/probes (extended with a full five-role local live workflow). Preserve deterministic gate/evidence honesty throughout.
 - **D-02 template pack location:** `rebuild-from-scratch.md`, `template-adoption-guide.md`, `poc-build-prompt.md`, and `starter/` were moved into `template/` in Phase 1; links updated.
 - **Gap/plan records:** [`docs/gap-analysis-reference-parity.md`](gap-analysis-reference-parity.md) and [`docs/implementation-plan.md`](implementation-plan.md).
 

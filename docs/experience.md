@@ -1,6 +1,6 @@
 # Experience — CodeFlow Workflow POC
 
-This POC demonstrates that a meaningful slice of the article's AI-native delivery workflow can be implemented and verified locally without model calls:
+This POC demonstrates that a meaningful slice of the article's AI-native delivery workflow can be implemented and verified locally without model calls by default (an optional local Ollama full multi-role live workflow is verified separately):
 
 - A requirement session moves through clarification cards and an explicit start gate into a five-role workflow.
 - Human confirmations, reject/retry, upstream returns, Git authorization choices, skip nodes, and termination are modeled as real state transitions with attempt and artifact-version history.

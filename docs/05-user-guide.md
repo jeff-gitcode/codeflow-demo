@@ -61,12 +61,13 @@ uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0
 
 Observed: 83.072s 1920×1080 H.264 video with AAC mono 24 kHz narration, 12 captions (burned + SRT/VTT), 3/3 distinct sampled frames, max volume -2.0 dB; GIF `assets/journey-evidence-video.gif` 1280×720, 4 fps, 83.0s, silent. See [`docs/user-journey-video-evidence.md`](user-journey-video-evidence.md).
 
-## Live model/eval layer (Level B Phase 7, optional)
+## Live model/judge layer and full multi-role live execution (Level B Phase 7+, optional)
 
 ```bash
 uv run python scripts/probe_live_model.py
+uv run python scripts/run_live_workflow.py --model llama3.2:3b
 uv run pytest -m live evals/test_live.py -q
 bash scripts/run_live_evals.sh
 ```
 
-Requires local Ollama (`llama3.2:3b` for role report, `qwen2.5:7b` for calibrated judge) at `OLLAMA_URL` (default `http://127.0.0.1:11434`). Observed probe `3/3`, role report 6.15s/1023 chars, judge 6/6 accuracy 1.000, live tests `3 passed in 30.92s`. Marker-`live` tests are excluded from default offline pytest. See [`docs/live-model-probe.md`](live-model-probe.md).
+Requires local Ollama (`llama3.2:3b` for live role reports, `qwen2.5:7b` for calibrated judge) at `OLLAMA_URL` (default `http://127.0.0.1:11434`). `WorkflowSession(execution_mode="live")` runs all five role nodes through local Ollama while keeping human gates/decisions unchanged. Observed probe `4/4` (role report 2.42s/814 chars; judge 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed); full workflow script `completed` with 5 live calls in 19.29s and quality all passed; live tests `4 passed in 40.03s` direct / `4 passed in 45.28s` via runner. Marker-`live` tests are excluded from default offline pytest. See [`docs/live-model-probe.md`](live-model-probe.md).

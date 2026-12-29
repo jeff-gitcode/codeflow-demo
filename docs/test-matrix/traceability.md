@@ -1,7 +1,7 @@
 # Requirement → Journey → Test → Evidence Traceability
 
-- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard/Playwright E2E/Allure evidence + Phase 6 narrated/subtitled journey video/GIF evidence + Phase 7 optional local Ollama live role report/judge calibration layer. Cloud providers/full multi-role live execution remain out of scope / NOT VERIFIED (see `docs/build-contract.md`).
-- **Last updated:** 2026-12-28 (Phase 2 documentation structure).
+- **Scope:** Level A deterministic POC + Level B Phase 5 local Streamlit dashboard/Playwright E2E/Allure evidence + Phase 6 narrated/subtitled journey video/GIF evidence + Phase 7 optional local Ollama live role reports (all five roles via `execution_mode="live"`), judge calibration, and full multi-role live workflow. Cloud providers/provider token accounting remain out of scope / NOT VERIFIED (see `docs/build-contract.md`).
+- **Last updated:** 2026-12-29 (Phase 7+ full multi-role live extension).
 
 ## Journey and acceptance matrix
 
@@ -55,14 +55,14 @@ Plan and detailed acceptance criteria: [`docs/user-journey-e2e-plan.md`](../user
 | Smoke | `evals/test_smoke.py` | 1 |
 | **Offline collected/observed** | 12 test files | **65** |
 | Real browser E2E (marker `e2e`, excluded default offline run) | `tests/e2e/journeys/` 4 files | 4 |
-| Live model tests (marker `live`, excluded default offline run) | `evals/test_live.py` 1 file | 3 |
-| **All collected** | 13 test files | **72** (65 offline + 4 e2e + 3 live) |
+| Live model tests (marker `live`, excluded default offline run) | `evals/test_live.py` 1 file | 4 |
+| **All collected** | 13 test files | **73** (65 offline + 4 e2e + 4 live) |
 
 ## Verification commands and observed results
 
 | Command | Observed result | Evidence |
 |---|---|---|
-| `uv run pytest -q` | `65 passed, 4 deselected`; exit 0 | `docs/evidence.md` |
+| `uv run pytest -q` | `65 passed, 8 deselected in 14.57s`; exit 0 | `docs/evidence.md` |
 | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; `11/11` suite; final line `== all demo gates passed ==` | `docs/evidence.md`, `docs/gate-report.md` |
 | `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
@@ -71,13 +71,14 @@ Plan and detailed acceptance criteria: [`docs/user-journey-e2e-plan.md`](../user
 | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit 0 | `docs/evidence.md`, `docs/user-journey-e2e-plan.md` |
 | `uv run python scripts/generate_allure_report.py` + `verify_allure_report.py` | final 5/5 Allure results; single/HTTP report verified; trace viewer opened | `docs/evidence.md`, `assets/screenshots/` |
 | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | 83.072s 1080p H.264/AAC video, 12 captions, GIF 1280×720 4 fps 83.0s; all verification checks pass | `docs/evidence.md`, `docs/user-journey-video-evidence.md`, `assets/journey-evidence-video.gif` |
-| `uv run python scripts/probe_live_model.py` | `live model probe: 3/3 checks passed`; role report 6.15s/1023 chars; judge qwen2.5:7b 6/6 accuracy 1.000 | `docs/evidence.md`, `docs/live-model-probe.md` |
-| `uv run pytest -m live evals/test_live.py -q` / `bash scripts/run_live_evals.sh` | `3 passed in 30.92s` direct; runner `3 passed in 34.62s`; final line `== all live model gates passed ==` | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `uv run python scripts/probe_live_model.py` | `live model probe: 4/4 checks passed`; role report 2.42s/814 chars; judge qwen2.5:7b 6/6 accuracy 1.000; live workflow 5 role calls/12.16s, quality all passed | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `uv run pytest -m live evals/test_live.py -q` / `bash scripts/run_live_evals.sh` | `4 passed in 40.03s` direct; runner `4 passed in 45.28s`; final line `== all live model gates passed ==` | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | `completed`; 5 live calls, 19.29s; 5 artifacts; quality all passed; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
 
 ## Notes
 
-- Level B Phase 5 UI/browser E2E/Allure evidence, Phase 6 journey video/GIF evidence, and Phase 7 optional local Ollama live model/judge layer are implemented and verified above; cloud providers/full multi-role live execution remain out of scope / NOT VERIFIED.
+- Level B Phase 5 UI/browser E2E/Allure evidence, Phase 6 journey video/GIF evidence, and Phase 7 optional local Ollama live model/judge layer plus full five-role live workflow are implemented and verified above; cloud providers/provider token accounting remain out of scope / NOT VERIFIED.
 - The `docs/user-journeys/` and `docs/acceptance-criteria/` files are the dedicated per-journey artifacts; `docs/system-architecture.md` Part III provides the architecture-level journey summaries.
 - All evidence claims must remain observed results; unexecuted/out-of-scope items require `NOT VERIFIED`.
-- Default `uv run pytest -q` excludes the 4 marker-`e2e` browser journeys; run `-m e2e tests/e2e -q` explicitly for real UI E2E.
+- Default `uv run pytest -q` excludes 8 marker tests (4 `e2e` browser journeys + 4 `live` model tests); run `-m e2e tests/e2e -q` or `-m live evals/test_live.py -q` explicitly.
 - Small retained snapshot evidence: [`results/retained/README.md`](../../results/retained/README.md). CI jobs: `offline`, `deterministic-gate`, optional `live-smoke` (`.github/workflows/ci.yml`); hosted run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed all 3; browser E2E hosted run NOT VERIFIED (local-only).

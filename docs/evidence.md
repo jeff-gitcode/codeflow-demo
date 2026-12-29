@@ -2,8 +2,8 @@
 
 - **Specification:** linked CodeFlow product/workflow article (URL and article title intentionally omitted from this repository).
 - **Retrieved:** 2026-12-28 (UTC); a source-host verification page blocked the direct fetch, and a mobile user-agent fetch returned the article HTML used for extraction.
-- **Observed environment:** Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0.
-- **Simulation boundary:** deterministic POC; no real LLM/model runtime, network model calls, real file edits, or real Git commits are performed.
+- **Observed environment:** Linux/WSL2, Python 3.14.4, uv 0.11.7, pytest 9.2.0; optional local live layer Ollama 0.21.0.
+- **Simulation boundary:** deterministic default POC; optional local Ollama live layer performs local model calls, but no cloud/network model provider calls, real file edits, or real Git commits are performed.
 - **Phase 1 update (2026-12-28):** template pack and `starter/` moved to `template/`; unsupported `DEMO_MODE` rejected by config validation; unused `TargetOutput` contract removed; 60 tests now observed.
 - **Phase 2 update (2026-12-28):** dedicated UJ-001–UJ-008 and acceptance-criteria docs plus test-matrix traceability added; README and system architecture expanded with scope/use/verification/module details. Markdown validation: 62 files, 0 problems. Gate rerun: 60 passed in 1.40s, probe 3/3, scenarios 11/11, exit 0.
 - **Phase 3 update (2026-12-28):** added reusable prompt pack (`prompts/reuse-poc-template.md`, `generate-docs.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`) and plugin/skill bundle (`plugins/jeff-codeflow-poc-template/`, `.claude-plugin/marketplace.json`). Markdown validation: 71 files, 0 problems. `claude plugin validate .claude-plugin/marketplace.json --strict` and `claude plugin validate plugins/jeff-codeflow-poc-template --strict` passed; gate remained exit 0 (60 passed in 1.32s, probe 3/3, scenarios 11/11).
@@ -12,17 +12,18 @@
 - **Phase 6 update (2026-12-28):** Level B Phase 6 implemented narrated/subtitled journey video + GIF pipeline. Observed: final MP4 83.072s, 1920x1080 H.264, AAC mono 24 kHz, max volume -2.0 dB, 12 captions (burned + SRT/VTT), 3 distinct sampled frames, 4,030,223 bytes; GIF 1280x720, 4 fps, 83.0s, 6,716,256 bytes silent; chapters dashboard 34.52s/allure 7.88s/gallery 11.24s; Allure final results 5/5 passed; single/HTTP reports + Trace Viewer verified 5/5. Markdown validation: 75 files, 0 problems.
 - **Phase 7 update (2026-12-29):** optional local Ollama live model/eval layer added (`live_model.py`, `probe_live_model.py`, `run_live_evals.sh`, `evals/test_live.py`). Observed: probe `3/3 checks passed` (llama3.2:3b live role report 6.15s/1,023 chars; qwen2.5:7b judge calibration 6/6 accuracy 1.000); live tests `3 passed in 30.92s` (live runner `3 passed in 34.62s`, final line `== all live model gates passed ==`); default offline pytest `65 passed, 7 deselected in 13.92s`; gate exit 0 (65 passed, 7 deselected in 12.53s; probe 3/3; scenarios 11/11); `ollama ps` showed qwen2.5:7b 5.4 GB, 31%/69% CPU/GPU. Markdown validation: 76 files, 0 problems.
 - **Phase 8 update (2026-12-29):** final verification rerun from the Phase 7 commit: `uv run pytest -q` → `65 passed, 7 deselected in 11.49s`; gate exit 0 (`65 passed, 7 deselected in 11.65s`, probe 3/3, scenarios 11/11, final line `== all demo gates passed ==`); regression baseline 11/11, faulted 10/11 exit 1, reverted 11/11 exit 0; fresh E2E `4 passed in 62.67s`; Allure final 5/5 passed (single-file 18,478,305 bytes), single/HTTP reports + Trace Viewer verified 5/5; video post-only 83.072s, 4,028,001 bytes, 12 captions, 3 distinct frames, max volume -2.0 dB, GIF 1280x720 4 fps 83.0s/6,716,256 bytes; live probe 3/3 (role report 5.52s/1023 chars; judge 6/6 accuracy 1.000), live tests `3 passed in 32.82s` (runner final line `== all live model gates passed ==`); Markdown 76 files, 0 problems. Publication status: local `master` commits published to https://github.com/jeff-gitcode/codeflow-demo; hosted CI run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) passed offline, deterministic-gate, and live-smoke jobs.
+- **Full multi-role live extension (2026-12-29, post-publication):** `WorkflowSession(execution_mode="live")` integrated with local Ollama for all five role nodes. `uv run python scripts/run_live_workflow.py --model llama3.2:3b` → `completed`; 5 live model calls; 19.29s total; 5 artifacts (1067/1133/746/905/1048 chars); quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`; record `results/live-workflow.json`. Live runner probe `4/4` (role report 2.42s/814 chars; judge qwen2.5:7b 6/6 accuracy 1.000; live workflow completed, 5 role calls, 12.16s, quality all passed) and live tests `4 passed in 45.28s` (direct `4 passed in 40.03s`; final line `== all live model gates passed ==`). Default offline pytest `65 passed, 8 deselected in 14.57s`; collected `65/73`; gate exit 0 (`65 passed, 8 deselected in 11.89s`; probe 3/3; scenarios 11/11). Markdown validation: 75 files, 0 problems.
 
 ## Observed commands and results
 
 | Check | Command | Observed result |
 |---|---|---|
 | Dependency sync | `uv sync` | Exit `0`; built package `codeflow-poc 0.1.0`; installed pytest and dependencies |
-| Offline + scenario tests | `uv run pytest -q` | `65 passed, 7 deselected in 13.92s`; exit `0` |
-| Collected test count | `uv run pytest --collect-only -q` | `72 tests collected` (65 offline: 12 e2e param/negative entries, 1 smoke, 52 unit/API tests; plus 4 Playwright E2E journeys + 3 live model tests, 7 deselected by default) |
+| Offline + scenario tests | `uv run pytest -q` | `65 passed, 8 deselected in 14.57s`; exit `0` |
+| Collected test count | `uv run pytest --collect-only -q` | `73 tests collected` (65 offline: 12 e2e param/negative entries, 1 smoke, 52 unit/API tests; plus 4 Playwright E2E journeys + 4 live model tests, 8 deselected by default) |
 | Target readiness probe | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit `0` |
 | One-command gate | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | Exit `0`; final line `== all demo gates passed ==` |
-| Gate offline step | inside gate | `65 passed, 7 deselected in 12.53s` |
+| Gate offline step | inside gate | `65 passed, 8 deselected in 11.89s` |
 | Gate probe step | inside gate | `target probe: 3/3 checks passed` |
 | Gate scenario step | inside gate | `11/11 passed`; export `results/final/run_export.json` |
 | Regression exports | `uv run python scripts/prepare_regression_demo.py` | `baseline: 11/11 passed`, `faulted: 10/11 passed`, `reverted: 11/11 passed`; exit `0` |
@@ -33,8 +34,9 @@
 | Real Playwright E2E | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | `4 passed in 83.13s`; exit `0`; 4 journey result JSONs + screenshots + Playwright traces |
 | Allure report generation | `uv run python scripts/generate_allure_report.py` | final `allure results summary: {'total': 5, 'passed': 5, 'failed': 0, 'broken': 0, 'skipped': 0}`; directory report generated; single-file HTML 20,332,935 bytes; exit `0` |
 | Journey evidence video/GIF | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` (and `--post-only`) | 83.072s 1920x1080 H.264/AAC mono 24k, 12 captions, distinct frames 3, max volume -2.0 dB, 4,030,223 bytes; GIF 1280x720 4 fps 83.0s 6,716,256 bytes; exit `0` |
-| Live model probe | `uv run python scripts/probe_live_model.py` | `live model probe: 3/3 checks passed`; role report llama3.2:3b 6.15s/1023 chars; judge qwen2.5:7b 6/6 accuracy 1.000; exit `0`; record `results/live-model-probe.json` |
-| Live model tests | `uv run pytest -m live evals/test_live.py -q` / `bash scripts/run_live_evals.sh` | `3 passed in 30.92s` direct; runner `3 passed in 34.62s`, final line `== all live model gates passed ==`; exit `0` |
+| Live model probe | `uv run python scripts/probe_live_model.py` | `live model probe: 4/4 checks passed`; role report llama3.2:3b 2.42s/814 chars; judge qwen2.5:7b 6/6 accuracy 1.000; live workflow completed, 5 role calls, 12.16s, quality all passed; exit `0`; record `results/live-model-probe.json` |
+| Live model tests | `uv run pytest -m live evals/test_live.py -q` / `bash scripts/run_live_evals.sh` | `4 passed in 40.03s` direct; runner `4 passed in 45.28s`, final line `== all live model gates passed ==`; exit `0` |
+| Full live workflow | `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | `completed`; 5 live model calls, 19.29s; 5 artifacts (chars 1067/1133/746/905/1048); quality all passed; exit `0`; record `results/live-workflow.json` |
 | Allure report/trace browser verification | `uv run python scripts/verify_allure_report.py` | single-file + HTTP directory reports show `5 passed (100% of all tests)`; Playwright Trace Viewer opened from trace attachment with real recorded actions; exit `0` |
 
 ## Test inventory
@@ -55,12 +57,13 @@
 | `tests/test_manifests.py` | 3 | Marketplace/plugin manifests and retained evidence snapshots |
 | **Offline total** | 10 files | **65** |
 | Real browser E2E (marker `e2e`, excluded from default offline run) | `tests/e2e/journeys/` 4 files | 4 |
-| Live model tests (marker `live`, excluded from default offline run) | `evals/test_live.py` 1 file | 3 |
-| **All collected** | 13 files | **72** (65 offline + 4 e2e + 3 live) |
+| Live model tests (marker `live`, excluded from default offline run) | `evals/test_live.py` 1 file | 4 |
+| **All collected** | 13 files | **73** (65 offline + 4 e2e + 4 live) |
 
 ## NOT VERIFIED / not applicable
 
 - Hosted GitHub Actions run: **VERIFIED PASS** — run [`52445057269`](https://github.com/jeff-gitcode/codeflow-demo/actions/runs/52445057269) completed with `offline` success, `deterministic-gate` success, and `live-smoke` success (manual `workflow_dispatch`).
-- Real model/provider execution (Codex, Claude, GPT, DeepSeek, GLM, Kimi, Qwen), token/cost accounting, and real AI-generated code: **NOT VERIFIED** / out of scope.
+- Cloud model/provider execution (Codex, Claude, GPT, DeepSeek, GLM, Kimi, Qwen), provider token/cost accounting, and real AI-generated code edits: **NOT VERIFIED** / out of scope; local Ollama full five-role live workflow is verified above.
 - Desktop/mobile UI, shared workspace, notifications, scheduled tasks, completion hooks, update/migration, real Skills/MCP registry, real file writes/Git commits: out of scope.
-- UI/browser E2E/report/video/GIF evidence layers: out of scope (gate-only evidence scope).
+- UI/browser E2E/report/video/GIF evidence layers: verified locally in Phases 5–6; hosted browser E2E/video jobs remain **NOT VERIFIED**.
+- Hosted CI for the post-publication full multi-role live extension: **NOT VERIFIED**; run 52445057269 covers the prior revision.

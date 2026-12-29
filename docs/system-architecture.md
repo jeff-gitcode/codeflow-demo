@@ -27,7 +27,7 @@
 | Git history/blame/PRs | Local Git + remote origin available; PRs unavailable | Local `master` history exists and is pushed to GitHub origin; no PRs or pre-baseline history |
 | CodeGraph/GitNexus | Not available in this workspace | Targeted `rg`/symbol search and direct reads used; no CodeGraph-derived call graph claimed |
 | Runtime evidence | Available | Local tests, probe, gate, regression compare, CLI outputs recorded in `docs/evidence.md` |
-| Model/runtime evidence | Optional local layer available | Phase 7 local Ollama probe verified (llama3.2:3b role report + qwen2.5:7b judge calibration); deterministic core makes no model calls; cloud providers NOT VERIFIED |
+| Model/runtime evidence | Optional local layer available | Local Ollama probe verified (llama3.2:3b live role reports for all five roles + qwen2.5:7b judge calibration); deterministic core makes no model calls; cloud providers NOT VERIFIED |
 
 ## 2. Architecture summary
 
@@ -63,7 +63,7 @@ flowchart LR
     E2E --> Allure["Allure results/report + screenshots"]
     UI --> Video["journey_evidence_video.py"]
     Video --> Media["MP4 + SRT/VTT + GIF + manifest"]
-    Live["live_model.py / probe_live_model.py"] --> Ollama["Local Ollama runtime (optional Phase 7)"]
+    Live["live_model.py / probe_live_model.py / run_live_workflow.py"] --> Ollama["Local Ollama runtime (optional live layer)"]
     Tests["tests/ unit/API tests"] --> Engine
 ```
 
@@ -76,7 +76,7 @@ flowchart LR
 | `src/codeflow_poc/clarifications.py` | 93 | Requirement card and five clarification cards | `RequirementCard` (`:9`), `ClarificationCard` (`:17`), `build_requirement_card` (`:65`), `build_clarification_cards` (`:81`) |
 | `src/codeflow_poc/specs.py` | 220 | Spec documents, pending change inbox, human approval, scope matching, product protection | `SpecDocument` (`:15`), `SpecChangeSuggestion` (`:31`), `scope_matches` (`:47`), `SpecLibrary` (`:59`), `propose_change` (`:111`), `accept_change` (`:141`), `reject_change` (`:170`), `import_product_document` (`:183`) |
 | `src/codeflow_poc/faults.py` | 18 | Opt-in demo faults and validation | `validate_fault` (`:8`), `fault_applies` (`:17`) |
-| `src/codeflow_poc/engine.py` | 618 | Workflow session state machine, human gates, artifacts, snapshots, events | `NodeStatus` (`:28`), `SessionState` (`:38`), `GateError` (`:47`), `ArtifactVersion` (`:52`), `Artifact` (`:60`), `PromptSnapshot` (`:74`), `NodeAttempt` (`:83`), `NodeState` (`:93`), `Event` (`:108`), `WorkflowSession` (`:115`), `_process_until_blocked_or_done` (`:206`), `_execute_node` (`:375`), `confirm_start` (`:466`), `approve_current` (`:501`), `reject_current` (`:522`), `return_upstream` (`:546`), `resolve_git_authorization` (`:572`), `terminate` (`:597`) |
+| `src/codeflow_poc/engine.py` | 703 | Workflow session state machine, human gates, artifacts, snapshots, events, optional live role-report mode | `NodeStatus` (`:28`), `SessionState` (`:38`), `GateError` (`:47`), `ArtifactVersion` (`:52`), `Artifact` (`:60`), `PromptSnapshot` (`:74`), `NodeAttempt` (`:85`), `NodeState` (`:95`), `Event` (`:110`), `WorkflowSession` (`:117`), `_process_until_blocked_or_done` (`:221`), `_execute_node` (`:431`), `confirm_start` (`:551`), `approve_current` (`:586`), `reject_current` (`:607`), `return_upstream` (`:631`), `resolve_git_authorization` (`:657`), `terminate` (`:682`) |
 | `src/codeflow_poc/quality.py` | 218 | Quality coverage, metrics, flow/decision helpers, artifact diff | `QualityItem` (`:18`), `quality_coverage` (`:138`), `format_quality_coverage` (`:147`), `completed_flow` (`:151`), `attempt_decisions` (`:161`), `metrics_summary` (`:170`), `artifact_diff` (`:199`) |
 | `src/codeflow_poc/compare.py` | 61 | Run-record regression diff | `compare_records` (`:8`) |
 | `src/codeflow_poc/demo.py` | 33 | Article-inspired happy-path driver | `drive_happy_flow` (`:14`), `run_example` (`:26`) |
@@ -100,11 +100,12 @@ flowchart LR
 | `scripts/generate_allure_report.py` | 40 | Generate Allure directory + single-file reports | `main` (`:20`) |
 | `scripts/verify_allure_report.py` | 101 | Browser-verify reports and Playwright Trace Viewer | `_QuietHandler` (`:23`), `_open_results_and_first_test` (`:28`), `main` (`:37`) |
 | `scripts/journey_evidence_video.py` | 244 | Record/narrate/mux/verify journey video + GIF + Allure result | `main` (`:99`) |
-| `scripts/probe_live_model.py` | 147 | Optional Ollama availability, live role report, judge calibration probe | `main` (`:36`) |
+| `scripts/probe_live_model.py` | 198 | Optional Ollama availability, live role report, judge calibration, full multi-role live workflow probe | `_ollama_ps` (`:28`), `main` (`:38`) |
+| `scripts/run_live_workflow.py` | 104 | Run full five-role workflow with live local Ollama reports and quality gate | `main` (`:29`) |
 | `scripts/run_live_evals.sh` | 15 | Optional live probe + marker-live tests runner | Shell script (`:1-15`) |
 | `tests/` | 796 | Unit/API tests (52 tests) | See `docs/traceability.md` |
 | `tests/e2e/` | 351 | Streamlit+Playwright fixture + 4 real browser journeys (marker `e2e`) | `dashboard_url` (`conftest.py:37`), `browser` (`:74`), 4 journey test functions |
-| `evals/test_live.py` | 49 | Optional live Ollama tests (availability/chat, judge calibration, role report; marker `live`) | 3 test functions |
+| `evals/test_live.py` | 78 | Optional live Ollama tests (availability/chat, judge calibration, role report, full five-role workflow; marker `live`) | 4 test functions |
 | `data/roles.json` | — | Five deterministic role definitions | `product_manager` (`:2`), `tech_expert` (`:15`), `review_expert` (`:28`), `e2e_expert` (`:41`), `delivery_expert` (`:54`) |
 | `data/workflow_general_ai_team.json` | — | Built-in workflow nodes/edges | `start` (`:10`), `requirement_analysis` (`:16`), `development` (`:24`), `code_review` (`:32`), `integration_test` (`:41`), `git_commit_authorization` (`:50`), `delivery_closure` (`:61`), `end` (`:69`) |
 | `data/spec_catalog.json` | 13 | 8 constraint + 3 architecture default docs | Entries `:2-12` (all empty/pending initially) |
@@ -115,7 +116,7 @@ flowchart LR
 |---|---|---|
 | `python -m codeflow_poc demo` | CLI | `src/codeflow_poc/__main__.py` → `cli.main` (`src/codeflow_poc/cli.py:53`) → `_demo` (`:14`) → `WorkflowSession` + `drive_happy_flow` |
 | `python -m codeflow_poc specs` | CLI | `_specs` (`src/codeflow_poc/cli.py:38`) → `SpecLibrary` |
-| `WorkflowSession` | Python API | `src/codeflow_poc/engine.py:115` |
+| `WorkflowSession` | Python API | `src/codeflow_poc/engine.py:117` |
 | `SpecLibrary` | Python API | `src/codeflow_poc/specs.py:59` |
 | `WorkflowRegistry` | Python API | `src/codeflow_poc/workflows.py:147` |
 | `evals.runner.run_suite` | Scenario runner | `evals/runner.py:16` → `evals.adapter.make_case_for` (`evals/adapter.py:283`) → `run_scenario` (`:275`) |
@@ -129,17 +130,17 @@ flowchart LR
 ```text
 cli._demo (cli.py:14)
   -> demo.drive_happy_flow (demo.py:14)
-       -> WorkflowSession.accept_recommended_clarifications (engine.py:195)
-            -> answer_clarification (engine.py:181)
-       -> WorkflowSession.confirm_start("确认启动 Super Agent") (engine.py:466)
-            -> _process_until_blocked_or_done (engine.py:206)
-                 -> _execute_node(requirement_analysis) (engine.py:375)
-                      -> _build_prompt_snapshot_text (engine.py:245)
-                      -> _create_artifact_version (engine.py:343)
-       -> WorkflowSession.approve_current (engine.py:501)
+       -> WorkflowSession.accept_recommended_clarifications (engine.py:210)
+            -> answer_clarification (engine.py:196)
+       -> WorkflowSession.confirm_start("确认启动 Super Agent") (engine.py:551)
+            -> _process_until_blocked_or_done (engine.py:221)
+                 -> _execute_node(requirement_analysis) (engine.py:431)
+                      -> _build_prompt_snapshot_text (engine.py:260)
+                      -> _create_artifact_version (engine.py:398)
+       -> WorkflowSession.approve_current (engine.py:586)
             -> _process_until_blocked_or_done -> development/review/integration_test
        -> WorkflowSession.approve_current -> git_commit_authorization waits
-       -> WorkflowSession.resolve_git_authorization (engine.py:572)
+       -> WorkflowSession.resolve_git_authorization (engine.py:657)
             -> _process_until_blocked_or_done -> delivery_closure waits
        -> WorkflowSession.approve_current -> end -> SessionState.COMPLETED
 ```
@@ -202,13 +203,16 @@ flowchart LR
 - `src/codeflow_poc/journey_video.py` supplies `StreamlitServer`/`StaticServer`, chapter recorders (`record_dashboard_chapter`, `record_allure_chapter`, `record_gallery_chapter`), narration/caption helpers, ffmpeg muxing (`combine_and_mux`), media verification (`verify_video`), GIF conversion (`make_gif`), and Allure result/index writers.
 - `--post-only` reuses raw chapter clips/metadata for narration/captions/mux/verification/GIF/report regeneration.
 
-### 5.5 Optional live model/eval layer (Phase 7)
+### 5.5 Optional live model/eval layer (Phase 7 + full multi-role extension)
 
 - `OllamaClient` (`live_model.py:107`) uses stdlib HTTP against local Ollama `/api/tags` and `/api/chat`.
-- `judge_candidate` (`:201`) asks the judge model for JSON `{verdict: pass|fail, reason}`; `calibrate_judge` (`:229`) runs 6 labelled good/bad cases and reports accuracy/results; `run_live_role_report` (`:264`) generates a live Tech Expert report for the article-inspired requirement.
-- `scripts/probe_live_model.py` checks model availability, live role report, and judge calibration; writes `results/live-model-probe.json`; exits 0 only if all 3 checks pass.
-- `evals/test_live.py` adds 3 marker-`live` tests (excluded from default offline pytest); `scripts/run_live_evals.sh` runs probe + live tests.
-- Observed: probe `3/3`; role report `llama3.2:3b` 6.15s/1023 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000; live tests `3 passed in 30.92s`; `ollama ps` showed qwen2.5:7b 5.4 GB, 31%/69% CPU/GPU, context 4096.
+- `judge_candidate` (`:201`) asks the judge model for JSON `{verdict: pass|fail, reason}`; `calibrate_judge` (`:229`) runs 6 labelled good/bad cases and reports accuracy/results; `run_live_role_report` (`:264`) generates a live role report for the article-inspired requirement.
+- `WorkflowSession(execution_mode="live", live_model=...)` (`engine.py:118-180`) executes all five role nodes through `run_live_role_report`. Each `PromptSnapshot` records `model` and `duration_s`, emits `live_model_report_generated`, and each artifact wraps the live model report with requirement, node, attempt, feedback, loaded specs, and role-specific fields. Human-confirmation gates, decision/outcome logic, fault injection, and the deterministic default remain unchanged.
+- `scripts/probe_live_model.py` checks model availability, live role report, judge calibration, and the full five-role live workflow; writes `results/live-model-probe.json`; exits 0 only if all 4 checks pass.
+- `scripts/run_live_workflow.py` runs the full five-role live workflow and writes `results/live-workflow.json`.
+- `evals/test_live.py` adds 4 marker-`live` tests (excluded from default offline pytest); `scripts/run_live_evals.sh` runs probe + live tests.
+- Observed (latest runner): probe `4/4`; role report `llama3.2:3b` 2.42s/814 chars; judge `qwen2.5:7b` 6/6 accuracy 1.000; live multi-role workflow `completed`, 5 role calls, 12.16s, five artifacts, quality `gate:passed,artifact:passed,acceptance:passed,run_evidence:passed`; live tests `4 passed in 45.28s` via runner (direct `4 passed in 40.03s`).
+- Observed full workflow script: `completed`; 5 live model calls; 19.29s total; artifact chars 1067/1133/746/905/1048; quality all passed; record `results/live-workflow.json`.
 
 ## 6. Run lifecycle and failure handling
 
@@ -216,17 +220,17 @@ Session states: `clarifying` → `ready` → `running` ↔ `waiting_confirmation
 
 | Event / condition | Behavior | Source |
 |---|---|---|
-| Start called before all clarification cards resolved | `GateError`, session not started | `engine.py:466-490` |
-| Start phrase not exactly `确认启动 Super Agent` | `GateError`, session not started | `engine.py:466-490` |
-| Human role node reached | Producer artifact/snapshot created, node/session wait | `engine.py:375-465` |
-| Condition node reached | Waits for allowed choice, no role artifact | `engine.py:375-390`, `engine.py:572-596` |
-| Approve while not waiting on role node | `GateError` | `engine.py:493-520` |
-| Reject current node with feedback | Attempt failed/rejected, feedback stored, node reruns, new version | `engine.py:522-544` |
-| Return upstream from waiting role node | Allowed only if target equals node `reject_to`; target reruns with feedback | `engine.py:546-570` |
-| Auto review rejection (`scripted_outcomes`) | Review attempt rejected, return to `development` with feedback | `engine.py:445-463` |
-| Invalid Git authorization choice | `GateError` | `engine.py:572-596` |
-| Terminate session | Current node failed, state `terminated`, `files_not_rolled_back=True`, artifacts preserved | `engine.py:597-618` |
-| Missing test evidence fault (`missing_test_evidence`) | Integration artifact `evidence_complete=False`; quality reports missing evidence | `faults.py:8-18`, `engine.py:275-342`, `quality.py:80-136` |
+| Start called before all clarification cards resolved | `GateError`, session not started | `engine.py:551-577` |
+| Start phrase not exactly `确认启动 Super Agent` | `GateError`, session not started | `engine.py:551-577` |
+| Human role node reached | Producer artifact/snapshot created, node/session wait | `engine.py:431-548` |
+| Condition node reached | Waits for allowed choice, no role artifact | `engine.py:443-451`, `engine.py:657-681` |
+| Approve while not waiting on role node | `GateError` | `engine.py:578-606` |
+| Reject current node with feedback | Attempt failed/rejected, feedback stored, node reruns, new version | `engine.py:607-630` |
+| Return upstream from waiting role node | Allowed only if target equals node `reject_to`; target reruns with feedback | `engine.py:631-656` |
+| Auto review rejection (`scripted_outcomes`) | Review attempt rejected, return to `development` with feedback | `engine.py:525-538` |
+| Invalid Git authorization choice | `GateError` | `engine.py:657-681` |
+| Terminate session | Current node failed, state `terminated`, `files_not_rolled_back=True`, artifacts preserved | `engine.py:682-703` |
+| Missing test evidence fault (`missing_test_evidence`) | Integration artifact `evidence_complete=False`; quality reports missing evidence | `faults.py:8-18`, `engine.py:290-397`, `quality.py:80-136` |
 
 ## 7. Data flow and contracts
 
@@ -237,9 +241,9 @@ Session states: `clarifying` → `ready` → `running` ↔ `waiting_confirmation
 | Workflow node | `id`, `type`, `title`, optional `role`, `requires_human_confirmation`, `next_on_pass`, `reject_to`, `choices`, `next_by_choice` | `workflows.py:44-75` |
 | Role definition | `id`, `name`, `short_name`, responsibilities, inputs/outputs, gate rules, engine, bound tools | `workflows.py:17-41`, `data/roles.json` |
 | Artifact version | `version`, `attempt`, `content`, `evidence_complete` | `engine.py:52-57` |
-| Prompt snapshot | `node_id`, `role_id`, `attempt`, `spec_ids`, `text` | `engine.py:74-80` |
-| Node attempt | `attempt`, `status`, `decision`, `feedback`, artifact version, prompt snapshot | `engine.py:83-90` |
-| Event | `seq`, `type`, `node_id`, `detail` | `engine.py:108-112` |
+| Prompt snapshot | `node_id`, `role_id`, `attempt`, `spec_ids`, `text`, `model`, `duration_s` | `engine.py:74-81` |
+| Node attempt | `attempt`, `status`, `decision`, `feedback`, artifact version, prompt snapshot | `engine.py:85-91` |
+| Event | `seq`, `type`, `node_id`, `detail` | `engine.py:110-114` |
 | Spec document | `id`, `title`, `category`, `content`, `version`, `status`, `scope`, `history` | `specs.py:15-28` |
 | Spec change suggestion | `id`, `doc_id`, proposed content/scope, source, `proposed_by`, status, reviewer/note | `specs.py:31-41` |
 | Quality item | `category`, `status`, `detail` | `quality.py:18-21` |
@@ -252,12 +256,12 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 
 - **Runtime:** Python 3.14.4 (requires >=3.12), standard library only; pytest 9.2.0 dev dependency (`pyproject.toml`, `uv.lock`).
 - **Filesystem:** read-only JSON asset loads from `data/` via `get_settings()` (`config.py:21`, mode validated by `_validated_mode` at `config.py:36`); test/gate exports write under `results/` when invoked with `RESULTS_DIR`.
-- **Network/services:** none in POC; no model runtime, database, auth, or external API.
+- **Network/services:** deterministic default has no external services; optional live mode calls local Ollama HTTP (`127.0.0.1:11434`). No cloud providers, database, auth, or external API.
 - **Topology:** single local process; CLI or pytest drives in-memory engine.
 
 ## 9. Tests, probes, and acceptance evidence
 
-- Observed `65 passed, 7 deselected in 13.92s` for `uv run pytest -q`; gate rerun observed `65 passed, 7 deselected in 12.53s`.
+- Observed `65 passed, 8 deselected in 14.57s` for `uv run pytest -q`; gate rerun observed `65 passed, 8 deselected in 11.89s`.
 - Probes: `scripts/probe_target.py` observed `target probe: 3/3 checks passed` (workflow assets, start gate, happy flow).
 - Scenarios: `evals/test_e2e.py` covers S1–S11 (11 passing scenarios) plus negative control `missing_test_evidence` failing S1 as designed; `evals/test_smoke.py` adds 1.
 - Unit/API tests: 52 across `tests/test_engine.py` (16), `test_specs.py` (7), `test_workflows.py` (5), `test_quality.py` (5), `test_compare.py` (5), `test_cli.py` (4), `test_clarifications.py` (2), `test_config.py` (3), `test_docs.py` (2), `test_manifests.py` (3).
@@ -265,7 +269,7 @@ Built-in workflow (`data/workflow_general_ai_team.json`) mirrors the article's w
 - Real browser E2E: `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` observed `4 passed in 83.13s`; final Allure results `5/5 passed` (4 E2E + video); single-file + HTTP report browser-verified (`5 passed (100% of all tests)`); Playwright Trace Viewer opened.
 - Final Allure report: `5/5 passed` (4 E2E + journey-video result); single-file + HTTP reports verified; trace viewer opens.
 - Journey video/GIF: 83.072 s, 1920×1080 H.264, AAC mono 24 kHz, 12 captions, distinct sampled frames 3, max volume -2.0 dB, 4,030,223 bytes; GIF 1280×720, 4 fps, 83.0 s, 6,716,256 bytes; media checks all pass.
-- Live model layer: `probe_live_model.py` observed `3/3` checks passed (llama3.2:3b role report 6.15 s/1023 chars; qwen2.5:7b judge 6/6 accuracy 1.000); `evals/test_live.py` observed `3 passed in 30.92s`; local Ollama only.
+- Live model layer: `probe_live_model.py` observed `4/4` checks passed (llama3.2:3b role report 2.42 s/814 chars; qwen2.5:7b judge 6/6 accuracy 1.000; full live workflow 5 role calls/12.16 s); `evals/test_live.py` observed `4 passed in 45.28s` via runner (direct `40.03s`); `run_live_workflow.py` observed completed 5 live calls/19.29 s with quality all passed; local Ollama only.
 - Full records: `docs/evidence.md`, `docs/gate-report.md`, `docs/verification.md`, `docs/user-journey-e2e-plan.md`, `docs/user-journey-video-evidence.md`.
 
 ## 10. Git history context
@@ -280,8 +284,8 @@ Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits co
 | Role outputs/artifacts are deterministic simulations, not real AI code/analysis | `data/roles.json` engine values; `docs/build-contract.md` | Explicitly labelled; real model integration is out of scope/NOT VERIFIED |
 | No real file edits or Git commits | `docs/build-contract.md`; Git condition records choice only | Out of scope; `files_not_rolled_back` is a warning flag |
 | Spec scope matching is simple path/glob matching, not semantic retrieval | `specs.py:47-56`; `tests/test_specs.py:63` | Documented; sufficient for deterministic POC, not production search |
-| No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:115`, `specs.py:59`) | Out of scope; add storage if needed |
-| Live model layer optional; cloud/full multi-role live execution NOT VERIFIED | `docs/live-model-probe.md`, `docs/build-contract.md` | Local Ollama probe/judge verified; deterministic gate remains model-free; no cloud keys |
+| No persistence of sessions/specs across processes | `WorkflowSession` and `SpecLibrary` are in-memory (`engine.py:117`, `specs.py:59`) | Out of scope; add storage if needed |
+| Live model layer optional; cloud providers / provider token accounting NOT VERIFIED | `docs/live-model-probe.md`, `docs/build-contract.md` | Local Ollama probe/judge and full five-role live workflow verified; deterministic gate remains model-free; no cloud keys |
 | Browser/report tooling adds local dependencies and network-dependent trace viewer popup | `pyproject.toml` dev deps; E2E/Allure evidence | Verified locally and hosted CI run 52445057269 passed offline/deterministic-gate/live-smoke; hosted browser E2E/video jobs not run |
 | Git history/CodeGraph/GitNexus unavailable | This document §1 | Evidence limitation explicitly stated |
 
@@ -299,7 +303,7 @@ Local Git was initialized in Phase 0 (`6d2d963` baseline); subsequent commits co
 
 ## 13. Limits of this architecture review
 
-- Phases 5–7 local Streamlit/Playwright/Allure/video/GIF and local Ollama probe/judge behavior are verified locally; cloud model providers, full multi-role live execution, desktop shell, mobile H5, and shared workspace behavior are NOT VERIFIED.
+- Phases 5–7 local Streamlit/Playwright/Allure/video/GIF and local Ollama probe/judge/full five-role live behavior are verified locally; cloud model providers, desktop shell, mobile H5, and shared workspace behavior are NOT VERIFIED.
 - Dynamic analysis is limited to executed local tests/probe/gate/regression/CLI/E2E/report-verification commands.
 - No CodeGraph/GitNexus call graph was available; call chains come from direct source reading and symbol search.
 
@@ -414,7 +418,7 @@ classDiagram
 
 Internal invariants:
 
-- `WorkflowSession.workflow.validate(roles)` runs in `__init__` (`engine.py:116-167`) before any transition.
+- `WorkflowSession.workflow.validate(roles)` runs in `__init__` (`engine.py:118-180`) before any transition.
 - All records reside in memory; no persistence layer.
 - `SpecDocument.is_active` requires `status == "active"` **and** non-empty content (`specs.py:26-28`).
 - `WorkflowNode.next_by_choice` is stored as tuple pairs for frozen/hashable behavior; `branch_target` raises `KeyError` for unknown choice (`workflows.py:70-75`).
@@ -423,24 +427,24 @@ Internal invariants:
 
 ### 15.1 Start gate and session initialization
 
-`WorkflowSession.__init__` (`engine.py:116-167`) validates requirement text, loads roles/workflow/specs, validates workflow, generates clarification/requirement cards, initializes node states/artifacts/events, and emits `session_created`. `confirm_start` (`engine.py:466-490`) enforces:
+`WorkflowSession.__init__` (`engine.py:118-180`) validates requirement text, loads roles/workflow/specs, validates workflow, generates clarification/requirement cards, initializes node states/artifacts/events, and emits `session_created`. `confirm_start` (`engine.py:551-577`) enforces:
 
 1. session state is `clarifying`/`ready`;
-2. every clarification card is resolved (`clarifications_resolved`, `engine.py:172-173`);
+2. every clarification card is resolved (`clarifications_resolved`, `engine.py:187-188`);
 3. confirmation string matches `确认启动 Super Agent` exactly;
 4. skip nodes are role nodes with `next_on_pass`;
 5. only then sets `start_confirmed`, emits `start_confirmed`, and enters `_process_until_blocked_or_done`.
 
 ### 15.2 Workflow traversal and human gates
 
-`_process_until_blocked_or_done` (`engine.py:206-243`) loops over nodes:
+`_process_until_blocked_or_done` (`engine.py:221-259`) loops over nodes:
 
 - `start` → follow `next_on_pass`;
 - `end` → set `SessionState.COMPLETED`, clear current node, emit `session_completed`;
 - skipped node → status `SKIPPED`, emit `node_skipped`, follow `next_on_pass`;
 - otherwise execute `_execute_node`; `"wait"` sets `WAITING_CONFIRMATION` and stops the loop; `"auto_reject"` follows `reject_to`; `"completed"` follows `next_on_pass`.
 
-`_execute_node` (`engine.py:375-464`):
+`_execute_node` (`engine.py:431-548`):
 
 - condition node → creates attempt, waits for a choice;
 - role node → loads active specs for `self.target_path`, builds `PromptSnapshot`, creates artifact version, then:
@@ -452,11 +456,11 @@ Internal invariants:
 
 | Method | Preconditions | State effect | Source |
 |---|---|---|---|
-| `approve_current(feedback=None)` | waiting role node | attempt completed/approved; run next node(s) | `engine.py:501-520` |
-| `reject_current(feedback)` | waiting role node; non-empty feedback | attempt failed/reject; rerun same node; preserve versions/attempts | `engine.py:522-544` |
-| `return_upstream(target, feedback)` | waiting role node; `target == node.reject_to`; feedback | failed/return_upstream; rerun target with feedback | `engine.py:546-570` |
-| `resolve_git_authorization(choice, feedback=None)` | waiting condition node; allowed choice | condition completed; record choice; run branch target | `engine.py:572-596` |
-| `terminate(reason)` | not completed/terminated | active attempt failed/terminated; session terminated; warning flag set | `engine.py:597-618` |
+| `approve_current(feedback=None)` | waiting role node | attempt completed/approved; run next node(s) | `engine.py:586-606` |
+| `reject_current(feedback)` | waiting role node; non-empty feedback | attempt failed/reject; rerun same node; preserve versions/attempts | `engine.py:607-630` |
+| `return_upstream(target, feedback)` | waiting role node; `target == node.reject_to`; feedback | failed/return_upstream; rerun target with feedback | `engine.py:631-656` |
+| `resolve_git_authorization(choice, feedback=None)` | waiting condition node; allowed choice | condition completed; record choice; run branch target | `engine.py:657-681` |
+| `terminate(reason)` | not completed/terminated | active attempt failed/terminated; session terminated; warning flag set | `engine.py:682-703` |
 
 ### 15.4 Specification approval algorithm
 
@@ -493,7 +497,7 @@ Internal invariants:
 
 - `build_requirement_card` (`clarifications.py:65-78`) creates a deterministic summary, recommended workflow plan, phasing note, and size assessment.
 - `build_clarification_cards` (`clarifications.py:81-93`) returns five stable cards (scope, permission rule, denial behavior, output contract, acceptance criteria) with options and recommended answers; an unanswered card remains unresolved.
-- Session answer handling lives in `answer_clarification` (`engine.py:181-193`) and `accept_recommended_clarifications` (`engine.py:195-198`); only non-empty answers count, and complete resolution moves the session to `READY`.
+- Session answer handling lives in `answer_clarification` (`engine.py:196-209`) and `accept_recommended_clarifications` (`engine.py:210-213`); only non-empty answers count, and complete resolution moves the session to `READY`.
 
 ### 15.8 Scenario adapter, exact checks, and runner
 
@@ -514,12 +518,12 @@ Internal invariants:
 
 | Source | Condition | Result |
 |---|---|---|
-| `WorkflowSession.__init__` (`engine.py:116`) | empty requirement | `ValueError` |
+| `WorkflowSession.__init__` (`engine.py:118`) | empty requirement | `ValueError` |
 | `validate_fault` (`faults.py:8`) | unknown fault | `ValueError` |
-| `confirm_start` (`engine.py:466`) | unresolved clarifications / wrong phrase / invalid skip | `GateError` |
-| `approve_current` / `reject_current` / `return_upstream` (`engine.py:501`, `:522`, `:546`) | not waiting / invalid role / missing feedback / wrong target | `GateError` |
-| `resolve_git_authorization` (`engine.py:572`) | not condition wait / invalid choice | `GateError` |
-| `terminate` (`engine.py:597`) | already completed/terminated | `GateError` |
+| `confirm_start` (`engine.py:551`) | unresolved clarifications / wrong phrase / invalid skip | `GateError` |
+| `approve_current` / `reject_current` / `return_upstream` (`engine.py:586`, `:522`, `:546`) | not waiting / invalid role / missing feedback / wrong target | `GateError` |
+| `resolve_git_authorization` (`engine.py:657`) | not condition wait / invalid choice | `GateError` |
+| `terminate` (`engine.py:682`) | already completed/terminated | `GateError` |
 | `propose_change` (`specs.py:111`) | empty content / AI product rewrite | `ValueError` / `PermissionError` |
 | `accept_change`/`reject_change` (`specs.py:141`, `:170`) | missing reviewer / non-pending change | `ValueError` |
 | `scripts/run_suite.py` | scenario suite failures | exit `1`, else `0` |
@@ -530,12 +534,12 @@ Internal invariants:
 
 | Requirement | Design decision | Code | Tests/scenarios |
 |---|---|---|---|
-| FR-01/FR-02 | Clarification cards + exact start phrase | `clarifications.py:65-93`, `engine.py:466-490` | S1/S2, `tests/test_engine.py:42-90` |
+| FR-01/FR-02 | Clarification cards + exact start phrase | `clarifications.py:65-93`, `engine.py:551-577` | S1/S2, `tests/test_engine.py:42-90` |
 | FR-03 | Data-driven built-in roles/workflow, validated on session creation | `data/roles.json`, `data/workflow_general_ai_team.json`, `workflows.py:98-129` | S1/S2, `tests/test_workflows.py:16-47` |
-| FR-04/FR-05 | One attempt per node execution; prompt snapshot/artifact version/event per attempt; waiting state for human gates | `engine.py:206-464` | S1–S4, `tests/test_engine.py:92-183` |
-| FR-06 | Reject/rerun and return-upstream preserve attempts; feedback propagates | `engine.py:501-570` | S3/S4/S8, `tests/test_engine.py:113-183` |
-| FR-07 | Condition node with two allowed Git choices; no real Git operation | `engine.py:572-596`, `data/workflow_general_ai_team.json:50-59` | S1/S5, `tests/test_engine.py:169-183` |
-| FR-08 | Skip list validated at start; terminate marks current failed and sets warning | `engine.py:466-490`, `engine.py:597-618` | S9/S10, `tests/test_engine.py:83-90`, `:185-212` |
+| FR-04/FR-05 | One attempt per node execution; prompt snapshot/artifact version/event per attempt; waiting state for human gates | `engine.py:221-548` | S1–S4, `tests/test_engine.py:92-183` |
+| FR-06 | Reject/rerun and return-upstream preserve attempts; feedback propagates | `engine.py:586-656` | S3/S4/S8, `tests/test_engine.py:113-183` |
+| FR-07 | Condition node with two allowed Git choices; no real Git operation | `engine.py:657-681`, `data/workflow_general_ai_team.json:50-59` | S1/S5, `tests/test_engine.py:169-183` |
+| FR-08 | Skip list validated at start; terminate marks current failed and sets warning | `engine.py:551-577`, `engine.py:682-703` | S9/S10, `tests/test_engine.py:83-90`, `:185-212` |
 | FR-09/FR-10 | Catalog with empty pending docs; approval inbox; scope filter; product protection | `specs.py:59-220` | S6/S7, `tests/test_specs.py:10-106` |
 | FR-11 | Four-category quality coverage with explicit missing/un-evaluated statuses; metrics without fake token counts | `quality.py:138-197` | S1/S5/S10, `tests/test_quality.py:31-63`, `tests/test_engine.py:214-222` |
 | FR-12 | Unified diff across stored artifact versions | `quality.py:199-218` | S8, `tests/test_quality.py:79-91` |
@@ -717,7 +721,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 
 | Command | Observed result | Evidence |
 |---|---|---|
-| `uv run pytest -q` | `65 passed, 7 deselected in 13.92s`; exit 0 | `docs/evidence.md` |
+| `uv run pytest -q` | `65 passed, 8 deselected in 14.57s`; exit 0 | `docs/evidence.md` |
 | `uv run python scripts/probe_target.py` | `target probe: 3/3 checks passed`; exit 0 | `docs/evidence.md` |
 | `RESULTS_DIR=results/final bash scripts/run_evals.sh` | exit 0; final marker `== all demo gates passed ==` | `docs/evidence.md` |
 | `uv run python scripts/prepare_regression_demo.py` | baseline 11/11; faulted 10/11; reverted 11/11 | `docs/evidence.md` |
@@ -728,8 +732,9 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | `uv run python scripts/generate_allure_report.py` | 4/4 results; directory + single-file report generated | `docs/evidence.md` |
 | `uv run python scripts/verify_allure_report.py` | single/HTTP reports verified (5/5); Playwright Trace Viewer opened | `docs/evidence.md`, `assets/screenshots/` |
 | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | 83.072s 1080p H.264/AAC video, 12 captions; GIF 1280×720 4 fps 83.0s; all checks pass | `docs/evidence.md`, `docs/user-journey-video-evidence.md`, `assets/journey-evidence-video.gif` |
-| `uv run python scripts/probe_live_model.py` | `live model probe: 3/3 checks passed`; role report 6.15s/1023 chars; judge qwen2.5:7b 6/6 accuracy 1.000 | `docs/evidence.md`, `docs/live-model-probe.md` |
-| `uv run pytest -m live evals/test_live.py -q` | `3 passed in 30.92s`; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `uv run python scripts/probe_live_model.py` | `live model probe: 4/4 checks passed`; role report 2.42s/814 chars; judge qwen2.5:7b 6/6 accuracy 1.000; full live workflow 5 role calls/12.16s | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `uv run pytest -m live evals/test_live.py -q` | `4 passed in 40.03s` direct; runner `4 passed in 45.28s`; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
+| `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | `completed`; 5 live calls, 19.29s; artifacts 5; quality all passed; exit 0 | `docs/evidence.md`, `docs/live-model-probe.md` |
 
 ---
 
@@ -742,7 +747,7 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | L0 Offline unit/API tests | Yes | Yes (`65 passed`) | pytest 9.2.0; no network/model |
 | L1 Target readiness probe | Yes | Yes (`3/3`) | `scripts/probe_target.py` |
 | L2 Deterministic scenario/e2e layer | Yes | Yes (`11/11` scenarios + negative control) | `evals/` |
-| L2b Optional live model/eval layer | Yes (Phase 7) | Yes (`3/3` probe, `3` live tests) | `live_model.py`, `probe_live_model.py`, `evals/test_live.py`; local Ollama |
+| L2b Optional live model/eval layer | Yes (Phase 7 + full multi-role) | Yes (`4/4` probe, `4` live tests, full 5-role live workflow) | `live_model.py`, `probe_live_model.py`, `run_live_workflow.py`, `evals/test_live.py`; local Ollama |
 | L3 One-command gate | Yes | Yes (exit 0, exact marker) | `scripts/run_evals.sh` |
 | L4 Regression compare | Yes | Yes (faulted exit 1 / reverted 0) | `scripts/prepare_regression_demo.py`, `compare_runs.py` |
 | L5 Evidence/trace inspection | Yes | Yes for deterministic artifacts/quality/events + Playwright traces | In-memory objects + JSON export + Playwright trace files/Allure |
@@ -767,8 +772,9 @@ Full dedicated journey/acceptance/test/evidence mapping: [`docs/test-matrix/trac
 | Real browser E2E | pytest + Playwright | `JOURNEY_ALLURE_DIR=results/journey-video/allure-results uv run pytest -m e2e tests/e2e -q` | 4 real dashboard journeys | `4 passed in 83.13s`; 4 Allure results; 10 PNGs; 4 traces |
 | Allure report generation/verification | Python scripts | `uv run python scripts/generate_allure_report.py`; `uv run python scripts/verify_allure_report.py` | single-file + HTTP report and trace viewer | final 5/5 passed; reports verified; trace viewer opened |
 | Journey video/GIF pipeline | Python script + library | `uv run python scripts/journey_evidence_video.py --min-duration 30 --step-pause 0.7` | dashboard/Allure/gallery chapters, narration/captions, mux, media verify, GIF, Allure video result | 83.072s MP4, 12 captions, GIF 83.0s; all checks pass |
-| Live model probe | Python script | `uv run python scripts/probe_live_model.py` | model availability, live role report, judge calibration | `3/3 checks passed`; record `results/live-model-probe.json` |
-| Live model tests | pytest + runner | `uv run pytest -m live evals/test_live.py -q`; `bash scripts/run_live_evals.sh` | live chat, judge calibration, role report | `3 passed in 30.92s`; runner `3 passed in 34.62s` |
+| Live model probe | Python script | `uv run python scripts/probe_live_model.py` | model availability, live role report, judge calibration, full multi-role workflow | `4/4 checks passed`; record `results/live-model-probe.json` |
+| Live model tests | pytest + runner | `uv run pytest -m live evals/test_live.py -q`; `bash scripts/run_live_evals.sh` | live chat, judge calibration, role report, full five-role workflow | `4 passed in 40.03s` direct; runner `4 passed in 45.28s` |
+| Live full workflow | Python script | `uv run python scripts/run_live_workflow.py --model llama3.2:3b` | all five role nodes with live reports | `completed`; 5 live calls, 19.29s; quality all passed |
 
 ## 29. Installed tooling/package availability
 
@@ -780,19 +786,19 @@ Observed locally:
 | uv | `uv --version` | `0.11.7` | Available |
 | pytest | uv sync / isolated venv | `9.2.0` | Installed via dev group |
 | pytest CLI on system path | `/home/jeffl/.local/bin/pytest --version` | failed with `ModuleNotFoundError: pytest` in system Python | Use `uv run pytest`, not system `pytest` |
-| Model runtime (optional live layer) | local Ollama HTTP API + probe | Ollama 0.21.0; llama3.2:3b and qwen2.5:7b present; qwen2.5:7b 5.4 GB, 31%/69% CPU/GPU observed | Used in Phase 7 probe/live tests; cloud providers NOT VERIFIED |
+| Model runtime (optional live layer) | local Ollama HTTP API + probe | Ollama 0.21.0; llama3.2:3b and qwen2.5:7b present; qwen2.5:7b 5.4 GB, 31%/69% CPU/GPU observed | Used in probe/live tests/full 5-role live workflow; cloud providers NOT VERIFIED |
 | Playwright / Streamlit / edge-tts / Pillow | uv dev deps | playwright 1.66.1, streamlit 1.69.0, edge-tts 7.4.3, pillow 13.0.0 installed | Available / used in Phases 5–6 |
 | Chromium for E2E | cached Playwright browsers | `chromium-1232/1255/1260` present; E2E passed | Verified via 4 journeys |
 | Allure 3 CLI | `/tmp/allurecheck/node_modules/.bin/allure` | reports generated/verified with Allure 3.34.1 | Verified locally |
 | ffmpeg / ffprobe | PATH | `/usr/bin/ffmpeg`, `/usr/bin/ffprobe` used for mux/subtitles/GIF/ffprobe verification | Verified in Phase 6 |
-| Ollama + local models | `ollama list` | 0.21.0; 8 models incl. llama3.2:3b, qwen2.5:7b | Used/verified in Phase 7 local probe/judge |
+| Ollama + local models | `ollama list` | 0.21.0; 8 models incl. llama3.2:3b, qwen2.5:7b | Used/verified in local probe, judge, and full 5-role live workflow |
 
 ## 30. UI/dashboard/reporting components (implemented vs pending)
 
 - **Implemented/verified (Phase 5):** Streamlit dashboard (`ui/app.py`), Playwright real browser E2E (`tests/e2e/`), Allure 3 directory + single-file reports, PNG screenshots and Playwright traces attached with the dedicated MIME type; report/trace viewer verified in Chromium.
 - **Implemented/verified (Phase 6):** narrated/subtitled 83.072s 1920×1080 H.264/AAC journey video (12 captions), GIF 1280×720 4 fps 83.0s, manifest/index/summary, Allure video result (final report 5/5).
-- **Implemented/verified (Phase 7 optional local):** Ollama `llama3.2:3b` live role report + `qwen2.5:7b` calibrated binary judge (6/6); `probe_live_model.py` `3/3`, live tests `3 passed`.
-- **Out of scope / NOT VERIFIED:** cloud model providers, full multi-role live execution, trajectory/component/conversational metrics over a real live agent trace.
+- **Implemented/verified (Phase 7 + full multi-role extension):** Ollama `llama3.2:3b` live role reports for all five roles via `execution_mode="live"` + `qwen2.5:7b` calibrated binary judge (6/6); `probe_live_model.py` `4/4`, live tests `4 passed`, full workflow `5/5` role calls with quality all passed.
+- **Out of scope / NOT VERIFIED:** cloud model providers, provider token accounting, trajectory/component/conversational metrics over a real live agent trace.
 - **Not implemented/out of scope:** external observability/tracing (Langfuse/Phoenix/Jaeger/OpenTelemetry), shared workspace/mobile H5/notifications/CI reporting.
 
 ## 31. Journey-to-tooling matrix
@@ -822,14 +828,14 @@ Observed locally:
 1. **Current source-of-truth stack:** pytest + probe + scenario suite + gate + regression compare + Markdown/JSON evidence + Phase 5 Streamlit dashboard/Playwright E2E/Allure evidence — verified locally.
 2. **Phase 5 evidence layer implemented:** real dashboard, 4 browser journeys, Allure reports/screenshots/traces and browser verification; use it for demo review.
 3. **Phase 6 implemented:** narrated/subtitled journey video + GIF + Allure video result; use `--post-only` to regenerate post-processing from raw chapter clips.
-4. **Phase 7 implemented:** optional local Ollama role report + calibrated binary judge; use probe/live tests separately from deterministic gate.
+4. **Phase 7 + full multi-role extension implemented:** optional local Ollama live role reports for all five roles + calibrated binary judge; use probe/live tests/live workflow separately from deterministic gate.
 5. **Not justified yet:** cloud provider integration or external observability stack.
 
 ## 33. Verification gaps and recommendations
 
 | Gap | Evidence | Recommendation |
 |---|---|---|
-| No cloud provider/full multi-role live execution | local Ollama probe/judge verified; cloud/full agent not implemented | out of scope/NOT VERIFIED unless requested; keep deterministic gate default |
+| No cloud provider execution / provider token accounting | local Ollama full five-role live workflow verified; cloud providers/token accounting not implemented | out of scope/NOT VERIFIED unless requested; keep deterministic gate default |
 | No persistent sessions/specs | in-memory classes | add persistence + migration tests |
 | System `pytest` path broken | system Python lacks pytest module | use `uv run pytest` or fix environment |
 
@@ -840,7 +846,7 @@ Observed locally:
 | `python3 --version` | `Python 3.14.4` |
 | `uv --version` | `uv 0.11.7` |
 | `uv sync` | exit 0, built `codeflow-poc 0.1.0` |
-| `uv run pytest -q` | 65 passed, 7 deselected |
+| `uv run pytest -q` | 65 passed, 8 deselected |
 | `uv run python scripts/probe_target.py` | 3/3 checks passed |
 | Gate | exit 0, final marker printed |
 | Regression | baseline 11/11, faulted 10/11, reverted 11/11; compare exits 1/0 |
@@ -851,4 +857,4 @@ Observed locally:
 | CodeGraph/PRs | unavailable |
 | UI/E2E/report | implemented/verified (Phase 5) |
 | Journey video/GIF | 83.072s 1920x1080 H.264/AAC, 12 captions; GIF 1280x720 4 fps 83.0s; verified |
-| Live model probe/tests | `3/3` checks; `3 passed in 30.92s`; llama3.2:3b report + qwen2.5:7b 6/6 judge; cloud providers NOT VERIFIED |
+| Live model probe/tests | `4/4` checks; `4 passed in 45.28s` via runner; full five-role live workflow 5/5 role calls, quality all passed; `run_live_workflow.py` completed in 19.29s; cloud providers/token accounting NOT VERIFIED |

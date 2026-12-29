@@ -77,6 +77,8 @@ class PromptSnapshot:
     attempt: int
     spec_ids: tuple[str, ...]
     text: str
+    model: str | None = None
+    duration_s: float | None = None
 
 
 @dataclass
@@ -124,6 +126,8 @@ class WorkflowSession:
         spec_library: SpecLibrary | None = None,
         scripted_outcomes: dict[str, Sequence[str]] | None = None,
         fault: str | None = None,
+        execution_mode: str = "deterministic",
+        live_model: str | None = None,
     ) -> None:
         if not requirement or not requirement.strip():
             raise ValueError("Requirement text is required")
@@ -135,6 +139,17 @@ class WorkflowSession:
         self.workflow.validate(self.roles)
         self.spec_library = spec_library if spec_library is not None else SpecLibrary()
         self.fault = validate_fault(fault)
+        if execution_mode not in {"deterministic", "live"}:
+            raise ValueError(
+                f"Unknown execution_mode {execution_mode!r}; expected deterministic or live"
+            )
+        self.execution_mode = execution_mode
+        if execution_mode == "live":
+            from .config import get_settings
+
+            self.live_model = live_model or get_settings().live_model
+        else:
+            self.live_model = live_model
         self.clarification_cards: list[ClarificationCard] = build_clarification_cards(
             self.requirement, self.target_path
         )
@@ -280,7 +295,47 @@ class WorkflowSession:
         active_specs: list[SpecDocument],
         feedback: str | None,
         outcome: str,
+        live_report: object | None = None,
     ) -> str:
+        if live_report is not None:
+            live_lines = [
+                f"{role.name} live model report ({role.short_name})",
+                f"Node: {node.id} — {node.title}",
+                f"Attempt: {attempt_no}",
+                f"Requirement: {self.requirement}",
+                f"Target path: {self.target_path}",
+                f"Model: {getattr(live_report, 'model', self.live_model)}",
+                f"Duration: {getattr(live_report, 'duration_s', 0)}s",
+            ]
+            if feedback:
+                live_lines.append(f"Feedback addressed: {feedback}")
+            if active_specs:
+                live_lines.append(
+                    "Loaded specs: "
+                    + ", ".join(f"{doc.id}@v{doc.version}" for doc in active_specs)
+                )
+            else:
+                live_lines.append("Loaded specs: none")
+            if node.id == "code_review":
+                live_lines.append(
+                    f"Review decision: {'reject' if outcome == 'reject' else 'pass'}"
+                )
+            if node.id == "integration_test":
+                if self.fault == "missing_test_evidence":
+                    live_lines.append(
+                        "Acceptance criteria: MISSING EVIDENCE (simulated fault)"
+                    )
+                else:
+                    live_lines.append(
+                        "Acceptance criteria: PASS (live report; human-confirmation gate)"
+                    )
+            if node.id == "delivery_closure":
+                live_lines.append(
+                    f"Git authorization: {self.git_authorization or 'not_recorded'}"
+                )
+            live_lines.append("Live model report:")
+            live_lines.append(str(getattr(live_report, "content", "")).strip())
+            return "\n".join(live_lines)
         lines = [
             f"{role.name} report ({role.short_name})",
             f"Node: {node.id} — {node.title}",
@@ -348,6 +403,7 @@ class WorkflowSession:
         active_specs: list[SpecDocument],
         feedback: str | None,
         outcome: str,
+        live_report: object | None = None,
     ) -> ArtifactVersion:
         artifact = self.artifacts.get(node.id)
         if artifact is None:
@@ -355,7 +411,7 @@ class WorkflowSession:
             self.artifacts[node.id] = artifact
         version_no = len(artifact.versions) + 1
         content = self._artifact_content(
-            node, role, attempt_no, active_specs, feedback, outcome
+            node, role, attempt_no, active_specs, feedback, outcome, live_report
         )
         evidence_complete = not fault_applies(self.fault, node.id)
         version = ArtifactVersion(
@@ -402,14 +458,42 @@ class WorkflowSession:
         feedback = self._feedback_for_next.pop(node.id, None)
         attempt.feedback = feedback
 
+        snapshot_text = self._build_prompt_snapshot_text(
+            node, role, attempt_no, active_specs, feedback
+        )
+        snapshot_model = None
+        snapshot_duration = None
+        live_report = None
+        if self.execution_mode == "live":
+            from .live_model import run_live_role_report
+
+            live_report = run_live_role_report(
+                role.id,
+                self.requirement,
+                self.target_path,
+                model=self.live_model,
+                active_specs=tuple(doc.id for doc in active_specs),
+                feedback=feedback,
+            )
+            snapshot_text += (
+                f"\nLIVE_MODEL: {live_report.model}"
+                f"\nLIVE_DURATION_S: {live_report.duration_s}"
+            )
+            snapshot_model = live_report.model
+            snapshot_duration = live_report.duration_s
+            self._emit(
+                "live_model_report_generated",
+                node.id,
+                f"model={live_report.model}; duration_s={live_report.duration_s}",
+            )
         snapshot = PromptSnapshot(
             node_id=node.id,
             role_id=role.id,
             attempt=attempt_no,
             spec_ids=spec_ids,
-            text=self._build_prompt_snapshot_text(
-                node, role, attempt_no, active_specs, feedback
-            ),
+            text=snapshot_text,
+            model=snapshot_model,
+            duration_s=snapshot_duration,
         )
         self.prompt_snapshots.append(snapshot)
         attempt.prompt_snapshot = snapshot
@@ -424,6 +508,7 @@ class WorkflowSession:
             active_specs,
             feedback,
             outcome if not node.requires_human_confirmation else "pending",
+            live_report=live_report,
         )
         attempt.artifact_version = version.version
 

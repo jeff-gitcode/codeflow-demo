@@ -30,7 +30,7 @@ Gap analysis: [`docs/gap-analysis-reference-parity.md`](gap-analysis-reference-p
 | P-04 Evidence, tests, CI | G-14, G-15, G-16 | Retained evidence policy, tests, CI smoke skeleton | pytest/gate, YAML validation, hosted status |
 | P-05 UI/E2E/report (Level B) | G-09, G-10, G-11 | Real dashboard, Playwright journeys, Allure/screenshots/traces | E2E output, browser-verified report, trace/screenshots |
 | P-06 Video/GIF (Level B) | G-12 | Walkthrough video/GIF, captions, README evidence | ffprobe/frame/audio checks, GIF checks |
-| P-07 Live models/eval layers (Level B) | G-13 | Model adapter/probes/optional suites | Probe exit 0, calibration/resource evidence, deterministic gate retained |
+| P-07 Live models/eval layers (Level B) | G-13 | Model adapter/probes/optional suites + full five-role live workflow | Probe `4/4`, judge 6/6, live tests `4 passed`, workflow completed 5 calls/quality all passed, deterministic gate retained |
 | P-08 Final verification | All | Architecture refresh, evidence/traceability, commit/push state | Full gate, regression compare, Markdown validation, clean tree |
 
 ## Journey / acceptance traceability

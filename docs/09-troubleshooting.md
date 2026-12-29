@@ -13,8 +13,8 @@
 | Hosted CI not running after first push | Workflow registration lag; manual dispatch needed | Push a workflow change/register workflow, run `workflow_dispatch`, and record run URL; run 52445057269 passed |
 | Article URL shows verification page | Source-host anti-bot page | Record the access issue; mobile user-agent fetch worked during Step 0 |
 
-## Live model layer (Phase 7)
+## Live model layer (Phase 7+)
 
 - `Ollama request failed` / connection refused: start local Ollama (`ollama serve`) and verify `curl http://127.0.0.1:11434/api/tags`.
 - Missing model: pull `llama3.2:3b` and `qwen2.5:7b`, or set `POC_LIVE_MODEL` / `POC_LIVE_JUDGE_MODEL` to installed models.
-- Cloud/full live execution is out of scope / NOT VERIFIED; keep deterministic gate green if Ollama is unavailable.
+- Full multi-role live execution: run `uv run python scripts/run_live_workflow.py --model llama3.2:3b`; it requires the same local Ollama models. Cloud providers/provider token accounting are out of scope / NOT VERIFIED; keep the deterministic gate green if Ollama is unavailable.

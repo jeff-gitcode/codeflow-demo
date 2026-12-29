@@ -57,11 +57,11 @@ The article is a product walkthrough, not a formal implementation specification.
 
 ## Out of scope
 
-- Cloud/real LLM provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), full multi-role live execution, provider token/cost accounting, and real AI-generated code/artifacts remain out of scope / NOT VERIFIED. Optional local Ollama Phase 7 uses `llama3.2:3b` for a role report and `qwen2.5:7b` for a calibrated binary judge.
+- Cloud/real LLM provider calls (Codex/Claude/OpenAI/DeepSeek/GLM/Kimi/Qwen), provider token/cost accounting, and real AI-generated code edits remain out of scope / NOT VERIFIED. Optional local Ollama uses `llama3.2:3b` for live role reports (including all five roles via `execution_mode="live"`) and `qwen2.5:7b` for a calibrated binary judge.
 - Desktop Electron app, web/phone H5 UI, shared workspaces, collaborator templates, notifications (DingTalk/WeCom), scheduled tasks, completion hooks, update/migration flows.
 - Actual Skills marketplace, MCP registry/import, tool execution, real model token accounting, DORA/evaluation-experiment dashboards.
 - Real local file modifications, real Git commits, rollback of workspace files, visual collaboration canvas/node editing UI.
-- Level B Phase 5 includes a local Streamlit dashboard, Playwright browser E2E, and Allure report/screenshot/trace evidence; Phase 6 adds narrated/subtitled journey video/GIF evidence; Phase 7 adds an optional local Ollama live model/judge probe layer.
+- Level B Phase 5 includes a local Streamlit dashboard, Playwright browser E2E, and Allure report/screenshot/trace evidence; Phase 6 adds narrated/subtitled journey video/GIF evidence; Phase 7 adds an optional local Ollama live model/judge layer, extended with a full five-role live workflow (`scripts/run_live_workflow.py`).
 
 ## Conflicts, gaps, and blocking questions
 
