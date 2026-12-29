@@ -1,5 +1,7 @@
 # Copy-paste Reuse Prompt — CodeFlow POC Template
 
+Scope: this prompt reuses/adapts the existing CodeFlow POC template. For building a new POC demo repository from scratch from a linked specification, use `template/poc-build-prompt.md` from the source repository.
+
 ```text
 Use the jeff-codeflow-poc-template skill to adapt the CodeFlow deterministic POC template to the target below.
 

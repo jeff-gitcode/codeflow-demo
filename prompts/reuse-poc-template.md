@@ -1,5 +1,7 @@
 # Reusable Prompt — Adapt the CodeFlow POC Template to Your Own Target
 
+> **Scope:** This prompt is for reusing/adapting the existing CodeFlow POC template to a target repository. To build a new POC demo repository from scratch from a linked specification, use [`template/poc-build-prompt.md`](../template/poc-build-prompt.md) with [`template/rebuild-from-scratch.md`](../template/rebuild-from-scratch.md).
+
 Pair this prompt with the template pack in this repository:
 
 - [`template/poc-build-prompt.md`](../template/poc-build-prompt.md) — single-entry build workflow
