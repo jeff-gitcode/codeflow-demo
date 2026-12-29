@@ -31,11 +31,40 @@ def test_plugin_bundle_manifest_and_files() -> None:
         "LICENSE",
         ".claude-plugin/icon.png",
         "commands/reuse-poc-template.md",
+        "commands/build-poc-from-scratch.md",
         "skills/jeff-codeflow-poc-template/SKILL.md",
         "skills/jeff-codeflow-poc-template/references/reuse-prompt.md",
+        "skills/jeff-poc-from-scratch/SKILL.md",
+        "skills/jeff-poc-from-scratch/assets/template/poc-build-prompt.md",
+        "skills/jeff-poc-from-scratch/assets/template/rebuild-from-scratch.md",
+        "skills/jeff-poc-from-scratch/assets/template/template-adoption-guide.md",
+        "skills/jeff-poc-from-scratch/assets/template/starter/README.md",
+        "skills/jeff-poc-from-scratch/assets/prompts/generate-system-architecture.md",
     ]
     assert [item for item in required if not (plugin_dir / item).is_file()] == []
     assert (plugin_dir / ".claude-plugin/icon.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    canonical_template = ROOT / "template"
+    bundled_template = plugin_dir / "skills/jeff-poc-from-scratch/assets/template"
+    canonical_files = sorted(
+        path.relative_to(canonical_template)
+        for path in canonical_template.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
+    bundled_files = sorted(
+        path.relative_to(bundled_template)
+        for path in bundled_template.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
+    assert bundled_files == canonical_files
+    skill_link_old = "../plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch/SKILL.md"
+    for relative in canonical_files:
+        canonical_bytes = (canonical_template / relative).read_bytes()
+        if relative == Path("poc-build-prompt.md"):
+            canonical_bytes = canonical_bytes.decode("utf-8").replace(skill_link_old, "../../SKILL.md").encode("utf-8")
+        assert (bundled_template / relative).read_bytes() == canonical_bytes
+    canonical_prompt = ROOT / "prompts/generate-system-architecture.md"
+    bundled_prompt = plugin_dir / "skills/jeff-poc-from-scratch/assets/prompts/generate-system-architecture.md"
+    assert bundled_prompt.read_bytes() == canonical_prompt.read_bytes()
 
 
 def test_retained_evidence_artifacts() -> None:
