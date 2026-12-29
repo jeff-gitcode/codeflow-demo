@@ -22,7 +22,7 @@ Use this file as the single entry prompt when building a POC demo repository fro
 | Linked specification | yes | URL or path to the source requirements document |
 | Target repository | yes | Clean destination path or repository name for the POC |
 | Stack constraints | optional | Language, runtime, package manager, conventions, or `choose and record` |
-| Evidence scope | optional | `gate only`, `+ real UI/E2E/report`, or `+ walkthrough video/GIF` |
+| Evidence scope | optional | Level A `gate only`; Level B `+ real UI/E2E/Allure`; optionally `+ walkthrough video/GIF` and `+ live model/eval layers` |
 | Allowed dependencies / offline policy | optional | Local-only services/models, no cloud keys, approved libraries |
 | Existing code/tests to preserve | only when extending | Paths, commands, or constraints that must not be broken |
 | Architecture review URL | optional | URL passed to `jeff-explore-code-skill` to generate `docs/system-architecture.md`; defaults to the linked specification URL |
@@ -43,7 +43,7 @@ TARGET INPUTS
 - Linked specification: <URL_OR_PATH>
 - Target repository: <PATH_OR_REPO_NAME>
 - Stack constraints: <language/runtime/package rules, or "choose and record">
-- Evidence scope: <gate only | + real UI/E2E/report | + walkthrough video/GIF>
+- Evidence scope: <Level A gate only | Level B + real UI/E2E/Allure | + walkthrough video/GIF | + live model/eval layers>
 - Allowed dependencies / offline policy: <local-only, no cloud keys, ...>
 - Existing code/tests to preserve: <none or paths/commands>
 - Architecture review URL: <defaults to linked specification URL>
@@ -72,12 +72,17 @@ ORDER OF OPERATIONS
    Architecture review URL as input and prompts/generate-system-architecture.md
    as the output contract. Use template/template-adoption-guide.md to select only layers
    the target supports and to map the adapter, scenarios, checks, and evidence.
+   If Level B UI/E2E/Allure is in scope, implement the real dashboard + Playwright journeys
+   + Allure reports/screenshots/traces per Phase 5. If video/GIF is in scope, implement
+   real 1080p narrated/subtitled chapters + captions + ffmpeg mux + media verification + GIF
+   per Phase 6. If live model/eval layers are in scope, follow Phase 7 calibration/probe rules.
 6. Copy/adapt the template/starter/ structure into the target root if no existing template
    is provided. Replace the sample domain, fixtures, scenarios, checks, selectors,
    and docs; do not leave sample domain strings behind.
 7. Create the dedicated documentation set:
    - docs/user-journeys/UJ-*.md and docs/acceptance-criteria/UJ-*.md for journeys
    - docs/test-matrix/traceability.md mapping requirements/journeys to tests/evidence
+   - docs/user-journey-e2e-plan.md when real UI/E2E is in scope; docs/user-journey-video-evidence.md when video/GIF is in scope
    - reusable prompts under prompts/ (and an optional plugin/skill bundle when
      reuse/adoption is in scope)
    - README with architecture diagram, status/verification table, prerequisites,
@@ -102,6 +107,28 @@ REQUIRED COMMAND CONTRACT
 - Regression compare: exit 1 on regression, exit 0 when no regression
 - Target/evaluator probes: exit 0 when applicable checks pass
 - Optional UI/E2E/report/video: run and verify only when in scope
+
+REQUIRED PHASE 0-6 EVIDENCE CONTRACT (apply Level B sections only when selected in scope)
+- Phase 0-4 baseline: Git baseline/AGENTS/CLAUDE; Step 0 requirements/build-contract/traceability;
+  deterministic target + scenarios/tests; probes + one-command gate + regression compare;
+  evidence/gate/verification docs; retained small evidence policy; CI offline + probe job.
+- Phase 5 UI/E2E/Allure: real local dashboard whose controls invoke real subprocesses and display
+  actual output; no mocked responses or hardcoded results. Playwright fixture starts the real UI on
+  a dedicated port with health check and fresh context per test; one real journey per test; PNG
+  screenshots + Playwright trace per test; marker e2e excluded from default offline pytest and
+  offline vs deselected counts reported. Allure 3 results attach traces with MIME
+  application/vnd.allure.playwright-trace; generate directory + standalone single-file reports;
+  browser-verify both reports and open the Playwright Trace Viewer from the trace attachment;
+  save verification screenshots; keep generated reports/results ignored.
+- Phase 6 video/GIF: record real 1920x1080 browser chapters, generate timed SRT/VTT captions and
+  narration, mux H.264/AAC with burned subtitles via ffmpeg, verify duration/resolution/codecs/
+  audio/distinct frames/caption count with ffprobe/frame checks, write manifest/index/summary
+  and an Allure video result, and produce a silent 1280x720 4fps GIF with palettegen/paletteuse.
+  Provide a --post-only post-processing path; commit only small GIF/poster/verification media,
+  leave raw MP4/clips/narration/results ignored; mark un-rerun paths NOT VERIFIED.
+- Phase 7 (only if selected): keep deterministic gate green; probe/calibrate approved local models
+  on labelled good/bad cases before gating; record latency/resource limits; never gate noisy
+  metrics or claim hosted/model runs without observed evidence.
 
 REQUIRED REPO AND EVIDENCE CONTRACT
 - Git baseline exists; commit hashes recorded at phase checkpoints; final tree clean
@@ -147,6 +174,11 @@ RULES
 - [ ] Offline tests and applicable probes exit `0`.
 - [ ] One-command gate exits `0` with the exact final marker `== all demo gates passed ==`.
 - [ ] Regression compare exits `1` on the injected fault and `0` when reverted.
+- [ ] Phase 0-4: Git baseline, requirements/specs, deterministic scenarios/tests, probes, gate, regression compare, evidence docs, retained evidence policy, and CI offline+probe job are complete and observed.
+- [ ] Phase 5 UI (if in scope): real local dashboard with real subprocess controls/output, no mocks, committed screenshots.
+- [ ] Phase 5 E2E/Allure (if in scope): Playwright fixture (dedicated port/health/fresh context) + real journeys pass; PNGs + traces attached; offline pytest excludes E2E and reports deselected count; directory + standalone single-file reports browser-verified; Trace Viewer opens from trace attachment; final report includes video result if in scope.
+- [ ] Phase 6 video/GIF (if in scope): real 1080p narrated/subtitled chapters, ffprobe/audio/frame checks pass, SRT/VTT + manifest/index/summary written, silent GIF verified, `--post-only` path works, unrun paths NOT VERIFIED.
+- [ ] Phase 7 live model/eval (only if selected): probes exit 0 on labelled good/bad cases, calibration/resource evidence recorded, deterministic gate remains green, hosted/model limits NOT VERIFIED.
 - [ ] Optional UI/E2E/report/video layers ran and were verified only if in scope; otherwise marked not applicable.
 - [ ] README and docs include architecture/status/quick start/limits/reuse/evidence with observed results; scope boundaries are explicit.
 - [ ] CI includes offline tests + probe and applicable smoke job; hosted execution observed or marked **NOT VERIFIED**.
