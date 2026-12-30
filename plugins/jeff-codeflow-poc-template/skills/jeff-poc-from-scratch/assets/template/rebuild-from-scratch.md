@@ -553,7 +553,7 @@ Skip this phase if a recorded walkthrough is out of scope; state that clearly.
 - [ ] Real E2E journeys pass against the real UI and subprocesses (when UI is in scope)
 - [ ] Report verified in a browser: all results pass, trace viewer opens, screenshots/attachments present
 - [ ] Walkthrough video/GIF match the recorded spec and media probes (when in scope)
-- [ ] README and docs links, tables, placeholders, and references validated; unexecuted items marked **NOT VERIFIED**
+- [ ] README and docs links, tables, placeholders, and references validated; unexecuted, prohibited (cloud keys, production targets), or harness-unavailable items marked **NOT VERIFIED** with explicit reasons
 - [ ] Working tree clean; remote and push state verified or reported honestly
 
 ## Phase checkpoints to record
