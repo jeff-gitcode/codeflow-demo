@@ -20,6 +20,6 @@ IMPLEMENTATION AND VERIFICATION
 3. Build timed captions (SRT/VTT), narration (local TTS if approved; note network requirement), and ffmpeg H.264/AAC mux with burned subtitles if requested.
 4. Apply verified capture practices: full-page scroll handling for tall pages; readable subtitle band measurement; time-lapse only long waits while retaining real interaction footage; decode/filter concat for mixed containers; trim trailing static tails.
 5. Verify with ffprobe/audio/frame checks: duration, resolution, codecs, audio track, caption count, distinct frames/audio, minimum duration, file size. Generate manifest/index/summary as requested.
-6. Convert MP4 to GIF with palette generation/use if publishing a preview; verify dimensions/fps/duration/size and state that GIF is silent.
-7. Update README/docs with exact embed/open/regeneration instructions only for observed outputs; mark any un-rerun path NOT VERIFIED. Do not commit huge media unless explicitly requested.
+6. Convert MP4 to GIF with palette generation/use if publishing a preview; keep native resolution (`>= 1280×720`), `>= 4 fps`, and `>= 128` palette colors, bounding size with an explicit speed-up (`setpts=PTS/8`) rather than downscaling to a tiny preview. Verify dimensions/fps/duration/size and state that GIF is silent.
+7. Update README/docs with exact embed/open/regeneration instructions only for observed outputs; embed the preview with portable Markdown image syntax and validate local image sources in the Markdown checker. Mark any un-rerun path NOT VERIFIED. Do not commit huge media unless explicitly requested.
 ```
