@@ -15,8 +15,8 @@ INPUTS
 - Required output: <MP4 | captions | GIF | manifest>
 
 IMPLEMENTATION AND VERIFICATION
-1. Inspect the actual UI/evidence and existing scripts first; do not invent footage or results.
-2. Record real browser execution at 1920×1080; include UI chapters, report/evidence tour, and real screenshots/artifacts.
+1. Inspect the actual UI/evidence and existing scripts first; do not invent footage or results. Show the real UI, dashboard, and tooling directly during the user journey — never terminal logs, static evidence cards, or synthesized JSON pages as a stand-in for live UI.
+2. Record real browser execution at 1280×720 or 1920×1080; include UI chapters, report/evidence tour, and real screenshots/artifacts. Keep burned-in captions compact (about 12 pt at 720p, bottom margin) so the live UI/dashboard/tooling remains unobstructed; API responses appear only as supporting views.
 3. Build timed captions (SRT/VTT), narration (local TTS if approved; note network requirement), and ffmpeg H.264/AAC mux with burned subtitles if requested.
 4. Apply verified capture practices: full-page scroll handling for tall pages; readable subtitle band measurement; time-lapse only long waits while retaining real interaction footage; decode/filter concat for mixed containers; trim trailing static tails.
 5. Verify with ffprobe/audio/frame checks: duration, resolution, codecs, audio track, caption count, distinct frames/audio, minimum duration, file size. Generate manifest/index/summary as requested.
