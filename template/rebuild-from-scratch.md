@@ -507,7 +507,7 @@ Skip this phase if a recorded walkthrough is out of scope; state that clearly.
      -lavfi "[0:v]fps=4,scale=1280:720:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
      -loop 0 assets/journey-evidence-video.gif
    ```
-   Verify resolution, frame rate, duration, and size, and state that the GIF is silent.
+   Verify resolution, frame rate, duration, and size, and state that the GIF is silent. For videos longer than ~2 minutes, keep the same native resolution (at least `1280×720`), `>= 4 fps`, and `>= 128` palette colors; bound size with an explicit speed-up (`setpts=PTS/8`) rather than downscaling to a tiny preview. Embed with portable Markdown image syntax (an alt label plus a relative `assets/<name>.gif` path) and validate local `<img>`/`src` paths too.
 2. Write the standard README:
    - architecture Mermaid diagram and status/gate table with verified results
    - prerequisites, quick start, how it works, scenario/suite tables
