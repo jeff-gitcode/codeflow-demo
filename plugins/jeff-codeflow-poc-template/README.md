@@ -80,7 +80,7 @@ claude plugin marketplace add /path/to/codeflow-demo
 claude plugin install jeff-codeflow-poc-template@codeflow-demo
 claude plugin list
 ```
-Both succeeded; `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` is enabled at user scope with all 55 bundled files (2 skills, 2 commands, synced `assets/template/` + architecture prompt) under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED** here.
+Both succeeded; `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` is enabled at user scope with all 55 bundled files (2 skills, 2 commands, synced `assets/template/` + architecture prompt) under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED**: `claude -p` rejects slash commands even for built-ins (`/help`, `/model` → "isn't available in this environment"), and `/init` reports `Not logged in · Please run /login`, so an authenticated interactive REPL is required.
 
 ## Scope and guardrails
 
