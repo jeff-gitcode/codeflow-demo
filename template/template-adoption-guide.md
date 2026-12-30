@@ -227,8 +227,9 @@ uv run pytest -m e2e tests/e2e -q                     # only if the UI evidence 
 
 - Keep the default offline test command offline (reference pattern: `addopts = "-m 'not live and not e2e'"` or stack equivalent); mark live and E2E layers separately and document expected counts.
 - The gate must exit `0` only on success and print the exact marker `== all demo gates passed ==` on its final line.
-- Add or update CI workflows only as requested; state clearly what runs on a hosted runner versus locally. Never claim hosted CI/report/video passed unless it actually ran.
+- Add or update CI workflows only as requested; declare every external CLI/runtime invoked by CI or the gate in the target's manifest/lockfile and install it in CI (never rely on a machine-global binary); keep explicit offline-tests and probe/target steps or jobs in addition to the one-command gate. State clearly what runs on a hosted runner versus locally. Never claim hosted CI/report/video passed unless it actually ran.
 - Record commands, counts, durations, and exit codes in `docs/evidence.md` and `docs/gate-report.md`; mark unexecuted items **NOT VERIFIED**.
+- Verify entry-point truth: every documented command, package script, and entry path resolves to an existing file; commit small inspectable evidence under `results/sample/` or `assets/` while ignoring regenerated outputs; ensure retained `template/` links resolve or are annotated as external-pack references without blanket validator exclusions.
 
 ## 8. Optional real UI, browser E2E, report, and video evidence
 
@@ -253,6 +254,9 @@ Skip any layer not selected in `docs/build-contract.md` and state the reduced sc
 - [ ] `docs/input-requirements.md`, `docs/build-contract.md`, and `docs/traceability.md` exist when built from a linked specification; every in-scope requirement maps to a scenario, test, and evidence item.
 - [ ] When architecture documentation is in scope, `docs/system-architecture.md` was generated or updated with `jeff-explore-code-skill` from the supplied URL using `prompts/generate-system-architecture.md`; it cites source file/section evidence, uses Mermaid diagrams, distinguishes observed evidence from inference, and marks gaps **NOT VERIFIED**.
 - [ ] README/docs include architecture diagram, status table, prerequisites, quick start, how-it-works, configuration, layout, limits/risks, reuse/adoption guide, evidence, and **NOT VERIFIED** labels.
+- [ ] Every external CLI/runtime invoked by CI or the gate is declared in the manifest/lockfile and installed by CI; CI has explicit offline-tests and probe/target steps or jobs.
+- [ ] Every documented command, package script, and entry path resolves to an existing file; small inspectable evidence is committed under `results/sample/` or `assets/` and regenerated outputs are ignored.
+- [ ] Retained `template/` pack links resolve from the repo root (or are explicit external-pack references) with no blanket Markdown-validator exclusions.
 - [ ] No secrets, real PII, or unapproved cloud dependencies are present; working tree, commit, and push status are reported honestly.
 
 ## 10. Handoff report template

@@ -17,6 +17,7 @@
 | Video/GIF | Out of scope | Not requested for starter |
 | CI | `.github/workflows/ci.yml` skeleton | Offline job; hosted execution NOT VERIFIED |
 | Data/fixtures | Synthetic JSON fixture | Demonstrates data contract without real PII |
+| Evidence retention | Commit small inspectable evidence under `results/sample/` or `assets/`; ignore regenerated `results/final/` and `results/regression-demo/` | Keeps inspectable evidence in Git without committing large regenerated outputs |
 
 ## Canonical command manifest
 

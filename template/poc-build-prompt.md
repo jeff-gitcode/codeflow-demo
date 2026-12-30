@@ -116,6 +116,8 @@ REQUIRED COMMAND CONTRACT
 - Target/evaluator probes: exit 0 when applicable checks pass
 - Optional live model/eval layer: probe exits 0 on applicable checks; full-workflow script (when selected) exits 0 only when the workflow completes and quality checks pass; marker-live tests are excluded from default offline pytest
 - Optional UI/E2E/report/video/live model/eval: run and verify only when in scope
+- CI reproducibility: every external CLI/runtime invoked by CI or the gate must be declared in the target manifest/lockfile and installed by CI; never rely on a machine-global binary. CI must expose explicit offline-tests and probe/target steps or jobs alongside the one-command gate.
+- Entry-point truth: every documented command, package script, and entry path must resolve to an existing file; no dangling scripts or doc references.
 
 REQUIRED PHASE 0-8 EVIDENCE CONTRACT (apply Level B sections only when selected in scope)
 - Phase 0-4 baseline: Git baseline/AGENTS/CLAUDE; Step 0 requirements/build-contract/traceability;
@@ -170,10 +172,15 @@ REQUIRED REPO AND EVIDENCE CONTRACT
   journeys exist, or their omission is explicitly recorded.
 - Reusable adoption prompt(s) and optional plugin/skill bundle exist when reuse
   is in scope.
-- Evidence retention policy is recorded; small inspectable artifacts retained in
-  scope; unretained outputs marked generated/ignored.
-- CI workflow includes offline tests + probe/target job; add optional manual live-smoke
-  job when a live model layer exists; hosted execution is NOT VERIFIED until observed.
+- Evidence retention policy is recorded; small inspectable results/screenshots/exports are
+  committed under `results/sample/` or `assets/`; regenerated outputs under `results/final/`
+  and `results/regression-demo/` are gitignored and marked generated/ignored.
+- Template pack and `template/`: every retained Markdown link resolves from the generated
+  repo root, or retained pack entry docs explicitly reference the external-pack location
+  without broken relative links or blanket validator exclusions.
+- CI workflow includes explicit offline tests + probe/target steps or jobs; add optional
+  manual live-smoke job when a live model layer exists; hosted execution is NOT VERIFIED
+  until observed.
 
 RULES
 - No fabricated pass counts, scores, thresholds, screenshots, reports, CI runs,
@@ -197,7 +204,10 @@ RULES
 - [ ] `docs/system-architecture.md` exists when architecture documentation is in scope; it was generated or updated with `jeff-explore-code-skill` from the supplied URL, cites file/section evidence, includes Mermaid diagrams, and marks gaps **NOT VERIFIED**.
 - [ ] Dedicated `docs/user-journeys/`, `docs/acceptance-criteria/`, and `docs/test-matrix/traceability.md` exist for journeys, or omission is explicitly recorded.
 - [ ] Every documented configuration/env option is read and enforced or removed, with tests for supported/rejected modes.
-- [ ] Evidence retention policy is recorded; small in-scope results/screenshots/exports are retained under `results/` or `assets/`.
+- [ ] Evidence retention policy is recorded; small in-scope results/screenshots/exports are committed under `results/sample/` or `assets/`, while regenerated outputs are gitignored.
+- [ ] Every external CLI/runtime invoked by CI or the gate is declared in the manifest/lockfile and installed by CI; no machine-global binary assumed.
+- [ ] Every documented command, package script, and entry path resolves to an existing file; no dangling scripts or doc references.
+- [ ] Retained `template/` pack docs have resolving links (or explicit external-pack references) with no blanket Markdown-validator exclusions.
 - [ ] Reusable prompt(s), and optional plugin/skill bundle, exist and are linked from README when reuse is in scope.
 - [ ] Applicable layers are implemented; omitted layers have a recorded not-applicable rationale.
 - [ ] Offline tests and applicable probes exit `0`.

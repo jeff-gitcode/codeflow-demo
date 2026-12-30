@@ -6,3 +6,5 @@ __pycache__/
 .coverage
 results/*
 !results/.gitkeep
+# Small inspectable evidence committed for external review; regenerated outputs remain ignored.
+!results/sample/

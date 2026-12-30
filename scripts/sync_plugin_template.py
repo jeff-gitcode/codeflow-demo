@@ -41,7 +41,11 @@ def sync() -> None:
         DEST / "prompts/generate-system-architecture.md",
     )
     prompt = DEST / "template/poc-build-prompt.md"
-    prompt.write_text(_expected_prompt(prompt.read_text(encoding="utf-8")), encoding="utf-8")
+    prompt.write_text(
+        _expected_prompt(prompt.read_text(encoding="utf-8")),
+        encoding="utf-8",
+        newline="\n",
+    )
     print(f"synced template pack -> {DEST}")
 
 

@@ -44,8 +44,7 @@ PHASE 1 — RESOLVE SOURCE AND EVIDENCE
 3. If the URL points to a repository and no local checkout exists, clone or fetch it
    into a temporary/user-level path; do not modify the source repository. If access is
    blocked or incomplete, record the blocker and stop the affected sections; do not invent.
-4. Check availability of CodeGraph/GitNexus, PR metadata, blame, and Git history.
-   If unavailable, use targeted searches and direct reads; report the limitation.
+4. Check availability of CodeGraph/GitNexus, PR metadata, blame, and Git history, including whether the CodeGraph MCP tool is exposed and whether a local index exists (`codegraph status`). If unavailable, use targeted searches and direct reads; report the exact tool/index limitation and mark CodeGraph-dependent claims **NOT VERIFIED**.
 
 PHASE 2 — INVESTIGATE WITH jeff-explore-code-skill
 1. Identify entry points, runtime surfaces, major functions/classes, dependencies,
