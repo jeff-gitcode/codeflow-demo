@@ -60,17 +60,19 @@ If the Claude CLI provides plugin validation, run it from the repository root:
 
 ```bash
 uv run python scripts/sync_plugin_template.py --check
-claude plugin validate .claude-plugin/marketplace.json --strict
-claude plugin validate plugins/jeff-codeflow-poc-template --strict
+claude plugin validate .claude-plugin/marketplace.json
+claude plugin validate plugins/jeff-codeflow-poc-template
 ```
 
-Observed local validation:
+Observed local validation (Claude Code `2.1.116`):
 - `uv run python scripts/sync_plugin_template.py --check` → bundled assets in sync.
 - Bundled starter dry-run → `23 passed`, probe `3/3`, gate exit `0`.
 - `skill-creator` `quick_validate.py` → valid for both skills.
-- `claude plugin validate ... --strict` → marketplace and plugin validation passed.
+- `claude plugin validate .claude-plugin/marketplace.json` → validation passed (`metadata.description` required; root `$schema`/`description` keys are rejected by this CLI).
+- `claude plugin validate plugins/jeff-codeflow-poc-template` → validation passed.
+- `--strict` is not accepted by Claude Code `2.1.116` (`error: unknown option '--strict'`).
 
-If the command is unavailable, validate JSON parsing manually and mark Claude plugin validation as **NOT VERIFIED**.
+If the command is unavailable, validate JSON parsing manually and mark Claude plugin validation as **NOT VERIFIED**. `/plugin marketplace add` + `/plugin install` in a live Claude Code session remain **NOT VERIFIED** here.
 
 ## Scope and guardrails
 
