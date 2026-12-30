@@ -72,7 +72,15 @@ Observed local validation (Claude Code `2.1.116`):
 - `claude plugin validate plugins/jeff-codeflow-poc-template` → validation passed.
 - `--strict` is not accepted by Claude Code `2.1.116` (`error: unknown option '--strict'`).
 
-If the command is unavailable, validate JSON parsing manually and mark Claude plugin validation as **NOT VERIFIED**. `/plugin marketplace add` + `/plugin install` in a live Claude Code session remain **NOT VERIFIED** here.
+If the command is unavailable, validate JSON parsing manually and mark Claude plugin validation as **NOT VERIFIED**.
+
+Observed local install on Claude Code `2.1.116` (CLI equivalent of `/plugin marketplace add` + `/plugin install`):
+```bash
+claude plugin marketplace add /path/to/codeflow-demo
+claude plugin install jeff-codeflow-poc-template@codeflow-demo
+claude plugin list
+```
+Both succeeded; `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` is enabled at user scope with all 55 bundled files (2 skills, 2 commands, synced `assets/template/` + architecture prompt) under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED** here.
 
 ## Scope and guardrails
 
