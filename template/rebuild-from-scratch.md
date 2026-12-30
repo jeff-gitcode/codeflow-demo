@@ -553,7 +553,7 @@ Skip this phase if a recorded walkthrough is out of scope; state that clearly.
 - [ ] Real E2E journeys pass against the real UI and subprocesses (when UI is in scope)
 - [ ] Report verified in a browser: all results pass, trace viewer opens, screenshots/attachments present
 - [ ] Walkthrough video/GIF match the recorded spec and media probes (when in scope)
-- [ ] README and docs links, tables, placeholders, and references validated; unexecuted, prohibited (cloud keys, production targets), or harness-unavailable items marked **NOT VERIFIED** with explicit reasons
+- [ ] README and docs links, tables, placeholders, and references validated; unexecuted, prohibited (cloud keys, production targets), or harness-unavailable items marked **NOT VERIFIED** with explicit reasons that distinguish missing tools, empty results (e.g. no PRs), and native alternatives that were verified (e.g. `git log`/`git blame`)
 - [ ] CodeGraph index synced and `docs/system-architecture.md` evidence stats, HEAD/remote, hosted CI run ID for the last code-bearing commit, adopted prompt inventory, and documented file-count/status lines are current (earlier runs and round counts labelled historical)
 - [ ] Working tree clean; remote and push state verified or reported honestly
 
