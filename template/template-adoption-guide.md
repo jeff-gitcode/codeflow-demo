@@ -258,6 +258,7 @@ Skip any layer not selected in `docs/build-contract.md` and state the reduced sc
 - [ ] Every documented command, package script, and entry path resolves to an existing file; small inspectable evidence is committed under `results/sample/` or `assets/` and regenerated outputs are ignored.
 - [ ] Retained `template/` pack links resolve from the repo root (or are explicit external-pack references) with no blanket Markdown-validator exclusions.
 - [ ] Optional MCP server or local-agent paths are dedicated opt-in scripts sharing ref-freshness, policy-refusal, human-gate, and fault guards; the default gate remains single-path CLI and model-free.
+- [ ] After each feature or upstream pack commit, run `codegraph sync` and refresh architecture doc stats, current HEAD/remote, final hosted CI run ID, and adopted prompt inventory; label earlier runs as historical evidence.
 - [ ] No secrets, real PII, or unapproved cloud dependencies are present; working tree, commit, and push status are reported honestly.
 
 ## 10. Handoff report template
