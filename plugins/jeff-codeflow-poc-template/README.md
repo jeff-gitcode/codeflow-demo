@@ -108,6 +108,17 @@ claude plugin list
 ```
 Historical observed install: `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` enabled at user scope with 55 bundled files under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`; the current source manifest is `0.1.1` with the expanded prompt bundle and `pack-manifest.json`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED**: `claude -p` rejects slash commands even for built-ins (`/help`, `/model` → "isn't available in this environment"), and `/init` reports `Not logged in · Please run /login`, so an authenticated interactive REPL is required.
 
+
+### 2026-12-31 validation (v0.1.1 prompt bundle)
+
+- Validation baseline commit: `3528d5f` (bundle assets from `3c84260`).
+- `claude --version` → `2.1.332 (Claude Code)`.
+- `claude plugin validate .claude-plugin/marketplace.json` → `Validation passed`.
+- `claude plugin validate plugins/jeff-codeflow-poc-template` → `Validation passed`.
+- `uv run python scripts/sync_plugin_template.py --check` → `bundled assets are in sync (45 template files + 6 prompts; digest f716dd202cd8)`.
+- Hosted CI run `52958559825` on `3528d5f` → `success`; `offline` (including `Validate bundled pack sync`) and `deterministic-gate` passed; `live-smoke` skipped because it is manual-dispatch only.
+- Installed `jeff-codeflow-poc-template@codeflow-demo` version `0.1.1`, user scope, enabled, read from the source directory; `/home/jeffl/.agents/skills/jeff-poc-from-scratch` symlinked to the canonical 53-file pack with six prompts and digest `f716dd202cd8`.
+
 ## Scope and guardrails
 
 This bundle contains instructions and manifests only — it does not install Python dependencies, models, Chromium, ffmpeg, or Allure, and it does not run evaluations by itself. Adaptations must use real target calls in evaluation/E2E paths, synthetic/redacted fixtures, deterministic/offline defaults, explicit human gates where applicable, and honest **NOT VERIFIED** labels for unexecuted or unavailable checks. Level B UI/E2E/video/live-model layers remain optional and require an explicit scope decision; optional full multi-role live execution must keep human gates, decision/fault logic, and the deterministic default unchanged, and cloud/provider execution, provider token/cost accounting, and hosted live runs remain **NOT VERIFIED** unless actually observed.
