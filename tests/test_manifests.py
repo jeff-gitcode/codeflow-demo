@@ -40,6 +40,9 @@ def test_plugin_bundle_manifest_and_files() -> None:
         "skills/jeff-poc-from-scratch/assets/template/template-adoption-guide.md",
         "skills/jeff-poc-from-scratch/assets/template/starter/README.md",
         "skills/jeff-poc-from-scratch/assets/prompts/generate-system-architecture.md",
+        "skills/jeff-poc-from-scratch/assets/prompts/generate-docs.md",
+        "skills/jeff-poc-from-scratch/assets/prompts/reuse-poc-template.md",
+        "skills/jeff-poc-from-scratch/assets/pack-manifest.json",
     ]
     assert [item for item in required if not (plugin_dir / item).is_file()] == []
     assert (plugin_dir / ".claude-plugin/icon.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
@@ -62,9 +65,28 @@ def test_plugin_bundle_manifest_and_files() -> None:
         if relative == Path("poc-build-prompt.md"):
             canonical_bytes = canonical_bytes.decode("utf-8").replace(skill_link_old, "../../SKILL.md").encode("utf-8")
         assert (bundled_template / relative).read_bytes() == canonical_bytes
-    canonical_prompt = ROOT / "prompts/generate-system-architecture.md"
-    bundled_prompt = plugin_dir / "skills/jeff-poc-from-scratch/assets/prompts/generate-system-architecture.md"
-    assert bundled_prompt.read_bytes() == canonical_prompt.read_bytes()
+    skill_link_old = "../plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch/SKILL.md"
+    skill_link_new = "../../SKILL.md"
+    canonical_prompts = sorted((ROOT / "prompts").glob("*.md"))
+    bundled_prompts_dir = plugin_dir / "skills/jeff-poc-from-scratch/assets/prompts"
+    bundled_prompts = sorted(bundled_prompts_dir.glob("*.md"))
+    assert [path.name for path in bundled_prompts] == [path.name for path in canonical_prompts]
+    assert len(canonical_prompts) == 6
+    for canonical_prompt in canonical_prompts:
+        expected = canonical_prompt.read_text(encoding="utf-8")
+        if canonical_prompt.name == "reuse-poc-template.md":
+            expected = expected.replace(skill_link_old, skill_link_new)
+        bundled_prompt = bundled_prompts_dir / canonical_prompt.name
+        assert bundled_prompt.read_text(encoding="utf-8") == expected
+
+    manifest = json.loads(
+        (plugin_dir / "skills/jeff-poc-from-scratch/assets/pack-manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["schema_version"] == 1
+    assert manifest["bundle"] == "jeff-poc-from-scratch"
+    assert manifest["prompt_count"] == len(canonical_prompts)
+    assert manifest["prompts"] == sorted(path.name for path in canonical_prompts)
+    assert len(manifest["bundle_digest"]) == 64
 
 
 def test_retained_evidence_artifacts() -> None:

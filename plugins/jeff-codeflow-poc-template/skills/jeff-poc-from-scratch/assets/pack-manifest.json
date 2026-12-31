@@ -1,0 +1,16 @@
+{
+  "bundle": "jeff-poc-from-scratch",
+  "bundle_digest": "f716dd202cd8537f29a3a17fdcefebc2b212cc0a82c1b1b7680f62506c9dcb77",
+  "prompt_count": 6,
+  "prompts": [
+    "generate-docs.md",
+    "generate-system-architecture.md",
+    "generate-user-journey-e2e-plan.md",
+    "implement-user-journey-e2e-playwright.md",
+    "record-user-journey-video-evidence.md",
+    "reuse-poc-template.md"
+  ],
+  "schema_version": 1,
+  "source": "codeflow-demo",
+  "template_file_count": 45
+}

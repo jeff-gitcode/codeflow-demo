@@ -27,7 +27,7 @@ Intake fields: `prompts/reuse-poc-template.md` or `template/poc-build-prompt.md`
 |---|---|
 | `skills/jeff-codeflow-poc-template/SKILL.md` | Reuse/adaptation workflow: investigation, linked-spec intake, Level A/B scope, workflow/spec/quality seams, deterministic gate/regression, docs/UJ/AC/test-matrix, optional Level B UI/E2E/video/model layers including full multi-role local live workflow, audit/handoff |
 | `skills/jeff-poc-from-scratch/SKILL.md` | From-scratch POC builder skill: linked-spec intake, repo hygiene, Step 0, phases 0–8, deterministic gate, optional evidence/live/Promptfoo layers, publication |
-| `skills/jeff-poc-from-scratch/assets/` | Bundled template pack (`template/`) and `architecture prompt` synced from the source repository for standalone skill use |
+| `skills/jeff-poc-from-scratch/assets/` | Bundled template pack (`template/`), six-prompt reusable set (`prompts/`), and `pack-manifest.json` synced from the source repository for standalone skill use |
 | `skills/jeff-codeflow-poc-template/references/reuse-prompt.md` | Copy-paste prompt for capturing target inputs and deliverables |
 | `commands/reuse-poc-template.md` | Slash command that invokes the reuse/adaptation skill for a target repo/goal |
 | `commands/build-poc-from-scratch.md` | Slash command that invokes the from-scratch builder skill for a linked spec/target repo |
@@ -64,16 +64,21 @@ cp -r plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch ~/.claude/
 cp -r plugins/jeff-codeflow-poc-template/skills/jeff-codeflow-poc-template ~/.claude/skills/
 ```
 
-**In omp:** copy the two skill directories into `~/.agents/skills/` (same `name`/`description` frontmatter as native omp skills); omp resolves them as `skill://jeff-poc-from-scratch` and `skill://jeff-codeflow-poc-template`. Slash commands and `prompts/*.md` are plain text prompts in omp — invoke them by asking for the named workflow and passing the intake fields from `prompts/reuse-poc-template.md` or `template/poc-build-prompt.md`. Observed: both skills copied from the installed Claude plugin cache (`47` files in `jeff-poc-from-scratch` including bundled assets) and resolved via `skill://` in omp.
+**In omp:** copy the two skill directories into `~/.agents/skills/` (same `name`/`description` frontmatter as native omp skills); omp resolves them as `skill://jeff-poc-from-scratch` and `skill://jeff-codeflow-poc-template`. Slash commands and `prompts/*.md` are plain text prompts in omp — invoke them by asking for the named workflow and passing the intake fields from `prompts/reuse-poc-template.md` or `template/poc-build-prompt.md`. Observed earlier: both skills copied from the installed Claude plugin cache and resolved via `skill://` in omp; the from-scratch bundle has since expanded to 53 files (template pack + six prompts + manifest).
 
-Both skills are self-contained for their workflows. The from-scratch skill bundles a synced copy of the template pack and architecture prompt under `skills/jeff-poc-from-scratch/assets/`; the source repository remains the canonical source for the working deterministic POC, template pack, prompts, docs, tests, and evidence. After changing `template/` or `prompts/generate-system-architecture.md`, run `uv run python scripts/sync_plugin_template.py` to refresh the bundle:
+Both skills are self-contained for their workflows. The from-scratch skill bundles a synced copy of the template pack and all six reusable prompts under `skills/jeff-poc-from-scratch/assets/`, plus `pack-manifest.json` for freshness/provenance checks; the source repository remains the canonical source for the working deterministic POC, template pack, prompts, docs, tests, and evidence. After changing `template/` or any file under `prompts/`, run `uv run python scripts/sync_plugin_template.py` to refresh the bundle:
 
 - `template/poc-build-prompt.md`
 - `template/rebuild-from-scratch.md`
 - `template/template-adoption-guide.md`
 - `template/starter/`
-- `prompts/reuse-poc-template.md`
 - `prompts/generate-system-architecture.md`
+- `prompts/generate-docs.md`
+- `prompts/generate-user-journey-e2e-plan.md`
+- `prompts/implement-user-journey-e2e-playwright.md`
+- `prompts/record-user-journey-video-evidence.md`
+- `prompts/reuse-poc-template.md`
+- generated `assets/pack-manifest.json`
 
 ## Validate the bundle
 
@@ -101,7 +106,7 @@ claude plugin marketplace add /path/to/codeflow-demo
 claude plugin install jeff-codeflow-poc-template@codeflow-demo
 claude plugin list
 ```
-Both succeeded; `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` is enabled at user scope with all 55 bundled files (2 skills, 2 commands, synced `assets/template/` + architecture prompt) under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED**: `claude -p` rejects slash commands even for built-ins (`/help`, `/model` → "isn't available in this environment"), and `/init` reports `Not logged in · Please run /login`, so an authenticated interactive REPL is required.
+Historical observed install: `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` enabled at user scope with 55 bundled files under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`; the current source manifest is `0.1.1` with the expanded prompt bundle and `pack-manifest.json`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED**: `claude -p` rejects slash commands even for built-ins (`/help`, `/model` → "isn't available in this environment"), and `/init` reports `Not logged in · Please run /login`, so an authenticated interactive REPL is required.
 
 ## Scope and guardrails
 

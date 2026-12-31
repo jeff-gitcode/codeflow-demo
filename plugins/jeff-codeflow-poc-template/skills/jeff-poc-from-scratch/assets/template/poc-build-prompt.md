@@ -6,6 +6,7 @@ Use this file as the single entry prompt when building a POC demo repository fro
 - **Adoption guide:** [`template-adoption-guide.md`](template-adoption-guide.md) — layer selection, adapter seam, checks/calibration, optional evidence layers, audit checklist, and handoff report.
 - **Minimal starter skeleton:** [`starter/`](starter/) — runnable deterministic baseline with app, scenarios, adapter, tests, gate, regression compare, CI skeleton, and docs.
 - **System architecture prompt:** [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md) — URL-driven prompt that uses `jeff-explore-code-skill` to generate or update `docs/system-architecture.md`.
+- **Bundled reusable prompt set:** `prompts/` in the pack (and `assets/prompts/` in the skill) contains six prompts: `generate-system-architecture.md`, `generate-docs.md`, `generate-user-journey-e2e-plan.md`, `implement-user-journey-e2e-playwright.md`, `record-user-journey-video-evidence.md`, and `reuse-poc-template.md`. Adopt/copy only prompts for approved layers; optional layer prompts do not make those layers in scope.
 - **Reusable skill:** [`plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch/SKILL.md`](../../SKILL.md) — the same from-scratch workflow packaged as an invocable skill (and `/build-poc-from-scratch` command).
 
 ## How to use
@@ -87,8 +88,11 @@ ORDER OF OPERATIONS
    - docs/user-journeys/UJ-*.md and docs/acceptance-criteria/UJ-*.md for journeys
    - docs/test-matrix/traceability.md mapping requirements/journeys to tests/evidence
    - docs/user-journey-e2e-plan.md when real UI/E2E is in scope; docs/user-journey-video-evidence.md when video/GIF is in scope; docs/live-model-probe.md when the live model layer is in scope (including full multi-role workflow evidence when selected)
-   - reusable prompts under prompts/ (and an optional plugin/skill bundle when
-     reuse/adoption is in scope)
+   - reusable prompts under prompts/ copied or adapted from the bundled prompt set
+     for adopted layers (generate-system-architecture.md always when architecture
+     is in scope; generate-docs.md and reuse-poc-template.md for reusable docs;
+     E2E/video prompts only when those layers are approved), and an optional
+     plugin/skill bundle when reuse/adoption is in scope
    - README with architecture diagram, status/verification table, prerequisites,
      quick start, how it works, scenarios, configuration, repository layout,
      limits/risks, explicit omitted/not-applicable layers, reuse/adoption guide,
@@ -208,7 +212,7 @@ RULES
 - [ ] Every external CLI/runtime invoked by CI or the gate is declared in the manifest/lockfile and installed by CI; no machine-global binary assumed.
 - [ ] Every documented command, package script, and entry path resolves to an existing file; no dangling scripts or doc references.
 - [ ] Retained `template/` pack docs have resolving links (or explicit external-pack references) with no blanket Markdown-validator exclusions.
-- [ ] Reusable prompt(s), and optional plugin/skill bundle, exist and are linked from README when reuse is in scope.
+- [ ] Reusable prompt(s) for adopted layers, and optional plugin/skill bundle, exist and are linked from README when reuse is in scope; unselected optional layer prompts are not misrepresented as active scope.
 - [ ] Applicable layers are implemented; omitted layers have a recorded not-applicable rationale.
 - [ ] Offline tests and applicable probes exit `0`.
 - [ ] One-command gate exits `0` with the exact final marker `== all demo gates passed ==`.

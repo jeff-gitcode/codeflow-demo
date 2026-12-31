@@ -7,6 +7,7 @@
 - **Toolchain note:** commands below show a Python/uv layout (`src/<package>/`, `uv run ...`) as an example. Keep the same phase boundaries and evidence gates if your stack uses a different runtime.
 - **Reference implementation:** this guide was generalized from a verified reference POC. Its observed outcomes are preserved in [Appendix A](#appendix-a--reference-implementation-baseline) as examples only, not as requirements.
 - **Starting from a doc link:** if a documentation link is supplied, follow [Build from linked specification](#build-from-linked-specification) before Phase 0. It turns the link into requirements, decisions, a repository contract, and phase gates.
+- **Pack provenance and freshness:** record the bundled `assets/pack-manifest.json` `bundle_digest` in `docs/build-contract.md`. If working from a source checkout, run `python scripts/sync_plugin_template.py --check` before generation; a stale installed skill copy is a blocking environment issue, not a reason to improvise contracts.
 - **System architecture document:** when architecture documentation is in scope, generate or update `docs/system-architecture.md` with `jeff-explore-code-skill` from the supplied URL using [`prompts/generate-system-architecture.md`](../prompts/generate-system-architecture.md); run it during Phase 5.
 
 ## Build from linked specification
@@ -142,8 +143,14 @@ The Python/uv tree below is the reference layout. Another stack must provide eve
     e2e / report / video scripts           # optional layers
   tests/e2e/                               # optional real browser journeys
   ui/app.py                                # optional real UI
-  prompts/                                 # reusable adoption prompts
-    generate-system-architecture.md        # URL-driven jeff-explore-code-skill architecture prompt
+  prompts/                                 # reusable prompts copied/adapted from the bundled set
+    generate-system-architecture.md        # URL-driven architecture prompt (always when architecture is in scope)
+    generate-docs.md                       # training docs 01-11
+    reuse-poc-template.md                  # reuse/adaptation prompt
+    # approved optional-layer prompts only:
+    generate-user-journey-e2e-plan.md
+    implement-user-journey-e2e-playwright.md
+    record-user-journey-video-evidence.md
   results/.gitkeep
 ```
 

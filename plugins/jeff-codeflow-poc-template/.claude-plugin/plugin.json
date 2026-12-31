@@ -1,7 +1,7 @@
 {
   "name": "jeff-codeflow-poc-template",
   "description": "Reuse or adapt the CodeFlow POC template for another target or build a new POC demo repository from scratch from a linked specification: workflow/role seams, specification approval rules, deterministic gate, regression compare, docs/UJ/AC/test-matrix, optional Level B UI/Playwright E2E/video/model layers, full multi-role local live workflow, and optional Promptfoo evaluation.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "jeff-gitcode"
   },
