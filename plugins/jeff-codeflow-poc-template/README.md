@@ -45,6 +45,8 @@ cp -r plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch ~/.claude/
 cp -r plugins/jeff-codeflow-poc-template/skills/jeff-codeflow-poc-template ~/.claude/skills/
 ```
 
+**In omp:** copy the two skill directories into `~/.agents/skills/` (same `name`/`description` frontmatter as native omp skills); omp resolves them as `skill://jeff-poc-from-scratch` and `skill://jeff-codeflow-poc-template`. Slash commands and `prompts/*.md` are plain text prompts in omp — invoke them by asking for the named workflow and passing the intake fields from `prompts/reuse-poc-template.md` or `template/poc-build-prompt.md`. Observed: both skills copied from the installed Claude plugin cache (`47` files in `jeff-poc-from-scratch` including bundled assets) and resolved via `skill://` in omp.
+
 Both skills are self-contained for their workflows. The from-scratch skill bundles a synced copy of the template pack and architecture prompt under `skills/jeff-poc-from-scratch/assets/`; the source repository remains the canonical source for the working deterministic POC, template pack, prompts, docs, tests, and evidence. After changing `template/` or `prompts/generate-system-architecture.md`, run `uv run python scripts/sync_plugin_template.py` to refresh the bundle:
 
 - `template/poc-build-prompt.md`
