@@ -2,6 +2,25 @@
 
 Shareable Claude Code plugin and skill bundle for reusing or adapting this deterministic CodeFlow POC template for another target application, workflow, or POC.
 
+## Quick start — install and build a new POC
+
+**Claude Code** (one-time install, then one command per new folder):
+```bash
+claude plugin marketplace add /path/to/codeflow-demo
+claude plugin install jeff-codeflow-poc-template@codeflow-demo
+```
+```text
+/build-poc-from-scratch <linked spec URL/path, D:/dev/my-poc, stack constraints, Level A gate only>
+```
+
+**omp** (skills only; no slash commands — invoke `skill://jeff-poc-from-scratch` with the same four inputs):
+```bash
+cp -r /path/to/codeflow-demo/plugins/jeff-codeflow-poc-template/skills/jeff-poc-from-scratch ~/.agents/skills/
+cp -r /path/to/codeflow-demo/plugins/jeff-codeflow-poc-template/skills/jeff-codeflow-poc-template ~/.agents/skills/
+```
+
+Intake fields: `prompts/reuse-poc-template.md` or `template/poc-build-prompt.md`. Default scope is Level A (`== all demo gates passed ==`); Level B layers require explicit approval. Slash commands need an authenticated Claude Code REPL (`/login` first; **NOT VERIFIED** in headless `-p` mode).
+
 ## What is included
 
 | Path | Purpose |
