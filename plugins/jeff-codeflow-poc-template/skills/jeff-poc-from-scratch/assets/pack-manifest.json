@@ -1,6 +1,6 @@
 {
   "bundle": "jeff-poc-from-scratch",
-  "bundle_digest": "f716dd202cd8537f29a3a17fdcefebc2b212cc0a82c1b1b7680f62506c9dcb77",
+  "bundle_digest": "00355b16fe43e3069c85aa132dcf589d42b214a81c86deadf05bffa4416c4cfe",
   "prompt_count": 6,
   "prompts": [
     "generate-docs.md",

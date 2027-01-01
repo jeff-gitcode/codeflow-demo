@@ -106,7 +106,7 @@ claude plugin marketplace add /path/to/codeflow-demo
 claude plugin install jeff-codeflow-poc-template@codeflow-demo
 claude plugin list
 ```
-Historical observed install: `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` enabled at user scope with 55 bundled files under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`; the current source manifest is `0.1.1` with the expanded prompt bundle and `pack-manifest.json`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED**: `claude -p` rejects slash commands even for built-ins (`/help`, `/model` → "isn't available in this environment"), and `/init` reports `Not logged in · Please run /login`, so an authenticated interactive REPL is required.
+Historical observed install: `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` enabled at user scope with 55 bundled files under `~/.claude/plugins/cache/codeflow-demo/jeff-codeflow-poc-template/0.1.0`; the current source manifest is `0.1.1` with the expanded prompt bundle and `pack-manifest.json`. After upstream skill edits, a directory-marketplace install keeps the old cached files even when `claude plugin install` reports the version already latest; refresh with `claude plugin uninstall jeff-codeflow-poc-template@codeflow-demo` followed by `claude plugin install jeff-codeflow-poc-template@codeflow-demo`. Slash-command invocation inside a live Claude Code REPL is **NOT VERIFIED**: `claude -p` rejects slash commands even for built-ins (`/help`, `/model` → "isn't available in this environment"), and `/init` reports `Not logged in · Please run /login`, so an authenticated interactive REPL is required.
 
 
 ### 2026-12-31 validation (v0.1.1 prompt bundle)
@@ -118,6 +118,8 @@ Historical observed install: `jeff-codeflow-poc-template@codeflow-demo` `0.1.0` 
 - `uv run python scripts/sync_plugin_template.py --check` → `bundled assets are in sync (45 template files + 6 prompts; digest f716dd202cd8)`.
 - Hosted CI run `52958559825` on `3528d5f` → `success`; `offline` (including `Validate bundled pack sync`) and `deterministic-gate` passed; `live-smoke` skipped because it is manual-dispatch only.
 - Installed `jeff-codeflow-poc-template@codeflow-demo` version `0.1.1`, user scope, enabled, read from the source directory; `/home/jeffl/.agents/skills/jeff-poc-from-scratch` symlinked to the canonical 53-file pack with six prompts and digest `f716dd202cd8`.
+
+Current HEAD after the Windows `git -C` note: `sync_plugin_template.py --check` → `bundled assets are in sync (45 template files + 6 prompts; digest 00355b16fe43)`; the `3528d5f` digest and install values above are historical evidence.
 
 ## Scope and guardrails
 
